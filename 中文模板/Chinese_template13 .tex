@@ -1,0 +1,355 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{Jacobi,Gauss-Seidel和SOR求解线性方程组}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{问题}
+本文将使用 Jacobi, Gauss-Seidel 和 SOR 迭代求解线性方程组, 本文选取的数值算例为
+
+\begin{equation}
+		\begin{bmatrix}
+			2 & -1 &   &   &   \\
+			-1 & 2 & -1 &   &   \\
+			& \ddots & \ddots & \ddots &   \\
+			&   & -1 & 2 & -1 \\
+			&   &   & -1 & 2
+	\end{bmatrix}
+	\begin{bmatrix}
+		x_1 \\
+		x_2 \\
+		\vdots \\
+		x_{99} \\
+		x_{100}
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		1 \\
+		0 \\
+		\vdots \\
+		0 \\
+		1
+	\end{bmatrix}
+	\label{eq:matrix_equation}
+\end{equation}
+线性方程组的精确解为：$\mathbf{x} = [1,1,\cdots,1,1]^{T}$.
+
+
+\section{理论分析}
+\subsection{Jacobi 迭代}
+	给定线性方程组 \( \bm{A}\bm{x} = \bm{b} \), 其中 \( \bm{A} \in \mathbb{R}^{n \times n} \) 是非奇异矩阵, \( \bm{x}, \bm{b} \in \mathbb{R}^n \).将矩阵 \( \bm{A} \) 分裂为
+	\begin{equation}
+		\bm{A} = \bm{D} - \bm{L} - \bm{U}
+		\label{eq:matrix_split}
+	\end{equation}
+	其中
+ \( \bm{D} = \operatorname{diag}(a_{11}, a_{22}, \ldots, a_{nn}) \) 为对角矩阵. \( \bm{L} \) 为严格下三角矩阵.
+\( \bm{U} \) 为严格上三角矩阵.
+	Jacobi 方法将方程 \( \boldsymbol{Ax} = \boldsymbol{b} \) 改写为
+	\begin{equation}
+		\boldsymbol{D}\boldsymbol{X} = (\boldsymbol{U}+\boldsymbol{L})\boldsymbol{X} + \boldsymbol{b}
+		\label{eq:gs_rewrite}
+	\end{equation}
+	进一步化简为
+	\begin{equation}
+		\bm{X} = \bm{D}^{-1}\left( (\bm{U} + \bm{L})\bm{X}+\bm{b} \right)
+		\label{eq:jacobi_iteration}
+	\end{equation}
+	最后得到迭代格式
+	\begin{equation}
+		\bm{X}^{k+1} = \bm{D}^{-1}\left( (\bm{U} + \bm{L})\bm{X}^{k}+\bm{b} \right)
+		\label{eq:jacobi_iteration}
+	\end{equation}
+	其分量形式为
+	\begin{equation}
+		x_i^{(k+1)} = \frac{1}{a_{ii}} \left( b_i - \sum_{\substack{j=1 \\ j \neq i}}^n a_{ij}x_j^{(k)} \right), \quad i = 1,2,\ldots,n
+		\label{eq:jacobi_component}
+	\end{equation}
+
+
+\subsection{Gauss-Seidel 迭代}
+
+将矩阵 \( \boldsymbol{A} \) 分裂为
+\begin{equation}
+	\boldsymbol{A} = \boldsymbol{D} - \boldsymbol{L} - \boldsymbol{U}
+	\label{eq:matrix_split}
+\end{equation}
+其中 \( \boldsymbol{D} \) 为对角矩阵 \( \boldsymbol{D} = \text{diag}(a_{11}, a_{22}, \dots, a_{nn}) \), \( \boldsymbol{L} \) 为严格下三角矩阵, \( \boldsymbol{U} \) 为严格上三角矩阵.
+Gauss-Seidel 方法将方程 \( \boldsymbol{Ax} = \boldsymbol{b} \) 改写为
+\begin{equation}
+	(\boldsymbol{D} - \boldsymbol{L})\boldsymbol{X} = \boldsymbol{U}\boldsymbol{X} + \boldsymbol{b}
+	\label{eq:gs_rewrite}
+\end{equation}
+通过迭代求解
+\begin{equation}
+	(\boldsymbol{D} - \boldsymbol{L})\boldsymbol{X}^{(k+1)} = \boldsymbol{U}\boldsymbol{X}^{(k)} + \boldsymbol{b}
+	\label{eq:gs_iteration}
+\end{equation}	
+矩阵乘法 \((\boldsymbol{D} - \boldsymbol{L})\mathbf{X}^{(k+1)}\) 可以展开为
+	\begin{equation}
+	(\boldsymbol{D} - \boldsymbol{L})\mathbf{X}^{(k+1)}=\sum_{j=1}^n (\boldsymbol{D} - \boldsymbol{L})_{ij} x_j^{(k+1)}
+	\end{equation}
+	由于 \(\boldsymbol{D} - \boldsymbol{L}\) 是下三角矩阵, 当 \(i < j\) 时, \((\boldsymbol{D} - \boldsymbol{L})_{ij} = 0\), 因此
+	\begin{equation}
+		\sum_{j=1}^i (\boldsymbol{D} - \boldsymbol{L})_{ij} x_j^{(k+1)} = b_{i}-\sum_{j=i+1}^n a_{ij} x_j^{(k)}
+	\end{equation}
+	进一步展开得
+	\begin{equation}
+		a_{ii} x_i^{(k+1)} + \sum_{j=1}^{i-1} a_{ij} x_j^{(k+1)} = \sum_{j=i+1}^n a_{ij} x_j^{(k)} + b_i
+	\end{equation}
+	将方程整理为
+	\begin{equation}
+		a_{ii} x_i^{(k+1)} = b_i - \sum_{j=1}^{i-1} a_{ij} x_j^{(k+1)} - \sum_{j=i+1}^n a_{ij} x_j^{(k)}
+	\end{equation}
+	两边同时除以 \(a_{ii}\), 得到
+	\begin{equation}
+		x_i^{(k+1)} = \frac{1}{a_{ii}} \left( b_i - \sum_{j=1}^{i-1} a_{ij} x_j^{(k+1)} - \sum_{j=i+1}^n a_{ij} x_j^{(k)} \right)
+	\end{equation}
+	因此, 得到了分量形式
+
+\subsection{SOR 迭代}
+Gauss-Seidel 的迭代公式可以写成
+\begin{equation}
+	x_{i}^{(k+1)} = x_{i}^{(k)} + \Delta x_{i}
+	\label{eq:gs_update}
+\end{equation}
+其中 $\Delta x_{i}$ 为
+\begin{equation}
+	\Delta x_{i} = \frac{1}{a_{i i}}\left(b_{i} - \sum_{j=1}^{i-1} a_{ij}x_{j}^{(k+1)} - \sum_{j=i}^{n} a_{ij}x_{j}^{(k)}\right)
+	\label{eq:correction}
+\end{equation}
+ 引入松弛因子 $\omega$, SOR 方法将 $\Delta x_{i}$ 乘以 $\omega$, 得到加权更新
+\begin{equation}
+	x_{i}^{(k+1)} = (1-\omega)x_{i}^{(k)} + \omega \cdot \Delta x_{i}
+	\label{eq:weighted_update}
+\end{equation}
+展开后即为 SOR 的标准形式
+\begin{equation}
+	x_{i}^{(k+1)} = (1-\omega) x_{i}^{(k)} + \frac{\omega}{a_{i i}}\left(b_{i} - \sum_{j=1}^{i-1} a_{ij}x_{j}^{(k+1)} - \sum_{j=i+1}^{n} a_{ij}x_{j}^{(k)}\right)
+	\label{eq:sor_standard}
+\end{equation}
+将 \eqref{eq:sor_standard} 表示为矩阵形式
+\begin{equation}
+	\boldsymbol{X}^{(k+1)} = (\boldsymbol{D} - \omega \boldsymbol{L})^{-1} \left( (1 - \omega)\boldsymbol{D} + \omega \boldsymbol{U} \right) \boldsymbol{X}^{(k)} + \omega (\boldsymbol{D} - \omega \boldsymbol{L})^{-1} \boldsymbol{b}
+	\label{eq:sor_final}
+\end{equation}
+\subsection{收敛条件}
+\begin{theorem}
+	设 $\bm{A}\bm{x}=\bm{b}$, 其中 $\bm{A}=\bm{D}-\bm{L}-\bm{U}$ 为非奇异矩阵, 且对角矩阵 $\bm{D}$ 也非奇异, 则
+	
+	(1) 解线性方程组的雅可比迭代法收敛的充要条件是 $\rho(\bm{J})<1$, 其中 $\bm{J}=\bm{D}^{-1}(\bm{L}+\bm{U})$.
+	
+	(2) 解线性方程组的高斯-塞德尔迭代法收敛的充要条件是 $\rho(\bm{G})<1$, 其中 $\bm{G}=(\bm{D}-\bm{L})^{-1}\bm{U}$.
+\end{theorem}
+
+\begin{theorem}
+	设 $\bm{A}\bm{x}=\bm{b}$, 如果:
+	
+	(1) $\bm{A}$ 为严格对角占优矩阵, 则解 $\bm{A}\bm{x}=\bm{b}$ 的雅可比迭代法, 高斯-塞德尔迭代法均收敛.
+	
+	(2) $\bm{A}$ 为弱对角占优矩阵, 且 $\bm{A}$ 为不可约矩阵, 则解 $\bm{A}\bm{x}=\bm{b}$ 的雅可比迭代法, 高斯-塞德尔迭代法均收敛.
+\end{theorem}
+
+\begin{theorem}
+	设矩阵 $\bm{A}$ 对称, 且对角元 $a_{ii}>0$ ($i=1,2,\cdots,n$), 则
+	
+	(1) 解线性方程组 $\bm{A}\bm{x} = \bm{b}$ 的雅可比迭代法收敛的充分必要条件是 $\bm{A}$ 及 $2\bm{D} - \bm{A}$ 均为正定矩阵, 其中 $\bm{D}=\mathrm{diag}(a_{11},a_{22},\cdots,a_{nn})$.
+	
+	(2) 解线性方程组 $\bm{A}\bm{x}=\bm{b}$ 的高斯-塞德尔法收敛的充分条件是 $\bm{A}$ 正定.
+\end{theorem}
+\section{伪代码}
+\begin{algorithm}[H]
+	\caption{雅可比迭代法（Jacobi Iteration）}
+	\begin{algorithmic}[1] % 显示行号
+		\Procedure{Jacobi}{$n, A, b, x, \text{tol}, \text{max\_iter}$}
+		\State $\text{iter} \gets 0$          % 初始化迭代次数
+		\State $\text{error} \gets 0.0$       % 初始化误差
+		\While{$\text{iter} < \text{max\_iter}$} % 迭代终止条件
+		\State $\text{error} \gets 0.0$   % 重置误差
+		\State $\text{x\_new} \gets \text{x}$ \Comment{保存旧解向量}
+		\For{$i = 0$ \textbf{to} $n-1$}    % 遍历每个方程
+		\State $\text{sum} \gets 0.0$ % 初始化求和变量
+		\For{$j \gets 0$ \textbf{to} $n-1$}   % 计算非对角元贡献
+		\If{$j \neq i$}
+		\State $\text{sum} \gets \text{sum} + A[i][j] \cdot x[j]$
+		\EndIf
+		\EndFor
+		\State $\text{x\_new}[i] \gets \frac{b[i] - \text{sum}}{A[i][i]}$ % 雅可比更新
+		\State $\text{error} \gets \max(\text{error}, |\text{x\_new}[i] - x[i]|)$ % 误差更新
+		\EndFor
+		\State $x \gets \text{x\_new}$     % 整体更新解向量
+		\If{$\text{error} < \text{tol}$}  % 收敛判断
+		\State \Return $x$ \Comment{收敛，返回解}
+		\EndIf
+		\State $\text{iter} \gets \text{iter} + 1$ % 迭代次数+1
+		\EndWhile
+		\State \Return $x$ \Comment{未收敛，返回最终迭代解}
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+	\caption{高斯-赛德尔迭代法（Gauss-Seidel Iteration）}
+	\begin{algorithmic}[1]
+		\Procedure{GaussSeidel}{$n, A, b, x, \text{tol}, \text{max\_iter}$}
+		\State $\text{iter} \gets 0$
+		\State $\text{error} \gets 0.0$
+		\While{$\text{iter} < \text{max\_iter}$}
+		\State $\text{error} \gets 0.0$
+		\For{$i \gets 0$ \textbf{to} $n-1$}
+		\State $\text{x\_old} \gets x[i]$ \Comment{保存当前分量旧值}
+		\State $\text{sum\_low} \gets 0.0$ \Comment{下方和（$j < i$，用新解）}
+		\For{$j \gets 0$ \textbf{to} $i-1$}
+		\State $\text{sum\_low} \gets \text{sum\_low} + A[i][j] \cdot x[j]$
+		\EndFor
+		\State $\text{sum\_up} \gets 0.0$ \Comment{上方和（$j > i$，用旧解）}
+		\For{$j \gets i+1$ \textbf{to} $n-1$}
+		\State $\text{sum\_up} \gets \text{sum\_up} + A[i][j] \cdot x[j]$
+		\EndFor
+		\State $x[i] \gets \frac{b[i] - \text{sum\_low} - \text{sum\_up}}{A[i][i]}$ % 高斯-赛德尔更新
+		\State $\text{error} \gets \max(\text{error}, |x[i] - \text{x\_old}|)$
+		\EndFor
+		\If{$\text{error} < \text{tol}$}
+		\State \Return $x$ \Comment{收敛，返回解}
+		\EndIf
+		\State $\text{iter} \gets \text{iter} + 1$
+		\EndWhile
+		\State \Return $x$ \Comment{未收敛，返回最终迭代解}
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+	\caption{SOR迭代法（Successive Over-Relaxation）}
+	\begin{algorithmic}[1]
+		\Procedure{SOR}{$n, A, b, x, \text{tol}, \text{max\_iter}, \omega$}
+		\State $\text{iter} \gets 0$
+		\State $\text{error} \gets 0.0$
+		\While{$\text{iter} < \text{max\_iter}$}
+		\State $\text{error} \gets 0.0$
+		\State $\text{x\_old} \gets x$ \Comment{保存旧解向量}
+		\For{$i \gets 0$ \textbf{to} $n-1$}
+		\State $\text{sum\_low} \gets 0.0$ \Comment{下方和（$j < i$，用新解）}
+		\For{$j \gets 0$ \textbf{to} $i-1$}
+		\State $\text{sum\_low} \gets \text{sum\_low} + A[i][j] \cdot x[j]$
+		\EndFor
+		\State $\text{sum\_up} \gets 0.0$ \Comment{上方和（$j > i$，用旧解）}
+		\For{$j \gets i+1$ \textbf{to} $n-1$}
+		\State $\text{sum\_up} \gets \text{sum\_up} + A[i][j] \cdot \text{x\_old}[j]$
+		\EndFor
+		\State $g \gets \frac{b[i] - \text{sum\_low} - \text{sum\_up}}{A[i][i]}$ \Comment{高斯-赛德尔中间解}
+		\State $x[i] \gets (1 - \omega) \cdot \text{x\_old}[i] + \omega \cdot g$ \Comment{松弛更新（$\omega$为松弛因子）}
+		\State $\text{error} \gets \max(\text{error}, |x[i] - \text{x\_old}[i]|)$
+		\EndFor
+		\If{$\text{error} < \text{tol}$}
+		\State \Return $x$ \Comment{收敛，返回解}
+		\EndIf
+		\State $\text{iter} \gets \text{iter} + 1$
+		\EndWhile
+		\State \Return $x$ \Comment{未收敛，返回最终迭代解}
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+\section{数值结果}
+本文设置迭代终止条件为 $\left\|X^{k+1}-X^{k}\right\|_{\infty}<1e^{-6}$, 设精确解为 $X^{*}$, 用 Jacobi 迭代, Gauss-Seidel 迭代计算得到的最终结果为
+
+\begin{table}[htbp]
+	\centering
+	\caption{Jacobi 和 Gauss-Seidel 迭代计算结果}
+	\begin{tabular}{lcc}
+		\toprule
+		算法 & $\left\|X-X^{*}\right\|_{\infty}$ & 迭代次数 \\
+		\midrule
+		Jacobi & 9.999583e-07 & 13276 \\
+		Gauss-Seidel & 9.993315e-07 & 7356 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+SOR 迭代在不同的 $\omega$ 下的迭代计算结果为
+
+\begin{table}[htbp]
+	\centering
+	\caption{SOR 迭代在不同的 $\omega$ 下的迭代计算结果}
+	\begin{tabular}{ccc}
+		\toprule
+		$\omega$ & $\left\|X-X^{*}\right\|_{\infty}$ & 迭代次数 \\
+		\midrule
+		0.1 & 9.999777e-07 & 81929 \\
+		0.2 & 9.999908e-07 & 45760 \\
+		0.3 & 9.999633e-07 & 31522 \\
+		0.4 & 9.999820e-07 & 23691 \\
+		0.5 & 9.997943e-07 & 18661 \\
+		0.6 & 9.999062e-07 & 15120 \\
+		0.7 & 9.996114e-07 & 12471 \\
+		0.8 & 9.998742e-07 & 10405 \\
+		0.9 & 9.996625e-07 & 8737 \\
+		1.0 & 9.993315e-07 & 7356 \\
+		1.1 & 9.992545e-07 & 6188 \\
+		1.2 & 9.988777e-07 & 5183 \\
+		1.3 & 9.997504e-07 & 4304 \\
+		1.4 & 9.994505e-07 & 3526 \\
+		1.5 & 9.985898e-07 & 2828 \\
+		1.6 & 9.991778e-07 & 2193 \\
+		1.7 & 9.976690e-07 & 1608 \\
+		1.8 & 9.929687e-07 & 1058 \\
+		1.9 & 9.809859e-07 & 515 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

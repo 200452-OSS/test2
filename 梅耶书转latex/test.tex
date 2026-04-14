@@ -1,0 +1,63 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{ctex} % 中文支持，若不需要中文可删掉
+\usepackage{geometry}
+\geometry{a4paper,margin=1in}
+\allowdisplaybreaks
+
+\begin{document}
+	
+	\noindent
+	\textbf{定理 4.1 (5.1)}
+	设 $\alpha=(\alpha_1,\dots,\alpha_n)^\top\in\mathbb{R}^n$，并把
+	\[
+	\alpha\mathbb{Z}:=\left\{ \begin{pmatrix} q\alpha_1 \\ \vdots \\ q\alpha_n \end{pmatrix} \in\mathbb{T}^n : q\in\mathbb{Z} \right\}, \qquad
+	\alpha\mathbb{R}:=\left\{ \begin{pmatrix} t\alpha_1 \\ \vdots \\ t\alpha_n \end{pmatrix} \in\mathbb{T}^n : t\in\mathbb{R} \right\}.
+	\]
+	则下列命题等价：
+	\begin{enumerate}
+		\item $\overline{\alpha\mathbb{Z}}^{\mathbb{T}^n} = \overline{\alpha\mathbb{R}}^{\mathbb{T}^n}$；
+		\item 对任意 $p=(p_1,\dots,p_n)\in\mathbb{Z}^n$，若 $\sum\limits_{i=1}^n p_i\alpha_i\in\mathbb{Z}$，则 $\sum\limits_{i=1}^n p_i\alpha_i=0$；
+		\item $\operatorname{span}_\mathbb{Q}\{\alpha_1,\dots,\alpha_n\}\cap\mathbb{Q}=\{0\}$。
+	\end{enumerate}
+	
+	\bigskip
+	\noindent
+	\textbf{证明}
+	(2) $\Leftrightarrow$ (3) 是直接的：$\sum p_i\alpha_i\in\mathbb{Z}$ 蕴含 $\sum p_i\alpha_i\in\mathbb{Q}$，反之若 $\sum r_i\alpha_i\in\mathbb{Q}\ (r_i\in\mathbb{Q})$ 则乘公分母化为整数关系。
+	
+	\medskip
+	(1) $\Leftrightarrow$ (2)（用 Pontryagin 对偶）.
+	注意 $\alpha\mathbb{Z}$ 和 $\alpha\mathbb{R}$ 分别是 $\mathbb{T}^n$ 的子群，故其闭包
+	\[
+	G_1:=\overline{\alpha\mathbb{Z}}^{\mathbb{T}^n},\qquad
+	G_2:=\overline{\alpha\mathbb{R}}^{\mathbb{T}^n}
+	\]
+	都是 $\mathbb{T}^n$ 的闭子群。由 $\mathbb{Z}\subset\mathbb{R}$ 知 $\alpha\mathbb{Z}\subset\alpha\mathbb{R}$，从而 $G_1\subset G_2$。
+	
+	对 $p=(p_1,\dots,p_n)\in\mathbb{Z}^n$，考虑 $\mathbb{T}^n$ 的特征（character）
+	\[
+	\chi_p:\mathbb{T}^n\to\mathbb{T},\qquad
+	\chi_p(x)=\exp\Bigl(2\pi i\sum_{i=1}^n p_i x_i\Bigr).
+	\]
+	计算两个闭子群的零化子（annihilator）：
+	\begin{align*}
+	G_1^\perp
+	&=\bigl\{p\in\mathbb{Z}^n:\chi_p\big|_{G_1}\equiv 1\bigr\}
+	=\bigl\{p\in\mathbb{Z}^n:\forall q\in\mathbb{Z},\;\exp\bigl(2\pi i q\textstyle\sum p_i\alpha_i\bigr)=1\bigr\}\\
+	&=\bigl\{p\in\mathbb{Z}^n:\textstyle\sum p_i\alpha_i\in\mathbb{Z}\bigr\},\\[6pt]
+	G_2^\perp
+	&=\bigl\{p\in\mathbb{Z}^n:\chi_p\big|_{G_2}\equiv 1\bigr\}
+	=\bigl\{p\in\mathbb{Z}^n:\forall t\in\mathbb{R},\;\exp\bigl(2\pi i t\textstyle\sum p_i\alpha_i\bigr)=1\bigr\}\\
+	&=\bigl\{p\in\mathbb{Z}^n:\textstyle\sum p_i\alpha_i=0\bigr\}.
+	\end{align*}
+	其中 $G_1^\perp$ 的化简用到 $\exp(2\pi i qk)=1\ (\forall q\in\mathbb{Z})$ 当且仅当 $k\in\mathbb{Z}$；$G_2^\perp$ 的化简用到 $\exp(2\pi i tk)=1\ (\forall t\in\mathbb{R})$ 当且仅当 $k=0$（若 $k\neq 0$，取 $t=\frac{1}{4k}$ 即得矛盾）。
+	
+	由 $G_1\subset G_2$ 得 $G_2^\perp\subset G_1^\perp$。由 Pontryagin 对偶定理，紧 Abel 群 $\mathbb{T}^n$ 的闭子群由其零化子完全决定（$H=(H^\perp)^\perp$），因此
+	\[
+	G_1=G_2\iff G_1^\perp=G_2^\perp.
+	\]
+	而 $G_1^\perp=G_2^\perp$（在已知 $G_2^\perp\subset G_1^\perp$ 下等价于 $G_1^\perp\subset G_2^\perp$）恰为条件 (2)：对任意 $p\in\mathbb{Z}^n$，若 $\sum\limits_{i=1}^n p_i\alpha_i\in\mathbb{Z}$ 则 $\sum\limits_{i=1}^n p_i\alpha_i=0$。
+	\hfill$\square$
+	
+\end{document}

@@ -1,0 +1,4 @@
+﻿  源.c
+C:\Users\plt20\Desktop\visual studio 文件\第8题\第8题\源.c(16,13): warning C4244: “=”: 从“double”转换到“int”，可能丢失数据
+C:\Users\plt20\Desktop\visual studio 文件\第8题\第8题\源.c(192,9): warning C4098: “numerical_solution”:“void”函数返回值
+LINK : fatal error LNK1104: 无法打开文件“libfftw3-3.lib”

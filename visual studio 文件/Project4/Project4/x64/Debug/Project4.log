@@ -1,0 +1,4 @@
+﻿  源1.1.cpp
+C:\Users\admin\Desktop\visual studio 文件\Project4\Project4\源1.1.cpp(13,11): warning C4267: “初始化”: 从“size_t”转换到“int”，可能丢失数据
+C:\Users\admin\Desktop\visual studio 文件\Project4\Project4\源1.1.cpp(26,11): warning C4267: “初始化”: 从“size_t”转换到“int”，可能丢失数据
+  Project4.vcxproj -> C:\Users\admin\Desktop\visual studio 文件\Project4\x64\Debug\Project4.exe

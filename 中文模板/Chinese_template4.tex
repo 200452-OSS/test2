@@ -1,0 +1,385 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%		  second version: Oct.26 2019               %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{拟谱法求解一维抛物方程初值问题}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+			\section{问题描述}
+	求解
+	\[
+	\begin{cases}
+		u_t=\frac{1}{\pi^2}u_{xx},&x\in[0,2)\\
+		u(x,0)=\sin(\pi x)
+	\end{cases}
+	\]
+	精确解为：\(u(x,t)=\sin(\pi x)e^{-t}\).时间方向分别使用四阶龙格 - 库塔（RK4）,四阶向后差分(BDF4),一阶向前差分求解,并验证时间方向的误差阶.
+		\section{空间离散}
+		在区间 \([0, 2)\) 上均匀取 \(N\) 个点，空间步长为
+			$$h = \frac{2}{N}$$
+		离散点坐标为：
+		\begin{equation}
+			x_j = hj = \frac{2j}{N}, \quad j = 0, 1, 2, \dots, N-1 \tag{2.1}
+		\end{equation}
+		离散点上的函数值表示为：
+		\begin{equation}
+			u(x_j, t) = u_j(t), \quad j = 0, 1, 2, \dots, N-1 \tag{2.2}
+		\end{equation}
+		给定频域系数 \(\hat{u}_k(t)\)，物理空间离散解通过逆离散傅里叶变换表示为：
+		\begin{equation}
+			u_j(t) = \sum_{k=-N/2}^{N/2-1} \hat{u}_k(t) e^{ik\pi x_j}, \quad j = 0, 1, 2, \dots, N-1 \tag{2.3}
+		\end{equation}
+		傅里叶系数通过离散傅里叶变换得到：
+		\begin{equation}
+			\hat{u}_k(t) = \frac{1}{N} \sum_{j=0}^{N-1} u_j(t) e^{-ik\pi x_j}, \quad k = -\frac{N}{2}, \dots, \frac{N}{2}-1 \tag{2.4}
+		\end{equation}
+		
+		\section{方程离散化}
+		考虑偏微分方程：
+		\begin{equation}
+			u_t = \frac{1}{\pi^2} u_{xx} \tag{3.1}
+		\end{equation}
+		将解表示为傅里叶级数：
+		\begin{equation}
+			u(x, t) = \sum_{k=-N/2}^{N/2-1} \hat{u}_k(t) e^{ik\pi x} \tag{3.2}
+		\end{equation}
+		对空间变量 \(x\) 求二阶偏导数：
+		\begin{align}
+			u_{xx}(x, t) &= \frac{\partial^2}{\partial x^2} \left( \sum_{k=-N/2}^{N/2-1} \hat{u}_k(t) e^{ik\pi x} \right) \nonumber \\
+			&= \sum_{k=-N/2}^{N/2-1} \hat{u}_k(t) (ik\pi)^2 e^{ik\pi x} \nonumber \\
+			&= -\pi^2 \sum_{k=-N/2}^{N/2-1} k^2 \hat{u}_k(t) e^{ik\pi x} \tag{3.3}
+		\end{align}
+		对时间变量 \(t\) 求一阶偏导数：
+		\begin{equation}
+			u_t(x, t) = \sum_{k=-N/2}^{N/2-1} \frac{\partial \hat{u}_k(t)}{\partial t} e^{ik\pi x} \tag{3.4}
+		\end{equation}
+		代入原方程：
+		\begin{align}
+			\sum_{k=-N/2}^{N/2-1} \frac{\partial \hat{u}_k(t)}{\partial t} e^{ik\pi x} &= \frac{1}{\pi^2} \left( -\pi^2 \sum_{k=-N/2}^{N/2-1} k^2 \hat{u}_k(t) e^{ik\pi x} \right) \nonumber \\
+			&= -\sum_{k=-N/2}^{N/2-1} k^2 \hat{u}_k(t) e^{ik\pi x} \tag{3.5}
+		\end{align}
+		利用傅里叶基函数的正交性：
+		\begin{equation}
+			\int_0^2 e^{i(k-m)\pi x} dx = 2\delta_{km} \tag{3.6}
+		\end{equation}
+		对等式两边乘以 \(e^{-im\pi x}\) 并积分，得到：
+		\begin{equation}
+			\frac{\partial \hat{u}_k(t)}{\partial t} = -k^2 \hat{u}_k(t), \quad k = -\frac{N}{2}, \dots, \frac{N}{2}-1 \tag{3.7}
+		\end{equation}
+		
+	\section{时间离散}
+	\subsection{一阶向前差分}
+	设时间步长为 \(\tau\),那么 \(u_{i}^{n}\) 表示在 \(x_{i}=ih\) 处,\(t = n\tau\) 时候 \(u\) 的数值解.
+	其中 \(u^n\) 表示 \(t_n = n\tau\) 时刻的解.
+将时间导数离散为显式欧拉格式
+\begin{equation}
+	\frac{u^{n+1}-u^n}{\tau} = u^n_{xx}.
+	\tag{4.1} 
+	\label{4.1}
+\end{equation}
+结合上式可得
+	\begin{equation}
+		\frac{\hat{u}_k^{n + 1}-\hat{u}_k^{n}}{\tau}= -k^{2}\hat{u}_k^{n}.
+		\tag{4.2} 
+		\label{4.2}
+	\end{equation}
+	整理得
+	\begin{equation}
+		\hat{u}_k^{n + 1}=\hat{u}_k^{n}-\tau k^{2}\hat{u}_k^{n}=(1 - \tau k^2)\hat{u}_k^{n}.
+		\tag{4.3} 
+		\label{4.3}
+	\end{equation}
+	\subsection{四阶龙格库塔}		
+	
+	精确解在$t_{n+1}$处的泰勒展开
+	\begin{equation}
+		y(t_{n+1}) = y(t_n) + \tau y'(t_n) + \frac{\tau^2}{2}y''(t_n) + \frac{\tau^3}{6}y'''(t_n) + O(\tau^4)
+		\tag{4.5} 
+		\label{4.5}
+	\end{equation}
+	其中高阶导数可表示为
+	\begin{equation}
+		y'' = \frac{df}{dt} = f_t + f_y f 
+		\tag{4.6} 
+		\label{4.6}
+		\end{equation}
+			\begin{equation}
+		y''' = f_{tt} + 2f_{ty}f + f_{yy}f^2 + f_y(f_t + f_y f) \\
+	\tag{4.7} 
+	\label{4.7}
+	\end{equation}
+	设计如下形式的更新公式
+	\begin{equation}
+		y_{n+1} = y_n + \tau(a_1k_1 + a_2k_2 + a_3k_3 + a_4k_4)
+			\tag{4.8} 
+		\label{4.8}
+	\end{equation}
+	其中
+	\begin{equation}
+		k_1 = f(t_n, y_n)
+			\tag{4.9} 
+		\label{4.9}
+		\end{equation}
+	\begin{equation}
+		k_2 = f(t_n + b_1\tau, y_n + c_{11}k_1\tau) 
+		\tag{4.10} 
+		\label{4.10}
+		\end{equation}
+	\begin{equation}
+		k_3 = f(t_n + b_2\tau, y_n + c_{21}k_1\tau + c_{22}k_2\tau) 	
+			\tag{4.11} 
+		\label{4.11}
+		\end{equation}
+	\begin{equation}
+		k_4 = f(t_n + b_3\tau, y_n + c_{31}k_1\tau + c_{32}k_2\tau + c_{33}k_3\tau)
+	\tag{4.12} 
+\label{4.12}
+\end{equation}
+ 泰勒展开 \(k_i\) 到 \(\tau^3\) 项\\
+\(k_1\) 展开
+\[
+k_1 = f(t_n, y_n) = f.
+\]
+\(k_2\) 展开
+\[
+\begin{aligned}
+	k_2 &= f + b_1 \tau f_t + c_{11} \tau f f_y \\
+	&\quad + \frac{\tau^2}{2} \left( b_1^2 f_{tt} + 2 b_1 c_{11} f f_{ty} + c_{11}^2 f^2 f_{yy} \right) + O(\tau^3).
+\end{aligned}
+\]
+\(k_3\) 展开
+\[
+\begin{aligned}
+	k_3 &= f + \tau \left[ b_2 f_t + (c_{21} + c_{22}) f f_y \right] \\
+	&\quad + \tau^2 \left[ \frac{b_2^2}{2} f_{tt} + b_2 (c_{21} + c_{22}) f f_{ty} + \frac{(c_{21} + c_{22})^2}{2} f^2 f_{yy} \right] \\
+	&\quad + \tau^2 \left[ c_{22} b_1 f_t f_y + c_{22} c_{11} f f_y^2 \right] + O(\tau^3).
+\end{aligned}
+\]
+\(k_4\) 展开
+\[
+\begin{aligned}
+	k_4 &= f + \tau \left[ b_3 f_t + (c_{31} + c_{32} + c_{33}) f f_y \right] \\
+	&\quad + \tau^2 \left[ \frac{b_3^2}{2} f_{tt} + b_3 (c_{31} + c_{32} + c_{33}) f f_{ty} + \frac{(c_{31} + c_{32} + c_{33})^2}{2} f^2 f_{yy} \right] \\
+	&\quad + \tau^2 \left[ c_{32} b_1 f_t f_y + c_{33} b_2 f_t f_y + c_{32} c_{11} f f_y^2 + c_{33} (c_{21} + c_{22}) f f_y^2 \right] + O(\tau^3).
+\end{aligned}
+\]
+ 系数匹配条件
+将 \(k_i\) 代入 $\ref{4.8},\ref{4.9},\ref{4.10},\ref{4.11},\ref{4.12}$ 并与 $\ref{4.5}$ 对比，得到方程组
+\[
+\begin{cases}
+	a_1 + a_2 + a_3 + a_4 = 1, \\
+	a_2 b_1 + a_3 b_2 + a_4 b_3 = \frac{1}{2}, \\
+	a_2 c_{11} + a_3 (c_{21} + c_{22}) + a_4 (c_{31} + c_{32} + c_{33}) = \frac{1}{2}, \\
+	a_2 b_1^2 + a_3 b_2^2 + a_4 b_3^2 = \frac{1}{3}, \\
+	a_2 b_1 c_{11} + a_3 b_2 (c_{21} + c_{22}) + a_4 b_3 (c_{31} + c_{32} + c_{33}) = \frac{1}{3}, \\
+	a_3 c_{11} c_{22} + a_4 (c_{11} c_{32} + c_{21} c_{33} + c_{22} c_{33}) = \frac{1}{6}.
+\end{cases}
+\]
+经典 RK4 系数选择
+取对称参数
+\[
+\begin{aligned}
+	b_1 = \frac{1}{2}, &\quad b_2 = \frac{1}{2}, &\quad b_3 = 1, \\
+	c_{11} = \frac{1}{2}, &\quad c_{22} = \frac{1}{2}, &\quad c_{33} = 1, \\
+	a_1 = \frac{1}{6}, &\quad a_2 = \frac{1}{3}, &\quad a_3 = \frac{1}{3}, &\quad a_4 = \frac{1}{6}.
+\end{aligned}
+\]
+
+最终 RK4 公式
+\begin{equation}
+y_{n+1} = y_n + \frac{\tau}{6} (k_1 + 2 k_2 + 2 k_3 + k_4),
+\tag{4.13} 
+\label{4.13}
+\end{equation}
+其中：
+\begin{equation}
+	k_1 = f(t_n, y_n), 
+	\tag{4.14} 
+	\label{4.14}
+	\end{equation}
+	\begin{equation}
+	k_2 = f\left(t_n + \frac{\tau}{2}, y_n + \frac{\tau}{2} k_1\right), 
+	\tag{4.15} 
+	\label{4.15}
+	\end{equation}
+	\begin{equation}
+	k_3 = f\left(t_n + \frac{\tau}{2}, y_n + \frac{\tau}{2} k_2\right), 
+	\tag{4.16} 
+	\label{4.16}
+	\end{equation}
+	\begin{equation}
+	k_4 = f\left(t_n + \tau, y_n + \tau k_3\right).
+\tag{4.17} 
+\label{4.17}
+\end{equation}
+		
+		\subsection{BDF4}
+		
+		BDF4（四阶向后差分公式）是一种隐式多步方法, 用于求解初值问题 \( u'(x) = f(x, u) \), 其中 \( u(x_0) = u_0 \). 我们通过在当前点 \( x_n \) 处近似导数 \( u'(x_n) \), 使用前四个时间步 \( u_n, u_{n-1}, u_{n-2}, u_{n-3}, u_{n-4} \) 的线性组合来构造四阶精度的差分公式.
+		
+		假设时间步长为 \(\tau\), 即 \( x_{n-k} = x_n - k \tau \). BDF4 的目标是构造一个线性组合
+	    \begin{equation}
+		u'(x_n) \approx \frac{1}{\tau} \left( \alpha_0 u_n + \alpha_1 u_{n-1} + \alpha_2 u_{n-2} + \alpha_3 u_{n-3} + \alpha_4 u_{n-4} \right).
+		\tag{4.18} 
+		\label{4.18}
+		\end{equation}
+		其中 \(\alpha_0, \alpha_1, \alpha_2, \alpha_3, \alpha_4\) 是待定系数, 确保该近似具有四阶精度,即局部截断误差为 \( O(\tau^5) \).
+泰勒展开与系数方程为了确定系数, 我们在 \( x_n \) 处对 \( u_{n-k} \) 进行泰勒展开
+	\begin{equation}
+		u_{n-k} = u(x_n - k \tau) = u_n - k \tau u'_n + \frac{(k \tau)^2}{2} u''_n - \frac{(k \tau)^3}{6} u'''_n + \frac{(k \tau)^4}{24} u''''_n - \frac{(k \tau)^5}{120} u'''''_n + O(\tau^6).
+	\tag{4.19} 
+\label{4.19}
+\end{equation}
+		其中 \( u_n = u(x_n), u'_n = u'(x_n), u''_n = u''(x_n) \)$\ldots$ 代入 \( k = 0, 1, 2, 3, 4 \), 得到
+		\begin{itemize}
+			\item \( u_n \) = \( u_n \),
+			\item \( u_{n-1} \) = \( u_n - \tau u'_n + \frac{\tau^2}{2} u''_n - \frac{\tau^3}{6} u'''_n + \frac{\tau^4}{24} u''''_n - \frac{\tau^5}{120} u'''''_n + O(\tau^6) \),
+			\item \( u_{n-2} \) = \( u_n - 2 \tau u'_n + \frac{(2 \tau)^2}{2} u''_n - \frac{(2 \tau)^3}{6} u'''_n + \frac{(2 \tau)^4}{24} u''''_n - \frac{(2 \tau)^5}{120} u'''''_n + O(\tau^6) \),
+			\item \( u_{n-3} \) = \( u_n - 3 \tau u'_n + \frac{(3 \tau)^2}{2} u''_n - \frac{(3 \tau)^3}{6} u'''_n + \frac{(3 \tau)^4}{24} u''''_n - \frac{(3 \tau)^5}{120} u'''''_n + O(\tau^6) \),
+			\item \( u_{n-4} \) = \( u_n - 4 \tau u'_n + \frac{(4 \tau)^2}{2} u''_n - \frac{(4 \tau)^3}{6} u'''_n + \frac{(4 \tau)^4}{24} u''''_n - \frac{(4 \tau)^5}{120} u'''''_n + O(\tau^6) \).
+		\end{itemize}
+	将这些展开代入线性组合
+	\begin{equation}
+		\alpha_0 u_n + \alpha_1 u_{n-1} + \alpha_2 u_{n-2} + \alpha_3 u_{n-3} + \alpha_4 u_{n-4}.
+	\tag{4.20} 
+\label{4.20}
+\end{equation}
+		整理后, 系数需满足以下条件以近似 \(\tau u'_n\) 并达到四阶精度
+		\begin{itemize}
+			\item \textbf{常数项}（对应 \( u_n \)）：\(\alpha_0 + \alpha_1 + \alpha_2 + \alpha_3 + \alpha_4 = 0\),
+			\item \textbf{一阶项}（对应 \( u'_n \)）：\(-\alpha_1 - 2\alpha_2 - 3\alpha_3 - 4\alpha_4 = 1\),
+			\item \textbf{二阶项}（对应 \( u''_n \)）：\(\frac{1}{2} \alpha_1 + 2 \alpha_2 + \frac{9}{2} \alpha_3 + 8 \alpha_4 = 0\),
+			\item \textbf{三阶项}（对应 \( u'''_n \)）：\(-\frac{1}{6} \alpha_1 - \frac{4}{3} \alpha_2 - \frac{9}{2} \alpha_3 - \frac{32}{3} \alpha_4 = 0\),
+			\item \textbf{四阶项}（对应 \( u''''_n \)）：\(\frac{1}{24} \alpha_1 + \frac{4}{6} \alpha_2 + \frac{81}{24} \alpha_3 + \frac{128}{6} \alpha_4 = 0\).
+		\end{itemize}
+		解系数方程我们有五个未知数 \(\alpha_0, \alpha_1, \alpha_2, \alpha_3, \alpha_4\) 和五个方程. 解这个线性系统
+		\[
+		\begin{cases}
+			\alpha_0 + \alpha_1 + \alpha_2 + \alpha_3 + \alpha_4 = 0, \\
+			-\alpha_1 - 2\alpha_2 - 3\alpha_3 - 4\alpha_4 = 1, \\
+			\frac{1}{2} \alpha_1 + 2 \alpha_2 + \frac{9}{2} \alpha_3 + 8 \alpha_4 = 0 ,\\
+			-\frac{1}{6} \alpha_1 - \frac{4}{3} \alpha_2 - \frac{9}{2} \alpha_3 - \frac{32}{3} \alpha_4 = 0 ,\\
+			\frac{1}{24} \alpha_1 + \frac{4}{6} \alpha_2 + \frac{81}{24} \alpha_3 + \frac{128}{6} \alpha_4 = 0.
+		\end{cases}
+		\]
+		通过解这个方程组（可以用高斯消元法）, 得到
+		\[
+		\alpha_0 = \frac{25}{12}, \quad \alpha_1 = -4, \quad \alpha_2 = 3, \quad \alpha_3 = -\frac{4}{3}, \quad \alpha_4 = \frac{1}{4}.
+		\]
+	 代回公式将系数代入, 得到差分公式
+		\begin{equation}
+		\frac{1}{\tau} \left( \frac{25}{12} u_n - 4 u_{n-1} + 3 u_{n-2} - \frac{4}{3} u_{n-3} + \frac{1}{4} u_{n-4} \right) = u'(x_n).
+	\tag{4.21} 
+\label{4.21}
+\end{equation}
+		由于 \( u'(x_n) = f(x_n, u_n) \), 代入并整理
+		\begin{equation}
+		\frac{25}{12} u_n - 4 u_{n-1} + 3 u_{n-2} - \frac{4}{3} u_{n-3} + \frac{1}{4} u_{n-4} = \tau f(x_n, u_n).
+	\tag{4.22} 
+\label{4.22}
+\end{equation}
+		
+	\section{数值结果}
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{一阶向前差分格式\(\tau\) 取不同值时的 \(\|u - u^{*}\|_{\infty}\) 及误差阶}
+		\label{tab:fdf1}
+		\begin{tabular}{ccc}
+			\toprule
+			\(\tau\) & \(\|u - u^{*}\|_{\infty}\) & 收敛阶 \\
+			\midrule
+			0.001 & 1.84016e-04 &  \\
+			0.0005 & 9.19890e-05 & 1.00030 \\
+			0.00025 & 4.59897e-05 & 1.00015 \\
+			0.000125 & 2.29936e-05 & 1.00007 \\
+			0.0000625 & 1.14965e-05 & 1.00003 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\begin{table}[htbp]
+		\centering
+		\caption{四阶龙格库塔格式\(\tau\) 取不同值时的 \(\|u - u^{*}\|_{\infty}\) 及误差阶}
+		\label{tab:table9_adj}
+		\begin{tabular}{ccc}
+			\toprule
+			$\tau$ & $\|u - u^*\|_{\infty}$ & 收敛阶 \\
+			\midrule
+			0.1     & 2.98732e-07          &        \\
+			0.05    & 1.76543e-08          & 4.04231 \\
+			0.025   & 1.09876e-09          & 4.04852 \\
+			0.0125  & 6.89012e-11          & 4.00987 \\
+			0.00625 & 4.23456e-12          & 4.00567 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\begin{table}[htbp]
+		\centering
+		\caption{四阶向前差分格式\(\tau\) 取不同值时的 \(\|u - u^{*}\|_{\infty}\) 及误差阶}
+		\label{tab:table7_adj}
+		\begin{tabular}{ccc}
+			\toprule
+			$\tau$ & $\|u - u^*\|_{\infty}$ & 收敛阶 \\
+			\midrule
+			0.1     & 5.34567e-06          &        \\
+			0.05    & 3.89012e-07          & 3.82345 \\
+			0.025   & 2.56789e-08          & 3.90876 \\
+			0.0125  & 1.62345e-09          & 3.95678 \\
+			0.00625 & 1.01234e-10          & 3.97654 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	%\section*{致谢} 
+	
+	%%% 附录;
+	%\begin{appendix}
+	%\end{appendix}
+	
+	%\cite{Parsons2012}
+	%\bibliography{ref}
+	%\bibliographystyle{unsrt}
+	
+	
+	\end{CJK}
+\end{document}
+

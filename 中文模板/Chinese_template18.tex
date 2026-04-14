@@ -1,0 +1,1047 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{mathrsfs}
+\DeclareMathOperator{\supp}{supp}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{谱理论}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+\section*{2.5. 附录：狄利克雷问题与边界积分}
+
+在本节中，我们将讨论定理 2.7 在偏微分方程中的一个主要应用。为简便起见，我们在此处理实值函数。设 \( D \subseteq \mathbb{R}^3 \) 是一个开、有界且连通的区域，其边界 \( \partial D \) 属于 \( C^2 \) 类，且在 \( \partial D \) 上存在外单位法向量 \( \nu \)（参见下面的第 3 部分）。给定函数 \( \varphi \in C(\partial D) \)。
+
+断言. 存在唯一的解 \( u \in C^2(D) \cap C(\overline{D}) := \{ u \in C(\overline{D}) \mid u \restriction_D \in C^2(D) \} \) 满足以下狄利克雷问题：
+\[
+\begin{cases}
+	\Delta u(x) = 0, & x \in D, \\
+	u(x) = \varphi(x), & x \in \partial D.
+\end{cases}
+\tag{2.11}
+\]
+
+\subsection*{1) 偏微分方程的工具与唯一性.}
+
+我们首先陈述拉普拉斯算子的\textbf{强最大值原理}，参见 [Ev] 中的定理 2.2.4。
+
+(MP) 设 \( u \in C^2(D) \cap C(\overline{D}) \) 在 \( D \) 上满足 \( \Delta u = 0 \)。则 \( \max_{\overline{D}} u = \max_{\partial D} u \)。如果存在点 \( x_0 \in D \) 使得 \( u(x_0) = \max_{\overline{D}} u \)，那么 \( u \) 是常数。
+
+因此，如果 \( u, v \in C^2(D) \cap C(\overline{D}) \) 是 (2.11) 的解，则 \( w = u - v \in C^2(D) \cap C(\overline{D}) \) 在 \( D \) 上满足 \( \Delta w = 0 \) 且在 \( \partial D \) 上满足 \( w = 0 \)。强最大值原理 (MP) 由此推出 \( \max_{\overline{D}} w = 0 \)。类似地，\( -w \) 的最大值也是 0，所以 \( w = 0 \)。这意味着问题 (2.11) 至多有一个解。
+
+[PW] 的定理 2.7 蕴含了霍普夫引理的以下版本。
+
+(HL) 设 \( u \in C^2(D) \cap C(\overline{D}) \) 在 \( D \) 上满足 \( \Delta u \geq 0 \)。假设存在点 \( x_0 \in \partial D \) 使得 \( u(x_0) = \max_{\overline{D}} u \)，\( \partial_\nu u(x_0) \) 存在，且 \( \partial_\nu u \) 在 \( x_0 \) 处连续。那么，要么 \( u \) 是常数，要么 \( \partial_\nu u(x_0) > 0 \)。
+
+\subsection*{2) 双层位势}
+
+我们希望利用积分算子重写(2.11)式。为此，首先考虑由 \( \gamma(x) = \frac{1}{4\pi |x|_2} \)（其中 \( x \in \mathbb{R}^3 \setminus \{0\} \)）给出的 \( \mathbb{R}^3 \) 上的牛顿势。它在 \( \mathbb{R}^3 \setminus \{0\} \) 上满足 \( \Delta \gamma = 0 \)。我们定义
+\[
+k(x, y) = \frac{\partial}{\partial \nu(y)} \gamma(x - y) = -(\nabla \gamma)(x - y) \cdot \nu(y) = \frac{(x - y) \cdot \nu(y)}{4\pi |x - y|_2^3} \tag{2.12}
+\]
+对于所有 \( x \in \mathbb{R}^3 \) 和 \( y \in \partial D \) 且 \( x \neq y \)，其中点号表示 \( \mathbb{R}^3 \) 中的欧几里得内积。我们通过下式引入\textbf{双层位势}
+\[
+Sg(x) = \int_{\partial D} k(x, y) g(y) \, d\sigma(y) \tag{2.13}
+\]
+对于所有 \( x \in \mathbb{R}^3 \setminus \partial D \) 和 \( g \in C(\partial D) \)，其中曲面积分的定义将在下面的第3部分回顾。分析学3中的标准结果则表明 \( Sg \in C^\infty(\mathbb{R}^3 \setminus \partial D) \) 且在 \( \mathbb{R}^3 \setminus \partial D \) 上满足 \( \Delta Sg = 0 \)。对于每个 \( \varphi \in C(\partial D) \)，如果能够找到一个映射 \( g \in C(\partial D) \) 满足
+\[
+\lim_{\substack{x \to z \\ x \in D}} Sg(x) = \varphi(z) \quad \text{对于所有} \quad z \in \partial D, \tag{2.14}
+\]
+那么我们就得到了(2.11)的一个解 \( u = (Sg) \restriction_D \)。
+
+\subsection*{3) 曲面积分}
+
+一个开子集 \( \Omega \subseteq \mathbb{R}^m \) 的紧致边界 \( \partial \Omega \) 属于 \( C^k \) 类（\( k \in \mathbb{N} \)），如果存在 \( \mathbb{R}^m \) 的开子集 \( \tilde{U}_j \) 和 \( \tilde{V}_j \)，以及 \( C^k \) 微分同胚 \( \Psi_j: \tilde{V}_j \to \tilde{U}_j \)（\( j \in \{1, \ldots, l\} \)），使得函数 \( \Psi_j \)、\( \Psi_j^{-1} \) 及其直至 \( k \) 阶的导数分别连续延拓到 \( \partial \tilde{V}_j \) 和 \( \partial \tilde{U}_j \)，满足 \( \partial \Omega \subseteq \tilde{V}_1 \cup \cdots \cup \tilde{V}_l \)，并且 \( \Psi_j \) 将 \( V_j := \tilde{V}_j \cap \partial \Omega \) 映射到 \( U_j := \tilde{U}_j \cap (\mathbb{R}^{m-1} \times \{0\}) \) 上。我们记 \( F_j = \Psi_j^{-1} \restriction_{U_j} \)。下面我们在 \( k = 2 \) 且 \( D = \Omega \) 的情况下使用这些概念。我们也将 \( U_j \) 与 \( \mathbb{R}^2 \) 的一个子集等同起来，写作 \( t \in \mathbb{R}^2 \) 来代替 \( (t, 0) \in \mathbb{R}^3 \)。
+
+我们回顾，对于一个（博雷尔）可测函数 \( h: \partial D \to \mathbb{R} \)，其曲面积分由下式给出
+\[
+\int_{\partial D} h(y) \, d\sigma(y) = \sum_{j=1}^m \int_{U_j} \varphi_j(F_j(t)) h(F_j(t)) \sqrt{\det \left( F'(t)^T F'(t) \right)} \, dt,
+\]
+如果右边存在。这里，\( 0 \leq \varphi_j \in C_c^\infty(\mathbb{R}^3) \) 满足 \( \supp \varphi_j \subseteq \tilde{V}_j \) 且 \( \sum_{j=1}^m \varphi_j = 1 \)。该定义不依赖于 \( \Psi_j: V_j \to U_j \) 和 \( \varphi_j \) 的选取。此外，\( \sigma(B) = \int_{\partial D} \mathbf{1}_B d\sigma \) 在 \( \partial D \) 的博雷尔集上定义了一个（有限）测度。特别地，上述积分具有积分通常的性质。我们大多省略索引 \( j \in \{1, \ldots, l\} \)。
+
+回顾对于 \( y = F(t) \in V \) 和 \( t \in U \subseteq \mathbb{R}^2 \)，\( \partial D \) 在点 \( y \) 处的切平面由 \( \partial_1 F(t) \) 和 \( \partial_2 F(t) \) 张成，其中 \( t \in U \subseteq \mathbb{R}^2 \)。将泰勒公式应用于 \( \Psi^{-1} \in C_b^2(U) \) 在点 \( (t, 0) \) 处，可得
+\[
+\begin{aligned}
+	x &:= \Psi^{-1}(s, 0) = y + (\Psi^{-1})'(t, 0) \begin{pmatrix} s - t \\ 0 \end{pmatrix} + \mathcal{O}(|s - t|_2^2) \\
+	&= y + F'(t)(s - t) + \mathcal{O}(|s - t|_2^2).
+\end{aligned}
+\]
+对于 \( s \in U \)。利用 \( \nu(y) \) 与 \( \partial_j F(t) \) 正交这一事实，我们推导出
+\[
+(x - y) \cdot \nu(y) = \nu(y)^T F'(t)(s - t) + \mathcal{O}(|s - t|_2^2) = \mathcal{O}(|s - t|_2^2). \tag{2.15}
+\]
+另一方面，\( \Psi^{-1} \) 和 \( \Psi \) 是全局利普希茨连续的，因此对于所有 \( x = F(s) \in V \)，\( y = F(t) \in V \)（其中 \( s, t \in U \)）以及某常数 \( C, c > 0 \)，有：
+\[ c|s - t|_2 \leq |x - y|_2 \leq C|s - t|_2 \tag{2.16} \]
+在下文中，我们用 \( c \) 表示各种可能不同的常数。
+\subsection*{4) \( S \) 在 \( \partial D \) 上的一个变体的紧性。}
+
+使用 (2.12)、(2.15) 和 (2.16)，我们得到对于所有 \( x = F(s) \) 和 \( y = F(t) \) 在 \( V \) 中且 \( x \neq y \) 的情况：
+\[
+|k(x, y)| = \frac{|(x - y) \cdot \nu(y)|}{4\pi |x - y|_2^3} \leq \frac{c}{|x - y|_2} \leq \frac{c}{|s - t|_2} \tag{2.17}
+\]
+因此，对于所有在 \( \partial D \) 上且 \( x \neq y \) 的 \( x = F(s) \) 和 \( y = F(t) \)，\( Sg \) 的被积函数
+\[
+\varphi(F(t))k(F(s), F(t))g(F(t))\sqrt{\det F'(t)^T F'(t)}
+\]
+的界为常数乘以 \( |s - t|_2^{-1}\|g\|_\infty \)。接下来，我们设对于 \( x \in \partial D \)，\( k(x, x) = 0 \)，并且对于 \( n \in \mathbb{N} \)，定义：
+\[
+k_n(x, y) = \begin{cases}
+	k(x, y), & |x - y|_2 > 1/n, \\
+	n^3(4\pi)^{-1}(x - y) \cdot \nu(y), & |x - y|_2 \leq 1/n,
+\end{cases}
+\]
+借助 (2.15) 和 (2.16)，我们估计如果 \( |x - y|_2 \leq 1/n \)（因为此时 \( |s - t|_2 \leq c/n \)），则有：
+\[
+|k_n(x, y)| \leq c n^3 |s - t|_2^2 \leq c |s - t|_2^{-1} \tag{2.18}
+\]
+由于 \( k_n \) 在 \( \partial D \times \partial D \) 上连续，我们可以通过下式定义一个算子 \( T_n \in \mathcal{B}(C(\partial D)) \)：
+\[
+T_n g(x) = \int_{\partial D} k_n(x, y) g(y) d\sigma
+\]
+对于 \( x \in \partial D \) 和 \( g \in C(\partial D) \)。如同在例 2.5a 中，利用 Arzela-Ascoli 定理可以证明 \( T_n \) 是紧的。对于 \( g \in C(\partial D) \) 和 \( x \in \partial D \)，我们设 \( D(x, n) = D \cap B(x, \frac{1}{n}) \) 并计算：
+\begin{equation*}
+	\begin{aligned}
+		\int_{\partial D} |(k(x, y) - k_n(x, y))g(y)| d\sigma(y) &= \int_{D(x,n)} |k(x, y) - k_n(x, y)| |g(y)| d\sigma(y) \\
+		&\leq \|g\|_\infty \int_{D(x,n)} (|k(x, y)| + |k_n(x, y)|) d\sigma(y) \\
+		&\leq c \|g\|_\infty \sum_{j=1}^l \int_{U_j \cap D(x, \frac{1}{n})} \frac{dt}{|s - t|_2} \\
+		&\leq c \|g\|_\infty \int_{B(0, \frac{c}{n})} \frac{dv}{|v|_2} \\
+		&\leq c \|g\|_\infty \int_0^{\frac{c}{n}} \frac{r dr}{r} \leq \frac{c \|g\|_\infty}{n},
+	\end{aligned}
+	\tag{2.19}
+\end{equation*}
+其中运用了 (2.16)、(2.17)、(2.18) 以及在 \( \mathbb{R}^2 \) 中的极坐标。
+
+因此，对于每个 \( x \in \partial D \)，函数 \( y \mapsto k(x, y)g(y) \) 对于 \( \partial D \) 上的曲面积分测度 \( \sigma \) 是可积的。所以我们可以定义：
+\[
+Tg(x) := \int_{\partial D} k(x, y)g(y) d\sigma(y),
+\]
+对于 \( x \in \partial D \) 和 \( g \in C(\partial D) \)。根据 (2.19)，当 \( n \to \infty \) 时，函数 \( T_n g \) 在 \( \partial D \) 上一致收敛于 \( Tg \)，因此 \( Tg \in C(\partial D) \)。估计式 (2.19) 实际上意味着差值 \( T_n - T \) 属于 \( \mathcal{B}(C(\partial D)) \) 并且在该空间中收敛于 0。因此，\( T \) 包含在 \( \mathcal{B}(C(\partial D)) \) 中，并且根据命题 2.3，由于所有 \( T_n \) 都是紧的，所以 \( T \) 也是紧的。
+
+\subsection*{5) 位势理论中的事实。}
+
+在 [Ke] 的第六章定理 VIII 和 IX 中表明，对于所有 \( z \in \partial D \) 和 \( g \in C(\partial D) \)，有：
+\[
+\lim_{\substack{x \to z \\ x \in \overline{D}}} Sg(x) = Tg(z) - \frac{1}{2}g(z) \quad \text{和} \quad \lim_{\substack{x \to z \\ x \in \mathbb{R}^3 \setminus D}} Sg(x) = Tg(z) + \frac{1}{2}g(z), \tag{2.20}
+\]
+我们设
+\[
+v(x) = \begin{cases}
+	Sg(x), & x \in \mathbb{R}^3 \setminus \overline{D}, \\
+	g(x), & x \in \partial D.
+\end{cases} \tag{2.21}
+\]
+如果 \( v = 0 \) 在 \( D \) 上成立，那么根据 [Ke] 第六章定理 X，对于 \( y \in \partial D \)，存在 \( \partial_\nu v(y) = 0 \)。
+
+\subsection*{6) 结论。}
+
+令 \( \varphi \in C(\partial D) \)。考虑到 (2.14) 和 (2.20)，只要 \( g \in C(\partial D) \) 满足 \( \frac{1}{2}g - Tg = -\varphi \)，则函数 \( Sg \in C^2(D) \) 就有一个延拓 \( u \in C^2(D) \cap C(\overline{D}) \) 能解 (2.11)。
+
+由于 \( T \) 是紧的，根据弗雷德霍姆择一性推论 2.8，剩下的就是证明 \( \frac{1}{2}I - T \) 的单射性。因此，设 \( g_0 \in C(\partial D) \) 满足 \( \frac{1}{2}g_0 = Tg_0 \)。根据前一段所述，将 \( Sg_0 \) 延拓到 \( \overline{D} \) 后，得到 (2.11) 在 \( \varphi = 0 \) 情况下的一个解。该问题也有平凡解 \( u = 0 \)。(2.11) 解的唯一性因而推出 \( Sg_0 = 0 \) 在 \( D \) 上成立。
+
+用 \( g_0 \) 代替 \( g \)，由 (2.21) 定义 \( v_0 \)。那么，根据 (2.21) 后面提到的结果，在 \( \partial D \) 上有 \( \partial_\nu v_0 = 0 \)。我们现在在 \( \mathbb{R}^3 \setminus \overline{D} \) 上考虑 \( Sg_0 \)，以寻找与霍普夫引理 (HL) 的矛盾。固定 \( r_0 > 0 \) 使得 \( \overline{D} \subseteq B(0, r_0) \)。对于 \( r \geq r_0 + 1 \)，\( x \in \partial B(0, r) \) 和 \( y \in \partial D \)，由 (2.13) 和 (2.12) 推导出：
+\[
+|k(x, y)| \leq \frac{c}{|x - y|_2^2} \leq \frac{c}{(r - r_0)^2} \leq \frac{c}{r^2},
+\]
+\[
+|Sg_0(x)| \leq \int_{\partial D} \frac{c}{r^2} \|g_0\|_\infty d\sigma \leq \frac{c}{r^2}.
+\]
+假设 \( g_0 \neq 0 \)。那么我们可以固定一个半径 \( r \geq r_0 + 1 \)，使得
+\[
+\|g_0\|_\infty > \max_{x \in \partial B(r)} |Sg_0(x)|.
+\]
+特别地，\( v_0 \) 在 \( \overline{B(r)} \setminus D \) 上不是常数。由于 \( \Delta v_0 = 0 \) 在 \( B(r) \setminus \overline{D} \) 上成立，强极值原理 (MP) 表明 \( v_0 \) 不在 \( B(r) \setminus \overline{D} \) 内取得最大值。由于最大值在 \( \overline{B(r)} \setminus D \) 上存在，它必然在某个点 \( y_0 \in \partial D \) 处取得，因此对于所有 \( x \in B(r) \setminus \overline{D} \)，有 \( v_0(y_0) > v_0(x) \)。注意到 \( -\nu(y_0) \) 是区域 \( B(r) \setminus \overline{D} \) 在点 \( y_0 \) 处的外单位法向量，我们从 (HL) 推断出 \( \partial_\nu v_0(y_0) < 0 \)，这与在 \( \partial D \) 上 \( \partial_\nu v_0 = 0 \) 矛盾。结果，\( \frac{1}{2}I - T \) 是单射，并且我们完成了关于 (2.11) 的断言证明。\\
+
+\section*{3.傅里叶变换和索伯列夫空间}
+傅里叶变换是数学及其应用许多分支中的基本工具。在本章的第一节中，我们在 \( L^2 \) 空间的背景下研究其基本性质。如果要在 \( L^2 \)（或 \( L^p \)）空间中处理偏微分方程，则需要弱导数和 Sobolev 空间 \( W^{k,p} \)。第二节简要介绍这些主题，并建立傅里叶变换与空间 \( W^{k,2}(\mathbb{R}^m) \) 之间的重要联系。然后我们讨论 Sobolev 空间的更深层性质，大多不加证明。最后一节致力于使用 Sobolev 空间和傅里叶变换的微分算子。
+
+\subsection*{3.1. 傅里叶变换}
+
+在本节中，我们令 \( \mathbb{F} = \mathbb{C} \)。我们从可积函数 \( f: \mathbb{R}^m \to \mathbb{C} \) 的傅里叶变换定义开始，其中我们记 \( \xi \cdot x = \sum_{k=1}^m \xi_k x_k \) 作为 \( \xi = (\xi_k)_k \in \mathbb{C}^m \) 和 \( x = (x_k)_k \in \mathbb{C}^m \) 的（实）内积。注意对于 \( x \in \mathbb{R}^m \)，有 \( |x|_2^2 = x \cdot x \)。
+
+\textbf{定义 3.1.} 设 \( f \in L^1(\mathbb{R}^m) \)。\( f \) 的傅里叶变换为：
+\[
+\hat{f}: \mathbb{R}^m \to \mathbb{C}; \quad \hat{f}(\xi) = (\mathcal{F}f)(\xi) := (2\pi)^{-m/2} \int_{\mathbb{R}^m} e^{-i\xi \cdot x} f(x) dx. \tag{3.1}
+\]
+
+在文献中，公式 (3.1) 中的常数有几种变体。这些选择会影响理论中许多结果的常数，因此在使用不同来源时需谨慎。在定理 3.11b) 中，我们看到 \( f \) 可以表示为以 \( \hat{f}(\xi) \) 为系数的“平面波” \( x \mapsto e_{i\xi}(x) = e^{i\xi \cdot x} \) 的叠加：
+\[
+f(x) = (2\pi)^{-m/2} \int_{\mathbb{R}^m} e^{i x \cdot \xi} \hat{f}(\xi) d\xi, \quad x \in \mathbb{R}^m,
+\]
+前提是 \( f \in L^2(\mathbb{R}^m) \) 且 \( \hat{f} \in L^1(\mathbb{R}^m) \)，另见 (3.7)。因此，\( \hat{f}(\xi) \) 可视为 \( f \)“频率” \( \xi \) 处的分量，注意 \( e_{i\xi}(x) = \cos(\xi \cdot x) + i\sin(\xi \cdot x) \)。
+
+对于 \( f \in L^1(\mathbb{R}^m) \)，令 \( \varphi(x, \xi) = e^{-i\xi \cdot x} f(x) \)。注意到对于每个 \( \xi \in \mathbb{R}^m \)，\( |\varphi(x, \xi)| = |f(x)| \) 在 \( x \in \mathbb{R}^m \) 上可积，且对于几乎所有 \( x \in \mathbb{R}^m \)，映射 \( \mathbb{R}^m \ni \xi \mapsto \varphi(\xi, x) \) 是连续的。因此，利用控制收敛定理的一个推论，我们得出结论：
+\[
+\hat{f} \text{ 在 } \mathbb{R}^m \text{ 上连续，且 } \|\hat{f}\|_\infty \leq (2\pi)^{-m/2} \|f\|_1 \text{ 对于 } f \in L^1(\mathbb{R}^m), \tag{3.2}
+\]
+因此 \( \mathcal{F} \in \mathcal{B}(L^1(\mathbb{R}^m), C_b(\mathbb{R}^m)) \)。我们将讨论有启发性的基本例子。
+
+\textbf{示例 3.2.}
+
+a) 令 \( m = 1 \) 且 \( f = \mathbf{1}_{[a,b]} \)。那么我们有 \( \hat{f}(0) = (b - a)/\sqrt{2\pi} \)，并且对于 \( \xi \neq 0 \)，
+\[
+\hat{f}(\xi) = \frac{1}{\sqrt{2\pi}} \int_a^b e^{-i\xi x} dx = \frac{i(e^{-i b \xi} - e^{-i a \xi})}{\sqrt{2\pi} \xi}.
+\]
+
+b) 令 \( m = 1 \) 且 \( f(x) = (1 + x^2)^{-1} \)。使用复曲线积分，可以证明对于 \( \xi \in \mathbb{R} \) 有 \( \hat{f}(\xi) = \sqrt{\pi/2} e^{-|\xi|} \)，参见《分析学4》及下一个示例。
+
+在这两个例子中，\( f \) 的（非）快速衰减和（非）光滑性分别对应于 \( \hat{f} \) 的（非）光滑性和（非）快速衰减，参考引理 3.7。在下一部分中，\( f \) 和 \( \hat{f} \) 都是光滑且快速衰减的。
+
+c) 令 \( \gamma(x) = \exp\left( -\frac{1}{2}|x|_2^2 \right) \)（其中 \( x \in \mathbb{R}^m \)）为标准高斯函数。我们证明 \( \gamma \) 是傅里叶变换的一个不动点（fix vector），即 \( \hat{\gamma} = \gamma \)。令 \( \xi \in \mathbb{R}^m \)。观察到
+\[
+\frac{1}{2}(x + i\xi) \cdot (x + i\xi) = \frac{1}{2}|x|_2^2 + i\xi \cdot x - \frac{1}{2}|\xi|_2^2.
+\]
+我们于是得到
+\[
+\begin{aligned}
+	\hat{\gamma}(\xi) &= (2\pi)^{-m/2} \int_{\mathbb{R}^m} e^{-(i\xi \cdot x + \frac{1}{2}|x|_2^2)} dx = (2\pi)^{-m/2} \int_{\mathbb{R}^m} e^{-\frac{1}{2}|\xi|_2^2} e^{-\frac{1}{2}(x + i\xi) \cdot (x + i\xi)} dx \\
+	&= e^{-\frac{1}{2}|\xi|_2^2} \prod_{k=1}^m \frac{1}{\sqrt{2\pi}} \int_{\mathbb{R}} e^{-\frac{1}{2}(x_k + i\xi_k)^2} dx_k = e^{-\frac{1}{2}|\xi|_2^2} \prod_{k=1}^m \frac{1}{\sqrt{2\pi}} \int_{i\xi_k + \mathbb{R}} e^{-\frac{1}{2}z^2} dz \\
+	&= e^{-\frac{1}{2}|\xi|_2^2} \prod_{k=1}^m \frac{1}{\sqrt{2\pi}} \int_{\mathbb{R}} e^{-\frac{1}{2}t^2} dt = \gamma(\xi),
+\end{aligned}
+\]
+这里运用了来自《分析学3》的公式 \( \int_{\mathbb{R}} e^{-\frac{1}{2}t^2} dt = \sqrt{2\pi} \)。在倒数第二个等式中，我们在 \( \mathbb{C} \) 内平移了积分路径。为了证明这个平移的合理性，我们固定 \( \eta \in \mathbb{R} \setminus \{0\} \) 并使用具有顶点 \( -n, n, n + i\eta, -n + i\eta \) 的矩形路径 \( \Gamma_n \)。柯西积分定理给出 \( \int_{\Gamma_n} e^{-\frac{1}{2}z^2} dz = 0 \)。\( \Gamma_n \) 中的两条垂直直线 \( S_n^\pm \) 的长度为 \( |\eta| \)，并且在 \( S_n^\pm \) 上成立
+\[
+\left| e^{-\frac{1}{2}z^2} \right| = e^{-\frac{1}{2} \operatorname{Re}(\pm n + i\tau)^2} \leq e^{-\frac{1}{2}n^2} e^{\frac{1}{2}|\eta|^2}
+\]
+对于 \( 0 \leq |\tau| \leq |\eta| \)。因此，当 \( n \to \infty \) 时，\( \int_{S_n^\pm} e^{-\frac{1}{2}z^2} dz \) 趋于 0，从而上述平移是合理的。\( \diamond \)
+
+\vspace{0.5em}
+
+令 \( f \in L^p(\mathbb{R}^m) \)，\( 1 \leq p \leq \infty \)，且 \( t, x \in \mathbb{R}^m \)。为了描述 \( \mathcal{F} \) 重要的映射性质，我们引入平移算子 \( T_t \)，定义为
+\[
+(T_t f)(x) = f(x + t).
+\]
+变量变换法则表明 \( T_t: L^p(\mathbb{R}^m) \to L^p(\mathbb{R}^m) \) 是一个等距同构（isometric isomorphism），其逆为 \( T_{-t} \)。对于 \( a > 0 \)，我们进一步定义伸缩算子 \( D_a \) 为
+\[
+(D_a f)(x) = f(ax).
+\]
+注意到 \( D_{1/a} D_a = D_a D_{1/a} = I \)（恒等算子），并且通过变量代换 \( y = ax \) 可得
+\[
+\|D_a f\|_p^p = \int_{\mathbb{R}^m} |f(ax)|^p dx = \int_{\mathbb{R}^m} a^{-m} |f(y)|^p dy = a^{-m} \|f\|_p^p \tag{3.3}
+\]
+（对于 \( p < \infty \)），同样有 \( \|D_a f\|_\infty = \|f\|_\infty \)。因此，\( a^{m/p} D_a: L^p(\mathbb{R}^m) \to L^p(\mathbb{R}^m) \) 是一个等距同构。最后，反射算子
+\[
+R: L^p(\mathbb{R}^m) \to L^p(\mathbb{R}^m); \quad Rf(x) = f(-x),
+\]
+也是一个等距同构，其逆为 \( R^{-1} = R \)，因为满足 \( R^2 = I \)。
+
+回顾，赫尔德不等式蕴含了双线性映射
+\[
+L^p(B) \times L^{p'}(B) \to \mathbb{F}; \quad (f,g) \mapsto \int_B f(x)g(x) \, dx, \tag{3.4}
+\]
+的连续性，其中 \( 1 \leq p \leq \infty \)，\( B \subseteq \mathbb{R}^m \) 是Borel集，且 \( \frac{1}{p} + \frac{1}{p'} = 1 \)。此外，设 \( 1 \leq p,q,r \leq \infty \) 满足 \( 1 + \frac{1}{r} = \frac{1}{p} + \frac{1}{q} \)，\( f \in L^p(\mathbb{R}^m) \)，且 \( g \in L^q(\mathbb{R}^m) \)。[FA] 中的定理 2.14 表明，卷积
+\[
+(f * g)(x) = \int_{\mathbb{R}^m} f(x - y)g(y) \, dy, \quad \text{a.e. } x \in \mathbb{R}^m,
+\]
+属于 \( L^r(\mathbb{R}^m) \) 并满足 Young’s inequality
+\[
+\|f * g\|_r \leq \|f\|_p \|g\|_q. \tag{3.5}
+\]
+因此，双线性映射 \( (f,g) \mapsto f * g \) 是从 \( L^p(\mathbb{R}^m) \times L^q(\mathbb{R}^m) \) 到 \( L^r(\mathbb{R}^m) \) 的连续映射。我们仅需要 \( q = 1 \) 的情形，此时有 \( r = p \in [1, \infty] \)。现在我们在 \( L^1(\mathbb{R}^m) \) 上证明傅里叶变换的基本运算性质。
+
+\textbf{命题 3.3.} 设 \( f,g \in L^1(\mathbb{R}^m) \)，\( t \in \mathbb{R}^m \)，且 \( a > 0 \)。下列公式成立。
+
+a) \( \mathcal{F}(T_t f) = e_{it} \hat{f} \).
+
+b) \( \mathcal{F}(e_{it} f) = T_{-t} \hat{f} \).
+
+c) \( \mathcal{F}(D_a f) = a^{-m} D_{1/a} \hat{f} \).
+
+d) \( \mathcal{F}(f * g) = (2\pi)^{\frac{m}{2}} \hat{f} \hat{g} \).
+
+\textbf{证明.} 设 \( f,g \in L^1(\mathbb{R}^m) \)，\( t,\xi \in \mathbb{R}^m \)，且 \( a > 0 \)。利用变量替换 \( y = x + t \) 和 \( z = ax \)，我们通过计算来验证断言 a), b) 和 c):
+
+\[
+\begin{aligned}
+	\mathcal{F}(T_t f)(\xi) &= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-i\xi \cdot x} f(x + t) \, dx = (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-i\xi \cdot (y - t)} f(y) \, dy \\
+	&= e^{i\xi \cdot t} \hat{f}(\xi),
+\end{aligned}
+\]
+\[
+\begin{aligned}
+	\mathcal{F}(e_{it} f)(\xi) &= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-i\xi \cdot x} e^{it \cdot x} f(x) \, dx = \hat{f}(\xi - t),
+\end{aligned}
+\]
+\[
+\begin{aligned}
+	\mathcal{F}(D_a f)(\xi) &= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-i\xi \cdot x} f(ax) \, dx = (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} a^{-m} e^{-i \frac{1}{a}\xi \cdot z} f(z) \, dz \\
+	&= a^{-m} \hat{f}\left( \frac{\xi}{a} \right).
+\end{aligned}
+\]
+为证明 d) 部分，我们首先回顾 [FA] 中定理 2.14 的证明，其中指出映射 \( \mathbb{R}^{2m} \ni (x,y) \mapsto f(y - x)g(x) \) 是可积的。因此，函数 \( (x,y) \mapsto e^{-i\xi \cdot y} f(y - x)g(x) \) 也属于 \( L^1(\mathbb{R}^{2m}) \)。于是由富比尼定理可得
+\[
+\begin{aligned}
+	\mathcal{F}(f * g)(\xi) &= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} \int_{\mathbb{R}^m} e^{-i\xi \cdot y} f(y - x)g(x) \, dx dy \\
+	&= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} \int_{\mathbb{R}^m} e^{-i\xi \cdot (y - x)} f(y - x) e^{-i\xi \cdot x} g(x) \, dy dx \\
+	&= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} \left( \int_{\mathbb{R}^m} e^{-i\xi \cdot z} f(z) \, dz \right) e^{-i\xi \cdot x} g(x) \, dx = (2\pi)^{\frac{m}{2}} \hat{f}(\xi) \hat{g}(\xi),
+\end{aligned}
+\]
+其中我们在对 \( y \) 的积分中还用到了变量替换 \( z = y - x \)。\(\square\)
+
+\textbf{示例 3.4.} 我们设 \( f(x) = \exp\left( -\frac{a}{2}|x - v|_2^2 \right) \)，其中 \( x \in \mathbb{R}^m \)，参数 \( a > 0 \) 且 \( v \in \mathbb{R}^m \)。此高斯函数的傅里叶变换由下式给出:
+\[
+\hat{f}(\xi) = a^{-m/2} \exp(-i v \cdot \xi) \exp\left( -\frac{1}{2a}|\xi|_2^2 \right), \quad \xi \in \mathbb{R}^m.
+\]
+事实上，我们有 \( f = T_{-v} D_{\sqrt{a}} \gamma \)。因此，根据命题 3.3 和示例 3.2 可得:
+\[
+\hat{f} = e_{-iv} \mathcal{F}(D_{\sqrt{a}} \gamma) = e_{-iv} a^{-\frac{m}{2}} D_{1/\sqrt{a}} \hat{\gamma} = a^{-\frac{m}{2}} e_{-iv} D_{1/\sqrt{a}} \gamma,
+\]
+此即所断言的结果。
+
+傅里叶变换的主要性质之一是将微分运算映射为多项式乘法，反之亦然。为简洁表述此事实，我们使用多重指标记号：对于 \( \alpha = (\alpha_1, \ldots, \alpha_m) \in \mathbb{N}_0^m \) 和 \( x = (x_1, \ldots, x_m) \in \mathbb{R}^m \)，我们设:
+\[
+|\alpha| = \alpha_1 + \cdots + \alpha_m, \quad x^\alpha = x_1^{\alpha_1} \cdots x_m^{\alpha_m}, \quad \partial^\alpha = \partial_1^{\alpha_1} \cdots \partial_m^{\alpha_m} = \frac{\partial^{|\alpha|}}{\partial x_1^{\alpha_1} \cdots \partial x_m^{\alpha_m}}.
+\]
+我们进一步记 \( x^\alpha f \) 表示函数 \( \mathbb{R}^m \ni x \mapsto x^\alpha f(x) \)，等等。注意对于 \( x \in \mathbb{R}^m \) 且 \( |\alpha| \leq k \)，有:
+\[
+|x^\alpha| = |x_1|^{\alpha_1} \cdots |x_m|^{\alpha_m} \leq |x|_2^{|\alpha|} \leq 1 + |x|_2^k \tag{3.6}
+\]
+
+为建立傅里叶变换与微分之间的联系，我们需要一个光滑函数空间。遗憾的是，\( C_c^\infty(\mathbb{R}^m) \) 在傅里叶变换下不是不变的。作为替代，我们使用（稍欠方便的）“施瓦茨空间”，在其上 \( \mathcal{F} \) 成为双射，如下文所示。
+
+\textbf{定义 3.5.} 对于 \( f \in C^\infty(\mathbb{R}^m) \)，\( k \in \mathbb{N}_0 \) 和 \( \alpha \in \mathbb{N}_0^m \)，我们设:
+\[
+p_{k,\alpha}(f) = \sup_{x \in \mathbb{R}^m} |x|_2^k |\partial^\alpha f(x)|.
+\]
+我们定义施瓦茨空间 \( \mathcal{S}_m \) 为:
+\[
+\mathcal{S}_m = \left\{ f \in C^\infty(\mathbb{R}^m) \mid p_{k,\alpha}(f) < \infty \quad \text{对所有} \quad k \in \mathbb{N}_0, \alpha \in \mathbb{N}_0^m \right\}.
+\]
+
+注意 \( \mathcal{S}_m \) 是一个向量空间，且 \( \mathcal{S}_m \) 中函数 \( f \) 的所有导数在 \( |x|_2 \to \infty \) 时，其衰减速度比任意 \( |x|_2^{-n} \)（对于每个 \( n \in \mathbb{N} \)）更快。因此，我们称 \( f \in \mathcal{S}_m \) 为速降函数。显然，函数 \( \gamma(x) = e^{-|x|_2^2/2} \) 属于 \( \mathcal{S}_m \)。此外，在定义 \( \mathcal{S}_m \) 时，可以用 \( p_{2k,\alpha}(f) \) 替代 \( p_{k,\alpha}(f) \) 而不改变 \( \mathcal{S}_m \) 本身。我们讨论该空间的进一步基本性质。
+
+\textbf{备注 3.6.}
+
+a) 设 \( f \in \mathcal{S}_m \)，\( k \in \mathbb{N}_0 \) 且 \( \alpha \in \mathbb{N}_0^m \)。我们估计:
+\[
+\begin{aligned}
+	|x|_2^k |\partial^\alpha f(x)| &= (1 + |x|_2^{m+1})^{-1} (|x|_2^k + |x|_2^{k+m+1}) |\partial^\alpha f(x)| \\
+	&\leq (1 + |x|_2^{m+1})^{-1} (p_{k,\alpha}(f) + p_{k+m+1,\alpha}(f))
+\end{aligned}
+\]
+对所有 \( x \in \mathbb{R}^m \) 成立。由于函数 \( x \mapsto (1 + |x|_2^{m+1})^{-1} \) 在 \( \mathbb{R}^m \) 上可积（参见《分析学 3》），我们推断 \( g := |x|_2^k \partial^\alpha f \) 属于 \( L^1(\mathbb{R}^m) \cap C_0(\mathbb{R}^m) \)。鉴于 \( |g|^p \leq \|g\|_\infty^{p-1} |g| \)，可知 \( |x|_2^k \partial^\alpha f \) 对所有 \( p \in [1, \infty] \) 都属于 \( L^p(\mathbb{R}^m) \)。
+
+b) 由于 \( C_c^\infty(\mathbb{R}^m) \subseteq \mathcal{S}_m \subseteq L^p(\mathbb{R}^m) \)，根据 [FA] 中的命题 4.13 可得，对于每个 \( p \in [1, \infty) \)，\( \mathcal{S}_m \) 在 \( L^p(\mathbb{R}^m) \) 中是稠密的。
+
+
+	c) 观察 对于所有 \( k \in \mathbb{N}_0 \) 和 \( \alpha \in \mathbb{N}_0^m \)，\( p_{k,\alpha} \) 是 \( \mathcal{S}_m \) 上的一个半范数，其中 \( p_{0,0} \) 是上确界范数。我们将这些半范数排序为一个序列 \( (p_j)_{j \in \mathbb{N}} \)。根据 [FA] 中的命题 1.8，施瓦茨空间 \( \mathcal{S}_m \) 具有度量
+	\[
+	d(f,g) = \sum_{j=1}^\infty 2^{-j} \frac{p_j(f - g)}{1 + p_j(f - g)},
+	\]
+	并且当 \( n \to \infty \) 时 \( d(f_n, f) \to 0 \) 的充要条件是：对于所有 \( k \in \mathbb{N}_0 \) 和 \( \alpha \in \mathbb{N}_0^m \)，当 \( n \to \infty \) 时 \( p_{k,\alpha}(f - f_n) \to 0 \)。
+	
+	此外，\( \mathcal{S}_m \) 关于此度量是完备的。\( ^1 \)事实上，设 \( (f_n) \) 在 \( (\mathcal{S}_m, d) \) 中是柯西列。那么对于每个 \( (k, \alpha) \in \mathbb{N}_0 \times \mathbb{N}_0^m \)，\( (|x|_2^k \partial^\alpha f_n) \) 在 \( C_b(\mathbb{R}^m) \) 中是柯西列，因此在 \( C_b(\mathbb{R}^m) \) 中有一个极限 \( f_{k,\alpha} \)。令 \( k = 0 \)，我们推断 \( f := f_{0,0} \) 属于 \( C^\infty(\mathbb{R}^m) \) 且 \( \partial^\alpha f = f_{0,\alpha} \)。因此乘积 \( |x|_2^k \partial^\alpha f_n \) 也逐点趋于 \( |x|_2^k \partial^\alpha f \)，从而该函数与 \( f_{k,\alpha} \) 一致。这意味着 \( f \) 包含在 \( \mathcal{S}_m \) 中且当 \( n \to \infty \) 时 \( d(f_n, f) \to 0 \)。\( \diamond \)
+	
+	下一个引理处理了傅里叶变换与导数之间已述的关系。我们使用由 \( \Delta = \partial_1^2 + \cdots + \partial_m^2 \) 给出的拉普拉斯算子以及光滑、多项式有界函数空间
+	\[
+	\mathcal{E}_m = \left\{ f \in C^\infty(\mathbb{R}^m) \,\bigg|\, \forall \alpha \in \mathbb{N}_0^m \,\, \exists n_\alpha \in \mathbb{N}_0: \sup_{|x|_2 \geq 1} |x|_2^{-n_\alpha} |\partial^\alpha f(x)| < \infty \right\}.
+	\]
+	注意施瓦茨函数和多项式属于 \( \mathcal{E}_m \)。
+	
+	\textbf{引理 3.7.} 设 \( f \in \mathcal{S}_m \)，\( g \in \mathcal{E}_m \)，且 \( \alpha \in \mathbb{N}_0^m \)。则下列断言成立。
+	
+	a) \( \hat{f} \in C^\infty(\mathbb{R}^m) \)，\( \partial^\alpha \hat{f} = (-i)^{|\alpha|} \mathcal{F}(x^\alpha f) \)，\( \mathcal{F}(\partial^\alpha f) = i^{|\alpha|} \mathcal{F}(x^\alpha \hat{f}) \)。
+	
+	b) \( \mathcal{F}\Delta f = \mathcal{F}\partial_1^2 f + \cdots + \mathcal{F}\partial_m^2 f = i^2 (\xi_1^2 + \cdots + \xi_m^2) \mathcal{F}f = -|\xi|_2^2 \mathcal{F}f \)。
+	
+	c) 映射 \( f \mapsto gf \)，\( f \mapsto \partial^\alpha f \)，以及 \( \mathcal{F} \) 是从 \( \mathcal{S}_m \) 到 \( \mathcal{S}_m \) 的连续映射。
+	
+	d) 傅里叶变换是从 \( \mathcal{S}_m \) 到 \( \mathcal{S}_m \) 的连续映射。
+	
+	\textbf{证明.} 设 \( \xi, x \in \mathbb{R}^m \)，\( f, f_n \in \mathcal{S}_m \) 对于 \( n \in \mathbb{N} \)，\( g \in \mathcal{E}_m \)，\( \alpha \in \mathbb{N}_0^m \)，且 \( k \in \mathbb{N}_0 \)。我们证明 a) 对于 \( \alpha = e_j \) 成立，该断言随后通过归纳法得证。存在
+	\[
+	\frac{\partial}{\partial \xi_j} e^{-i\xi \cdot x} f(x) = -i x_j e^{-i\xi \cdot x} f(x) =: \varphi_j(\xi, x),
+	\]
+	且根据备注 3.6，\( \mathbb{R}^m \ni x \mapsto |\varphi_j(\xi, x)| = |x_j f(x)| \) 是可积的。因此，控制收敛定理的一个推论表明
+	\[
+	\exists \frac{\partial}{\partial \xi_j} \hat{f}(\xi) = (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} -i x_j e^{-i\xi \cdot x} f(x) \, dx = -i \mathcal{F}(x_j f)(\xi).
+	\]
+	对于 a) 的第二部分，我们记 \( [-n, n]^l = C_n^l \) 对于 \( l, n \in \mathbb{N} \)，且 \( x = (x', x_j) \)，其中 \( x' = (x_1, \ldots, x_{j-1}, x_{j+1}, \ldots, x_m) \in \mathbb{R}^{m-1} \)。利用 \( \partial_j f \) 和 \( f \) 是可积的并在 \( x_j \) 上分部积分，我们计算
+	\[
+	\begin{aligned}
+		\mathcal{F}(\partial_j f)(\xi) &= (2\pi)^{-\frac{m}{2}} \lim_{n \to \infty} \int_{C_n^{m-1}} \int_{-n}^n e^{-i\xi \cdot (x', x_j)} \partial_j f(x', x_j) \, dx_j dx' \\
+		&= (2\pi)^{-\frac{m}{2}} \lim_{n \to \infty} \left[ \int_{C_n^m} i \xi_j e^{-i\xi \cdot x} f(x) \, dx + \int_{C_n^{m-1}} e^{-i\xi \cdot x} f(x', x_j) \bigg|_{x_j=-n}^{x_j=n} dx' \right]
+	\end{aligned}
+	\]
+	
+	因此，第二部分积分在第二行中，当 \( n \to \infty \) 时趋于 0，因为
+	\[
+	|J_n| \leq \sum_{N=\pm n} \int_{C_n^{m-1}} |(x', N)|_2^{-m} |(x', N)|_2^m |f(x', N)| \, dx' \leq 2(2n)^{m-1} n^{-m} p_{m,0}(f).
+	\]
+	断言 b) 是 a) 的结果。对于 c) 部分，注意函数 \( |x|_2^k \partial^\alpha (fg) \) 是形如 \( |x|_2^{k+n_\gamma} \partial^\beta f |x|_2^{-n_\gamma} \partial^\gamma g \) 的项的线性组合，其中 \( \beta, \gamma \in \mathbb{N}_0^m \) 且 \( \beta + \gamma = \alpha \)。由于 \( g \in \mathcal{E}_m \)，并利用 (3.6) 可得
+	\[
+	p_{k,\alpha}(fg) \leq c \sum_{\beta \leq \alpha} (p_{k+l,\beta}(f) + p_{k,\beta}(f)),
+	\]
+	其中 \( l = \max_{\gamma \leq |\alpha|} n_\gamma \)，常数 \( c \) 仅依赖于 \( k, |\alpha|, m \) 和 \( g \)。因此，\( fg \) 属于 \( \mathcal{S}_m \)。映射 \( f \mapsto fg \) 的连续性可通过将 \( f \) 替换为 \( f - f_n \) 得出。类似地，可验证 c) 的第二和第三部分。
+	
+	利用断言 a) 和 b)，我们进一步计算
+	\[
+	|\xi|_2^{2k} \partial^\alpha \hat{f} = i^{|\alpha|} |\xi|_2^{2k} \mathcal{F}(x^\alpha f) = i^{|\alpha|} (-1)^k \mathcal{F}(\Delta^k (x^\alpha f)).
+	\]
+	根据 c) 部分和备注 3.6，函数 \( \Delta^k (x^\alpha f) \) 属于 \( \mathcal{S}_m \subseteq L^1(\mathbb{R}^m) \)，因此其傅里叶变换可通过 (3.2) 式估计。这意味着 \( \hat{f} \) 包含在 \( \mathcal{S}_m \) 中，并且我们得到
+	\[
+	p_{2k,\alpha}(\mathcal{F}(f - f_n)) \leq c \|\Delta^k (x^\alpha (f - f_n))\|_1.
+	\]
+	再次使用莱布尼茨法则和备注 3.6，右边项可以被某些半范数 \( p_{l,\beta}(f - f_n) \) 的线性组合所界定；即 \( \mathcal{F}_m: \mathcal{S}_m \to \mathcal{S}_m \) 是连续的。\( \square \)
+	
+	我们由此导出黎曼-勒贝格引理，它改进了 (3.2) 式。
+	
+	\textbf{推论 3.8.} 如果 \( f \in L^1(\mathbb{R}^m) \)，则 \( \hat{f} \in C_0(\mathbb{R}^m) \)。因此，\( \mathcal{F} \) 属于 \( \mathcal{B}(L^1(\mathbb{R}^m), C_0(\mathbb{R}^m)) \)。
+	
+	\textbf{证明.} 设 \( f \in L^1(\mathbb{R}^m) \)。备注 3.6 提供了函数 \( f_n \in \mathcal{S}_m \) 在 \( L^1(\mathbb{R}^m) \) 中收敛于 \( f \)。引理 3.7 表明 \( \hat{f}_n \) 属于 \( \mathcal{S}_m \subseteq C_0(\mathbb{R}^m) \)。根据 (3.2) 式，函数 \( \hat{f}_n \) 在上确界范数下趋于 \( \hat{f} \)，因此 \( \hat{f} \) 包含在 \( C_0(\mathbb{R}^m) \) 中。第二个断言则由 (3.2) 式得出。\( \square \)
+	
+	下一个引理是通往本节主要结果的关键步骤。注意在其第二部分中，由于高度振荡的被积函数相消，一个二重积分消失了。
+	
+	\textbf{引理 3.9.} 下列断言成立。
+	
+	a) \( \int_{\mathbb{R}^m} \hat{f} g \, dx = \int_{\mathbb{R}^m} f \hat{g} \, dx \) 对所有 \( f, g \in \mathcal{S}_m \) 成立。
+	
+	b) \( \mathcal{F}^2 = R \) 在 \( \mathcal{S}_m \) 上成立；即 \( (\mathcal{F}\mathcal{F}f)(x) = f(-x) \) 对所有 \( f \in \mathcal{S}_m \) 和 \( x \in \mathbb{R}^m \) 成立。
+	
+	\textbf{证明.} 设 \( f, g \in \mathcal{S}_m \)。由于 \( (x, y) \mapsto e^{-iy \cdot x} f(x)g(y) \) 在 \( \mathbb{R}^{2m} \) 上可积，富比尼定理给出
+	\[
+	\begin{aligned}
+		\int_{\mathbb{R}^m} \hat{f}(y) g(y) \, dy &= \int_{\mathbb{R}^m} (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-iy \cdot x} f(x) g(y) \, dx dy \\
+		&= \int_{\mathbb{R}^m} f(x) (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-iy \cdot x} g(y) \, dy dx = \int_{\mathbb{R}^m} f(x) \hat{g}(x) \, dx.
+	\end{aligned}
+	\]
+	
+	
+	在 b) 部分中，\( \mathcal{F}^2 f \) 的被积函数 \( (\xi, x) \mapsto e^{-i y \cdot \xi} e^{-i \xi \cdot x} f(x) \) 在 \( \mathbb{R}^{2m} \) 上不可积。因此富比尼定理不能直接应用，必须使用 \( \mathcal{F}^2 f \) 的一个近似。为此目的，固定 \( \xi \in \mathbb{R}^m \) 和 \( a > 0 \)。设 \( h_a = e_{-i\xi} D_a \gamma \in \mathcal{S}_m \)；即 \( h_a(y) = e^{-i\xi \cdot y} \exp\left( -\frac{a^2}{2} |y|_2^2 \right) \)，其中 \( y \in \mathbb{R}^m \)。根据以 \( |\hat{f}| \) 为上界的控制收敛定理，积分
+	\[
+	J_a := \int_{\mathbb{R}^m} \hat{f}(y) h_a(y) \, dy = \int_{\mathbb{R}^m} \hat{f}(y) e^{-i\xi \cdot y} \gamma(ay) \, dy
+	\]
+	当 \( a \to 0 \) 时收敛于 \( (2\pi)^{\frac{m}{2}} (\mathcal{F}\mathcal{F}f)(\xi) \)。另一方面，a) 部分、命题 3.3 和例 3.2 蕴含
+	\[
+	\begin{aligned}
+		J_a &= \int_{\mathbb{R}^m} f(x) \mathcal{F}(e_{-i\xi} D_a \gamma)(x) \, dx = \int_{\mathbb{R}^m} f(x) a^{-m} (T_\xi D_{1/a} \gamma)(x) \, dx \\
+		&= \int_{\mathbb{R}^m} f(x) a^{-m} \gamma\left( \frac{1}{a}(x + \xi) \right) \, dx = \int_{\mathbb{R}^m} f(az - \xi) \gamma(z) \, dz,
+	\end{aligned}
+	\]
+	这里我们还代入了 \( z = \frac{1}{a}(x + \xi) \)。通过使用以 \( \|f\|_\infty \|\gamma\|_1 \) 为上界的控制收敛定理，我们得出结论：当 \( a \to 0 \) 时，\( J_a \) 趋于 \( f(-\xi) \|\gamma\|_1 = (2\pi)^{m/2} f(-\xi) \)，这证明了断言 b)。\( \square \)
+	
+	我们现在建立 \( \mathcal{F} \) 在 \( \mathcal{S}_m \) 上的双射性并计算其逆。我们进一步补充命题 3.3 d) 中关于卷积的内容。方程 (3.8) 对于将我们的结果推广到 \( L^2(\mathbb{R}^m) \) 至关重要。
+	
+	\textbf{命题 3.10.} 傅里叶变换 \( \mathcal{F}: \mathcal{S}_m \to \mathcal{S}_m \) 是一个同胚映射，满足 \( \mathcal{F}^4 = I \) 且 \( \mathcal{F}^{-1} = \mathcal{F}^3 = R\mathcal{F} \)。此外，对于 \( f, g \in \mathcal{S}_m \) 和 \( x \in \mathbb{R}^m \)，我们有
+	\[
+	\mathcal{F}^{-1} g(x) = (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{ix \cdot \xi} g(\xi) \, d\xi, \tag{3.7}
+	\]
+	\[
+	(\mathcal{F}f | \mathcal{F}g)_{L^2} = (f | g)_{L^2} := \int_{\mathbb{R}^m} f(x) \overline{g(x)} \, dx, \tag{3.8}
+	\]
+	\[
+	f * g \in \mathcal{S}_m, \tag{3.9}
+	\]
+	\[
+	\mathcal{F}(fg) = (2\pi)^{-\frac{m}{2}} \hat{f} * \hat{g}. \tag{3.10}
+	\]
+	
+	\textbf{证明.} 引理 3.9 表明在 \( \mathcal{S}_m \) 上有 \( I = R^2 = \mathcal{F}^4 = \mathcal{F}\mathcal{F}^3 = \mathcal{F}^3\mathcal{F} \)，因此 \( \mathcal{F}: \mathcal{S}_m \to \mathcal{S}_m \) 有连续的逆 \( \mathcal{F}^3 = R\mathcal{F} \)。这一事实直接给出 (3.7)。设 \( f, g \in \mathcal{S}_m \) 且 \( x, \xi \in \mathbb{R}^m \)。方程 (3.7) 于是推出
+	\[
+	\begin{aligned}
+		\mathcal{F}(\overline{g})(x) &= (2\pi)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-ix \cdot \xi} \overline{g(\xi)} \, d\xi = (2\pi)^{-\frac{m}{2}} \overline{\int_{\mathbb{R}^m} e^{ix \cdot \xi} \hat{g}(\xi) \, d\xi} \\
+		&= \overline{(\mathcal{F}^{-1}\mathcal{F}g)(x)} = \overline{g(x)}.
+	\end{aligned}
+	\]
+	因此我们可以从引理 3.9 a) 推导出
+	\[
+	(\hat{f} | \hat{g})_{L^2} = \int_{\mathbb{R}^m} \hat{f} \overline{\hat{g}} \, d\xi = \int_{\mathbb{R}^m} f \mathcal{F}(\overline{g}) \, dx = \int_{\mathbb{R}^m} f \overline{g} \, dx = (f | g)_{L^2}.
+	\]
+	对于最后两个断言，命题 3.3 和引理 3.7 蕴含 \( \mathcal{F}(f * g) = (2\pi)^{m/2} \hat{f} \hat{g} =: \varphi \) 属于 \( \mathcal{S}_m \)。因此，卷积 \( f * g = \mathcal{F}^{-1}\varphi \) 是 \( \mathcal{S}_m \) 的一个元素。将 \( f \) 和 \( g \) 替换为 \( \hat{f} \) 和 \( \hat{g} \)，我们进一步推断
+	\[
+	\mathcal{F}(\hat{f} * \hat{g}) = (2\pi)^{\frac{m}{2}} \mathcal{F}^2(f) \mathcal{F}^2(g) = (2\pi)^{\frac{m}{2}} R(fg) = (2\pi)^{\frac{m}{2}} \mathcal{F}^2(fg)
+	\]
+	因为 \( R = \mathcal{F}^2 \)。我们应用 \( \mathcal{F}^{-1} \) 就得到 (3.10)。\( \square \)
+	
+	等式 (3.8) 对所有 \( f \in \mathcal{S}_m \) 得出 \( \|\mathcal{F}f\|_2 = \|f\|_2 \)。由于根据备注 3.6，\( \mathcal{S}_m \) 在 \( L^2(\mathbb{R}^m) \) 中是稠密的，我们可以将 \( \mathcal{F} \) 延拓为一个线性等距同构 \( \mathcal{F}_2: L^2(\mathbb{R}^m) \to L^2(\mathbb{R}^m) \)，该算子也被称为傅里叶变换。（使用 [FA] 中的引理 2.13。）设 \( f \in L^2(\mathbb{R}^m) \cap L^1(\mathbb{R}^m) \)。根据 [FA] 中的定理 4.21，存在函数 \( f_n \in C_c^\infty(\mathbb{R}^m) \subseteq \mathcal{S}_m \)，使得 \( f_n \) 在 \( L^2(\mathbb{R}^m) \) 和 \( L^1(\mathbb{R}^m) \) 中均收敛于 \( f \)。由于 \( \mathcal{F}f_n \to \mathcal{F}_2 f \) 在 \( L^2(\mathbb{R}^m) \) 中收敛，根据黎斯-费舍尔定理，存在子列 \( \mathcal{F}f_{n_j} \) 当 \( j \to \infty \) 时几乎处处收敛于 \( \mathcal{F}_2 f \)。另一方面，根据 (3.2)，\( \mathcal{F}f_{n_j} \) 一致收敛于 \( \mathcal{F}f \)。因此，\( \mathcal{F}_2 f = \mathcal{F}f \) 几乎处处成立。我们现在记 \( \mathcal{F}: L^2(\mathbb{R}^m) \to L^2(\mathbb{R}^m) \) 来代替 \( \mathcal{F}_2 \)，并且也记 \( \mathcal{F}_2 f = \hat{f} \)。
+	
+	\textbf{注意：} 如果 \( f \in L^2(\mathbb{R}^m) \setminus L^1(\mathbb{R}^m) \)，则 \( \mathcal{F}f \) 不能由公式 (3.1) 给出。
+	
+	在下一个定理中，我们汇总了 \( \mathcal{F} \) 在 \( L^2(\mathbb{R}^m) \) 上的主要性质，除了其与导数的关系（这将在定理 3.25 中处理）。酉算子的定义参见 [FA] 中的定义 5.43 或第 4.1 节。
+	
+	\textbf{定理 3.11.} \( \mathcal{S}_m \) 上的傅里叶变换可延拓为一个酉算子 \( \mathcal{F}: L^2(\mathbb{R}^m) \to L^2(\mathbb{R}^m) \)，该算子在 \( L^2(\mathbb{R}^m) \cap L^1(\mathbb{R}^m) \) 上由公式 (3.1) 给出。设 \( f, g \in L^2(\mathbb{R}^m) \)，\( h \in L^1(\mathbb{R}^m) \cap L^2(\mathbb{R}^m) \)，\( t \in \mathbb{R}^m \)，且 \( a > 0 \)。则下列断言成立。
+	
+	a) \( \mathcal{F}^2 = R \)，\( \mathcal{F}^4 = I \)，\( \mathcal{F}^{-1} = \mathcal{F}^3 = R\mathcal{F} \)。
+	
+	b) \( \mathcal{F}^{-1} h(x) = (2\pi)^{-m/2} \int_{\mathbb{R}^m} e^{ix \cdot \xi} h(\xi) \, d\xi \)（对于 \( x \in \mathbb{R}^m \)）（反演公式）。
+	
+	c) \( (\mathcal{F}f | \mathcal{F}g)_{L^2} = (f | g)_{L^2} \)（普兰舍雷恒等式）。
+	
+	d) \( \int_{\mathbb{R}^m} \hat{f} g \, dx = \int_{\mathbb{R}^m} f \hat{g} \, dx \)。
+	
+	e) \( \mathcal{F}(T_t f) = e_{it} \hat{f} \)，\( \mathcal{F}(e_{it} f) = T_{-t} \hat{f} \)，\( \mathcal{F}(D_a f) = a^{-m} D_{1/a} \hat{f} \)。
+	
+	f) 设 \( \chi, \psi \in L^1(\mathbb{R}^m) \)，令 \( \varphi = R\mathcal{F}\psi \in C_0(\mathbb{R}^m) \)，并记 \( \hat{\varphi} := \psi \)。则
+	\[
+	\mathcal{F}(\chi * f) = (2\pi)^{\frac{m}{2}} \hat{\chi} \hat{f}, \quad \mathcal{F}(\varphi f) = (2\pi)^{-\frac{m}{2}} \hat{\varphi} * \hat{f} \quad (\text{卷积定理})。
+	\]
+	
+	\textbf{证明.} 如上所述，\( \mathcal{F} \) 是 \( L^2(\mathbb{R}^m) \) 上的一个等距映射。等式 \( \mathcal{F}^2 = R \)，\( \mathcal{F}^4 = I \) 以及断言 c)-e) 中的等式在稠密子空间 \( \mathcal{S}_m \) 上成立，如命题 3.3、引理 3.9 和命题 3.10 所示。由于映射 \( \mathcal{F}, R, T_t, D_a, f \mapsto e_{it}f \) 以及内积（参见 (3.4)）分别是从 \( L^2(\mathbb{R}^m) \)（或 \( L^2(\mathbb{R}^m) \times L^2(\mathbb{R}^m) \)）到 \( L^2(\mathbb{R}^m) \) 的连续映射，这些恒等式可以通过逼近法延拓到 \( L^2(\mathbb{R}^m) \) 上。
+	
+	由 \( \mathcal{F}^4 = I \) 我们推出 \( I = \mathcal{F}\mathcal{F}^3 = \mathcal{F}^3\mathcal{F} \)，因此 \( \mathcal{F}: L^2(\mathbb{R}^m) \to L^2(\mathbb{R}^m) \) 有逆算子 \( \mathcal{F}^{-1} = \mathcal{F}^3 = R\mathcal{F} \)，从而 a) 和 b) 部分得证。作为希尔伯特空间上的双射等距映射，根据 [FA] 中的命题 5.52，\( \mathcal{F} \) 是酉算子。
+	
+	断言 f) 的第一部分可通过利用 (3.5) 进行逼近，由命题 3.3 得出。对于第二部分，取 \( f_n, \psi_n \in \mathcal{S}_m \)，使得当 \( n \to \infty \) 时，\( f_n \to f \) 在 \( L^2(\mathbb{R}^m) \) 中收敛，且 \( \psi_n \to \psi \) 在 \( L^1(\mathbb{R}^m) \) 中收敛。则 \( \varphi_n := \mathcal{F}^{-1}\psi_n = R\mathcal{F}\psi_n \) 根据 (3.2) 在 \( L^\infty(\mathbb{R}^m) \) 中收敛于 \( \varphi = R\mathcal{F}\psi \)。因此，\( \varphi_n f_n \) 收敛于 \( \varphi f \)，并且根据 (3.4) 和 (3.5)，\( \widehat{\varphi_n} * \widehat{f_n} = \psi_n * \widehat{f_n} \) 分别在 \( L^2(\mathbb{R}^m) \) 中收敛于 \( \psi * \hat{f} = \hat{\varphi} * \hat{f} \)。结合等式 (3.10) 和 \( \mathcal{F} \) 的连续性，现在可推出 f) 的第二部分。\( \square \)
+	
+	在附录第 3.6 节中，我们将在更一般的框架下讨论傅里叶变换。
+	
+	\subsection*{3.2. Sobolev 空间的基本性质}
+	
+	在本章剩余部分，\( U \subseteq \mathbb{R}^m \) 是开且非空的集合。我们正在寻找 \( C^1 \) 函数的性质，这些性质可以推广到一个理论。其适用于 \( L^p \) 空间的导数理论
+	
+	例如，观察控制收敛定理，我们可以看到这里的基本概念不应基于逐点极限。事实证明，分部积分是此类理论的一个绝佳起点。
+	
+	设 \( f \in C^1(U) \) 且 \( \varphi \in C_c^\infty(U) \)。将 \( \varphi f \in C_c^1(U) \) 零延拓为函数 \( g \in C_c^1(\mathbb{R}^m) \)，并注意在 \( U \) 上有 \( \partial_1 g = \partial_1 \varphi f + \varphi \partial_1 f \)。取数 \( a > 0 \) 使得 \( \supp g \subseteq (-a, a)^m =: C^m \)，并记 \( x = (x_1, x') \)。我们于是推导出
+	\[
+	\begin{aligned}
+		\int_U f \partial_1 \varphi \, dx &= -\int_U \partial_1 f \varphi \, dx + \int_{C^{m-1}} \int_{-a}^a \partial_1 g(x_1, x') \, dx_1 dx' \\
+		&= -\int_U \partial_1 f \varphi \, dx + \int_{C^{m-1}} \left( g(a, x') - g(-a, x') \right) dx' \\
+		&= -\int_U \partial_1 f \varphi \, dx.
+	\end{aligned}
+	\]
+	通过归纳法可以证明，对于所有 \( f \in C^k(U) \)，\( \varphi \in C_c^\infty(U) \)，以及满足 \( |\alpha| \leq k \) 的 \( \alpha \in \mathbb{N}_0^m \)，有
+	\[
+	\int_U \partial^\alpha f \varphi \, dx = (-1)^{|\alpha|} \int_U f \partial^\alpha \varphi \, dx, \tag{3.11}
+	\]
+	在整个推导中，诸如 \( \partial^\alpha \) 的导数仅作用于紧随其后的映射（括号内修饰的部分）。
+	
+	为了在定义中模仿 (3.11)，我们设
+	\[
+	L^p_{\text{loc}}(U) = \{ f: U \to \mathbb{F} \mid f \text{ 可测}, f|_K \in L^p(K) \text{ 对所有紧集 } K \subseteq U \}
+	\]
+	其中 \( p \in [1, \infty] \)。注意 \( L^p(U) \subseteq L^p_{\text{loc}}(U) \subseteq L^1_{\text{loc}}(U) \)。我们通常将 \( f \in L^p_{\text{loc}}(U) \) 零延拓为可测函数 \( \tilde{f}: \mathbb{R}^m \to \mathbb{F} \) 而不作进一步说明。\( L^p_{\text{loc}}(U) \) 中的收敛意味着对于所有紧集 \( K \subseteq U \)，其限制 \( f|_K \) 在 \( L^p(K) \) 中收敛。这种极限概念可以用 [FA] 中例 1.9 那样的完备度量来描述。我们引入一个新的导数概念。
+	
+	\textbf{定义 3.12.} 设 \( f \in L^1_{\text{loc}}(U) \) 且 \( \alpha \in \mathbb{N}_0^m \)。设 \( g \in L^1_{\text{loc}}(U) \) 满足
+	\[
+	\int_U g \varphi \, dx = (-1)^{|\alpha|} \int_U f \partial^\alpha \varphi \, dx \tag{3.12}
+	\]
+	对所有 \( \varphi \in C_c^\infty(U) \) 成立。则 \( g =: \partial^\alpha f \) 称为 \( f \) 的弱导数。我们设
+	\[
+	W_\alpha(U) = \{ f \in L^1_{\text{loc}}(U) \mid \exists \partial^\alpha f \in L^1_{\text{loc}}(U) \}.
+	\]
+	对于 \( k \in \mathbb{N} \) 和 \( p \in [1, \infty] \)，我们通过下式定义 Sobolev 空间及其范数：
+	\[
+	W^{k,p}(U) = \{ f \in L^p(U) \mid f \in W_\alpha(U), \partial^\alpha f \in L^p(U) \text{ 对所有 } 0 \leq |\alpha| \leq k \},
+	\]
+	\[
+	\|f\|_{k,p} = \begin{cases}
+		\left( \sum_{0 \leq |\alpha| \leq k} \|\partial^\alpha f\|_p^p \right)^{1/p}, & 1 \leq p < \infty, \\
+		\max_{0 \leq |\alpha| \leq k} \|\partial^\alpha f\|_\infty, & p = \infty,
+	\end{cases}
+	\]
+	其中 \( \partial^0 f := f \)。我们设 \( W_{\text{loc}}^{0,p}(U) = L^p_{\text{loc}}(U) \)，\( \partial^{e_j} = \partial_j \)，若 \( m = 1 \) 则记 \( \partial = \partial_1 \)，以及
+	\[
+	W_{\text{loc}}^{k,p}(U) = \{ f \in L^p_{\text{loc}}(U) \mid f \in W_\alpha(U), \partial^\alpha f \in L^p_{\text{loc}}(U) \text{ 对所有 } 0 \leq |\alpha| \leq k \}.
+	\]
+	
+	通常，\( L^p_{\text{loc}}(U) \)，\( W_\alpha(U) \)，\( W_{\text{loc}}^{k,p}(U) \) 和 \( W^{k,p}(U) \) 都是模 \( \mathcal{N} = \{ f: \overline{U} \to \mathbb{F} \mid f \text{ 可测}, f = 0 \text{ a.e.} \} \) 的等价类空间。在回顾了[FA]中引理4.15（或引理3.50）的一个重要事实后，我们列出了由定义导出的弱导数的基本性质。
+	
+	\textbf{引理 3.13.} 设 \( g \in L^1_{\text{loc}}(U) \) 满足对所有 \( \varphi \in C_c^\infty(U) \) 有 \( \int_U g\varphi \, dx = 0 \)。则 \( g = 0 \) a.e.（几乎处处）。
+	
+	\textbf{备注 3.14.} 设 \( \alpha, \beta \in \mathbb{N}_0^m \)，\( p \in [1, \infty] \)，且 \( k \in \mathbb{N} \)。
+	
+	a) 引理 3.13 意味着 \( \partial^\alpha f \) 由 (3.12) 式几乎处处唯一确定。由 (3.11) 式我们推断 \( C^k(U) + \mathcal{N} \) 属于 \( W_{\text{loc}}^{k,p}(U) \)，并且对于 \( f \in C^k(U) \)，阶数为 \( |\alpha| \leq k \) 的弱导数和经典导数是一致的。
+	
+	b) \( W_\alpha(U) \) 是一个向量空间，且映射 \( \partial^\alpha: W_\alpha(U) \to L^1_{\text{loc}}(U) \) 是线性的。
+	
+	c) 对于 \( f \in W_\alpha(U) \)，\( \overline{f} \) 也满足 (3.12) 式，且 \( \partial^\alpha \overline{f} = \overline{\partial^\alpha f} \)。那么对于 \( f \) 的实部和虚部，类似的陈述也成立。
+	
+	d) 设 \( f \in W_\alpha(U) \cap W_{\alpha+\beta}(U) \)。则 \( \partial^\alpha f \) 属于 \( W_\beta(U) \) 且 \( \partial^\beta \partial^\alpha f = \partial^{\alpha+\beta} f \)。如果还有 \( f \in W_\beta(U) \)，则 \( \partial^\beta f \in W_\alpha(U) \) 且 \( \partial^\alpha \partial^\beta f = \partial^{\alpha+\beta} f = \partial^\beta \partial^\alpha f \)。对于 \( f \in W_{\text{loc}}^{1,1}(U) \)，我们得到 \( \partial^\alpha f = \partial_1^{\alpha_1} \cdots \partial_m^{\alpha_m} f \) 并且可以改变求导顺序。
+	
+	\textbf{证明.} 设 \( \varphi \in C_c^\infty(U) \) 且 \( f \in W_\alpha(U) \cap W_{\alpha+\beta}(U) \)。我们仅验证 \( \partial^\beta (\partial^\alpha f) \) 的定义，其中通过 (3.12) 式将 \( \partial^\alpha \) 作用于 \( \varphi \)，然后使用分析学2中的施瓦茨定理。因此我们计算
+	\[
+	\begin{aligned}
+		(-1)^{|\beta|} \int_U \partial^\alpha f \partial^\beta \varphi \, dx &= (-1)^{|\alpha| + |\beta|} \int_U f \partial^\alpha \partial^\beta \varphi \, dx = (-1)^{|\alpha+\beta|} \int_U f \partial^{\alpha+\beta} \varphi \, dx \\
+		&= \int_U \partial^{\alpha+\beta} f \varphi \, dx;
+	\end{aligned}
+	\]
+	即，\( \partial^\alpha f \in W_\beta(U) \) 且 \( \partial^\beta \partial^\alpha f = \partial^{\alpha+\beta} f \)。 第二个论断通过交换 \( \alpha \) 和 \( \beta \) 得到；最后一个则是显然的。\( \square \)
+	
+	e) \( (W^{k,p}(U), \|\cdot\|_{k,p}) \) 是一个赋范向量空间。序列 \( (f_n)_n \) 在 \( W^{k,p}(U) \) 中收敛当且仅当对于每个满足 \( |\alpha| \leq k \) 的 \( \alpha \)，序列 \( (\partial^\alpha f_n)_n \) 在 \( L^p(U) \) 中收敛。注意对于 \( f \in W^{1,p}(U) \) 且 \( p < \infty \)，有 \( \|f\|_{1,p}^p = \|f\|_p^p + \|\nabla f\|_p^p \)。
+	
+	f) 映射 \( J: W^{k,p}(U) \to L^p(U)^N \); \( f \mapsto (\partial^\alpha f)_{|\alpha| \leq k} \)，是一个线性等距映射，其中 \( N \) 是 \( \mathbb{N}_0^m \) 中满足 \( |\alpha| \leq k \) 的 \( \alpha \) 的个数，且 \( L^p(U)^N \) 具有范数 \( \|(f_j)_j\| = \left( \|f_j\|_p \right)_j^p \)。由于 \( \mathbb{R}^N \) 上的 \( p \)-范数和 1-范数是等价的，存在常数 \( c_k > 0 \) 使得对于所有 \( f \in W^{k,p}(U) \)，有
+	\[
+	c_k \sum_{0 \leq |\alpha| \leq k} \|\partial^\alpha f\|_p \leq \|f\|_{k,p} \leq \sum_{0 \leq |\alpha| \leq k} \|\partial^\alpha f\|_p
+	\]
+	
+	我们继续讨论简单但具有启发意义的一维例子。
+	
+	\textbf{例 3.15.} a) 设 \( f \in C(\mathbb{R}) \) 使得 \( f_\pm := f \restriction_{\mathbb{R}_{\geq 0}} \) 属于 \( C^1(\mathbb{R}_{\geq 0}) \)。则我们有 \( f \in W_{\text{loc}}^{1,1}(\mathbb{R}) \)，且其弱导数为
+	\[
+	\partial f = \begin{cases}
+		f_+' & \text{在 } \mathbb{R}_{\geq 0} \text{ 上}, \\
+		f_-' & \text{在 } \mathbb{R}_- = (-\infty, 0) \text{ 上}
+	\end{cases} =: g.
+	\]
+	
+	对于函数 \( f(x) = |x| \)，我们由此得到其弱导数 \( \partial f = \mathbf{1}_{\mathbb{R}_{\geq 0}} - \mathbf{1}_{\mathbb{R}_-} \)（即符号函数）。
+	
+	\textbf{证明.} 对于每个 \( \varphi \in C_c^\infty(\mathbb{R}) \)，我们计算：
+	\[
+	\begin{aligned}
+		\int_{\mathbb{R}} f \varphi' dt &= \int_{-\infty}^0 f_- \varphi' dt + \int_0^\infty f_+ \varphi' dt \\
+		&= -\int_{-\infty}^0 f_-' \varphi dt + f_- \varphi \bigg|_{-\infty}^0 - \int_0^\infty f_+' \varphi dt + f_+ \varphi \bigg|_0^\infty \\
+		&= \int_{\mathbb{R}} g\varphi dt,
+	\end{aligned}
+	\]
+	因为根据 \( f \) 的连续性，有 \( f_+(0) = f_-(0) \)。
+	
+	b) 函数 \( f = \mathbf{1}_{\mathbb{R}_{\geq 0}} \)（即单位阶跃函数）不属于 \( W^{1,1}(\mathbb{R}) \)。
+	
+	\textbf{证明.} 假设存在 \( g = \partial f \in L^1_{\text{loc}}(\mathbb{R}) \)。那么对于所有 \( \varphi \in C_c^\infty(\mathbb{R}) \)，我们有：
+	\[
+	\int_{\mathbb{R}} g\varphi dt = -\int_{\mathbb{R}} \mathbf{1}_{\mathbb{R}_{\geq 0}} \varphi' dt = -\int_0^\infty \varphi'(t) dt = \varphi(0)
+	\]
+	现在取满足 \( \supp \varphi \subseteq \mathbb{R}_+ = (0, \infty) \) 的 \( \varphi \)，根据引理 3.13，我们推导出在 \( \mathbb{R}_+ \) 上 \( g = 0 \)。类似地，可以得出在 \( \mathbb{R}_- \) 上也有 \( g = 0 \)。然而，上面这个等式则意味着对于所有 \( \varphi \in C_c^\infty(\mathbb{R}) \)，有 \( \varphi(0) = 0 \)，这显然是错误的。\( \square \)
+	
+	c) 令 \( f(x, y) = \mathbf{1}_{\mathbb{R}_{\geq 0}}(x) \)，其中 \( (x, y) \in \mathbb{R}^2 \)。注意到对于所有 \( \varphi \in C_c^\infty(\mathbb{R}^2) \) 和所有满足 \( \alpha_2 \neq 0 \) 的 \( \alpha \in \mathbb{N}_0^2 \)，有 \( \int_{\mathbb{R}} \partial^\alpha \varphi(x, y) dy = 0 \)。因此，对于这样的 \( \alpha \)，弱导数 \( \partial^\alpha f = 0 \) 是存在的，例如 \( \partial_2 f = 0 = \partial^{(1,1)} f \)。然而，如 b) 部分所示，\( \partial_1 f \) 并不存在。（比较备注 3.14d）。）
+	
+	到目前为止，我们仅使用了基于对偶性的弱导数定义。为了研究更多的例子和更深层次的结果，我们需要使用光滑核，接下来我们将回顾并讨论这一工具。
+	
+	固定一个函数 \( 0 \leq \chi \in C_c^\infty(\mathbb{R}^m) \)，其支集在 \( \overline{B}(0, 1) \) 内，且在 \( B(0, 1) \) 上满足 \( \chi > 0 \)。令 \( \varepsilon > 0 \)。对于 \( x \in \mathbb{R}^m \)，我们设：
+	\[
+	k(x) = \|\chi\|_1^{-1} \chi(x) \quad \text{和} \quad k_\varepsilon(x) = \varepsilon^{-m} k\left( \frac{1}{\varepsilon} x \right).
+	\]
+	注意，\( 0 \leq k_\varepsilon \in C_c^\infty(\mathbb{R}^m) \)，\( k_\varepsilon(x) > 0 \) 当且仅当 \( |x|_2 < \varepsilon \)，且 \( \|k_\varepsilon\|_1 = 1 \)。对于 \( f \in L^1_{\text{loc}}(U) \)，我们现在通过下式引入光滑算子 \( G_\varepsilon \):
+	\[
+	G_\varepsilon f(x) = \int_{B(x, \varepsilon)} k_\varepsilon(x - y) f(y) dy = \int_{B(0, \varepsilon)} k_\varepsilon(z) f(x - z) dz, \tag{3.13}
+	\]
+	其中 \( x \in U^\varepsilon := \{ x \in U \mid 0 < \varepsilon < d(x, \partial U) \} \)。如果零延拓 \( \tilde{f} \) 属于 \( L^1_{\text{loc}}(\mathbb{R}^m) \)，那么这个定义对 \( x \in \mathbb{R}^m \) 或 \( x \in U \) 也适用，并给出：
+	\[
+	G_\varepsilon f(x) = k_\varepsilon * \tilde{f}(x) = \int_U k_\varepsilon(x - y) f(y) dy.
+	\]
+	对于一个巴拿赫空间的子集 \( S \) 和 \( \varepsilon > 0 \)，我们定义 \( S_\varepsilon = S + \overline{B}(0, \varepsilon) \)。根据 [FA] 中的命题 4.13 及其证明，我们回顾：
+	\[
+	G_\varepsilon f \in C^\infty(U^\varepsilon) \quad \text{且} \quad G_\varepsilon f \in C^\infty(\mathbb{R}^m) \quad \text{如果} \quad f \in L^1_{\text{loc}}(\mathbb{R}^m), \tag{3.14}
+	\]
+	\[
+	\supp G_\varepsilon f \subseteq S_\varepsilon \quad \text{对于} \quad S := \supp f, \quad \text{并且如果} \ S \text{ 是紧的，则} \ S_\varepsilon \text{ 也是紧的}, \tag{3.15}
+	\]
+	\[
+	\|G_\varepsilon f\|_{L^p(U)} \leq \|G_\varepsilon f\|_{L^p(\mathbb{R}^m)} \leq \|f\|_p \quad \text{如果} \quad f \in L^p(U) \quad \text{且} \ 1 \leq p \leq \infty, \tag{3.16}
+	\]
+	\[
+	G_\varepsilon f \to f \quad \text{在} \ L^p(U) \text{ 中，当} \ \varepsilon \to 0 \quad \text{时，如果} \ f \in L^p(U) \text{ 且} \ 1 \leq p < \infty, \tag{3.17}
+	\]
+	或者，如果 \( f \in C_{ub}(U) \)，则在紧集 \( K \subseteq U \) 上的 \( L^\infty(K) \) 范数下收敛。
+	
+	\textbf{引理 3.16.} 设 \( \alpha \in \mathbb{N}_0^m \)，\( p \in [1, \infty] \)，且 \( \varepsilon > 0 \)。
+	
+	a) 设 \( f \in W_\alpha(U) \)。如果 \( U = \mathbb{R}^m \)，我们有 \( \partial^\alpha G_\varepsilon f = G_\varepsilon \partial^\alpha f \)；否则，
+	\[
+	(\partial^\alpha G_\varepsilon f)(x) = (G_\varepsilon \partial^\alpha f)(x) \quad \text{对于满足} \ \varepsilon < d(x, \partial U) \text{ 的} \ x \in U。
+	\]
+	
+	b) 设 \( f \in W_\alpha(U) \)。则当 \( \varepsilon \to 0 \) 时，函数 \( G_\varepsilon f \) 在 \( L^1_{\text{loc}}(U) \) 中收敛于 \( f \)，且 \( \partial^\alpha G_\varepsilon f \) 在 \( L^1_{\text{loc}}(U) \) 中收敛于 \( \partial^\alpha f \)。此外，如果对于某个 \( p \in (1, \infty) \)，有 \( f, \partial^\alpha f \in L^p_{\text{loc}}(U) \)，则我们得到在 \( L^p_{\text{loc}}(U) \) 中的收敛性。
+	
+	c) 设对于某个多重指标 \( \beta \in \mathbb{N}_0^m \)，有 \( f \in W_\beta(U) \)。对于每个趋于零的序列 \( (\varepsilon_j) \subset \mathbb{R}_+ \)，我们可以得到一个子序列 \( \varepsilon_n := \varepsilon_{j_n} \to 0 \)，使得当 \( n \to \infty \) 时，对于所有这样的 \( \beta \)，有 \( G_{\varepsilon_n} f \to f \) 以及 \( \partial^\beta G_{\varepsilon_n} f \to \partial^\beta f \) 在 \( U \) 上几乎处处成立，其中对于 \( x \in K \)（\( K \subseteq U \) 是任意紧集）和某个 \( n_K \in \mathbb{N} \)，要求 \( n \geq n_K \)。
+	
+	d) 设 \( f, g \in L^1_{\text{loc}}(U) \) 且 \( f_n \in W_\alpha(U) \)，满足当 \( n \to \infty \) 时，在 \( L^1_{\text{loc}}(U) \) 中有 \( f_n \to f \) 且 \( \partial^\alpha f_n \to g \)。则 \( f \) 包含在 \( W_\alpha(U) \) 中且 \( \partial^\alpha f = g \)。如果这些极限在 \( L^p(U) \)（或 \( L^p_{\text{loc}}(U) \)）中存在，并且对于所有满足 \( |\alpha| \leq k \) 的 \( \alpha \) 都存在，那么 \( f \) 是 \( W^{k,p}(U) \)（或 \( W_{\text{loc}}^{k,p}(U) \)）中的一个元素。此外，以
+	\[
+	D(\partial^\alpha) = \{ f \in W_\alpha(U) \cap L^p(U) \mid \partial^\alpha f \in L^p(U) \}
+	\]
+	为定义域的算子 \( \partial^\alpha \) 在 \( L^p(U) \) 中是闭的。
+	
+	\textbf{证明.} a) 设 \( f \in W_\alpha(U) \)，\( \varepsilon > 0 \)，且 \( x \in U^\varepsilon \)。则映射 \( y \mapsto \varphi_{\varepsilon,x}(y) := k_\varepsilon(x - y) \) 属于 \( C_c^\infty(U) \)，因为 \( \supp \varphi_{\varepsilon,x} = \overline{B}(x, \varepsilon) \)。利用勒贝格定理的一个推论和 (3.12) 式，我们可以推导出：
+	\[
+	\begin{aligned}
+		\partial^\alpha G_\varepsilon f(x) &= \int_U \partial^\alpha_x k_\varepsilon(x - y) f(y) dy = (-1)^{|\alpha|} \int_U (\partial^\alpha \varphi_{\varepsilon,x})(y) f(y) dy \\
+		&= \int_U \varphi_{\varepsilon,x}(y) \partial^\alpha f(y) dy = G_\varepsilon \partial^\alpha f(x).
+	\end{aligned}
+	\]
+	
+	如果 \( U = \mathbb{R}^m \)，这个论证对所有 \( x \) 都成立。
+	
+	b) 设 \( f \in W_\alpha(U) \) 且对于某个 \( p < \infty \)，有 \( f, \partial^\alpha f \in L^p_{\text{loc}}(U) \)。选择一个紧子集 \( K \subseteq U \) 并固定一个 \( \delta > 0 \) 使得 \( K_\delta \subseteq U \)。取 \( \varepsilon \in (0, \delta] \)。注意，对于所有 \( x \in K \) 和 \( g \in L^1_{\text{loc}}(U) \)，\( G_\varepsilon g(x) \) 的被积函数的支集包含在 \( K_\delta \) 中，参见 (3.13)。因此，由 a) 部分和 (3.17) 式可推出极限：
+	\[
+	\mathbf{1}_K \partial^\alpha G_\varepsilon f = \mathbf{1}_K G_\varepsilon \partial^\alpha f = \mathbf{1}_K G_\varepsilon (\mathbf{1}_{K_\delta} \partial^\alpha f) \longrightarrow \mathbf{1}_K \mathbf{1}_{K_\delta} \partial^\alpha f = \mathbf{1}_K \partial^\alpha f
+	\]
+	在 \( L^p(K) \) 中当 \( \varepsilon \to 0 \) 时成立。这里也可以取 \( \alpha = 0 \)。因此，所断言的在 \( L^p_{\text{loc}}(U) \) 中的收敛性成立。
+	
+	c) 设 \( f \in W_\alpha(U) \)。对于 \( k \in \mathbb{N} \)，我们定义：
+	\[
+	K_k = \left\{ x \in U \mid d(x, \partial U) \geq \frac{1}{k} \text{ 且 } |x|_2 \leq k \right\}
+	\]
+	这些集合是紧的，并且 \( \bigcup_{k \in \mathbb{N}} K_k = U \)。设 \( \varepsilon_j \to 0 \)。对于每个 \( k \in \mathbb{N} \)，存在一个零测集 \( N_k \subseteq K_k \) 以及 \( \nu_{k-1} \) 的一个子序列 \( \nu_k \)（设 \( \nu_0(i) = i \)），使得当 \( i \to \infty \) 时，对于所有 \( x \in K_k \setminus N_k \)，有 \( G_{\varepsilon_{\nu_k(i)}} f(x) \) 趋于 \( f(x) \) 且 \( \partial^\alpha G_{\varepsilon_{\nu_k(i)}} f(x) \) 趋于 \( \partial^\alpha f(x) \)。我们可以找到一个“对角线”子序列 \( \varepsilon_n = \varepsilon_{j_n} \to 0 \)，使得当 \( n \to \infty \) 时，对于 \( x \in U \setminus (\bigcup_{k \in \mathbb{N}} N_k) \)，有 \( G_{\varepsilon_n} f(x) \to f(x) \) 且 \( \partial^\alpha G_{\varepsilon_n} f(x) \to \partial^\alpha f(x) \)。
+	
+	其中对于 \( x \in K_k \) 有 \( \varepsilon_n < \frac{1}{k} \)，并且 \( \bigcup_{k \in \mathbb{N}} N_k \) 是一个零测集。通过另一个对角线序列构造法，我们可以同时对可数个 \( \partial^\beta f \) 实现这一点。
+	
+	d) 设 \( \varphi \in C_c^\infty(U) \) 且 \( S = \supp \varphi \)。由于 \( S \) 是紧集，断言 d) 的假设意味着当 \( n \to \infty \) 时，在 \( L^1(S) \) 中有 \( f_n \to f \) 且 \( \partial^\alpha f_n \to g \)。于是由 \( S \) 上的 (3.4) 式和 (3.12) 式我们推得
+	\[
+	\begin{aligned}
+		\int_U f \partial^\alpha \varphi dx &= \lim_{n \to \infty} \int_U f_n \partial^\alpha \varphi dx = (-1)^{|\alpha|} \lim_{n \to \infty} \int_U \partial^\alpha f_n \varphi dx \\
+		&= (-1)^{|\alpha|} \int_U g \varphi dx;
+	\end{aligned}
+	\]
+	即，\( f \) 属于 \( W_\alpha(U) \) 且 \( \partial^\alpha f = g \)。其余的结论很容易得出。\( \square \)
+	
+	在接下来的例子中，我们也通过逼近法论证，但使用一种不同的、更明确的正则化方法。
+	
+	\textbf{例 3.17.} 令 \( U = B(0,1) \)。
+	
+	a) 设 \( m \geq 2 \)，\( 1 \leq p < m \)，\( f(x) = \ln |x|_2 \)（对于 \( x \in U \setminus \{0\} \)）且 \( f(0) = 0 \)。则 \( f \) 属于 \( W^{1,p}(U) \)，其弱导数为
+	\[
+	\partial_j f(x) = \frac{x_j}{|x|_2^2} =: g_j(x),
+	\]
+	其中 \( x \neq 0 \) 且 \( j \in \{1, \ldots, m\} \)。同时，对于所有 \( q \in [1, \infty) \)，有 \( f \in L^q(U) \setminus L^\infty(U) \)。
+	
+	\textbf{证明.} 使用极坐标和 \( |x_j| \leq r \)，我们得到
+	\[
+	\|f\|_q^q = c \int_0^1 |\ln r|^q r^{m-1} dr < \infty,
+	\]
+	\[
+	\|g_j\|_p^p \leq c \int_0^1 \frac{r^p}{r^{2p}} r^{m-1} dr = c \int_0^1 r^{m-p-1} dr < \infty,
+	\]
+	因为 \( p < m \)。因此，\( f \) 包含在 \( L^q(U) \) 中，而 \( g_j \) 包含在 \( L^p(U) \) 中。定义 \( f_n \in C^\infty(\overline{U}) \subseteq W^{1,p}(U) \) 为 \( f_n(x) = \ln (n^{-2} + |x|_2^2)^{1/2} \)，其中 \( n \in \mathbb{N} \)。注意到 \( \partial_j f_n(x) = (n^{-2} + |x|_2^2)^{-1} x_j \)，且当 \( n \to \infty \) 时，对于所有 \( x \in U \setminus \{0\} \)，有 \( f_n(x) \to f(x) \) 以及 \( \partial_j f_n(x) \to g_j(x) \)。我们有以下逐点界：
+	\[
+	|f_n(x)| \leq \begin{cases}
+		|f(x)|, & n^{-2} + |x|_2^2 \leq 1, \\
+		\ln \sqrt{2}, & n^{-2} + |x|_2^2 > 1,
+	\end{cases}
+	\]
+	\[
+	|\partial_j f_n(x)| \leq |g_j(x)|, \quad x \in U \setminus \{0\}.
+	\]
+	因此，勒贝格控制收敛定理表明当 \( n \to \infty \) 时，在 \( L^p(U) \) 中有 \( u_n \to f \) 且 \( \partial_j f_n \to f_j \)。于是由引理 3.16 d) 可得结论。\( \square \)
+	
+	b) 设 \( p \in [1, \infty) \) 且 \( \beta \in (1 - \frac{m}{p}, 1] \)。令 \( f(x) = |x|_2^\beta \) 且 \( g_j(x) = \beta x_j |x|_2^{\beta - 2} \)（对于 \( x \in U \setminus \{0\} \) 且 \( j \in \{1, \ldots, m\} \)）。如 a) 部分所示，可以证明 \( f \in W^{1,p}(U) \) 且 \( \partial_j f = g_j \)。（参见 [FA] 中的例 4.18。）\( \diamond \)
+	
+	我们现在得到 Sobolev 空间的基本泛函分析性质。
+	
+	\textbf{命题 3.18.} 设 \( 1 \leq p \leq \infty \) 且 \( k \in \mathbb{N} \)。则 \( W^{k,p}(U) \) 是一个巴拿赫空间，它等距同构于 \( L^p(U)^N \)（对于某个 \( N \in \mathbb{N} \)）的一个闭子空间。当 \( p < \infty \) 时它是可分的，当 \( 1 < p < \infty \) 时它是自反的。此外，\( W^{k,2}(U) \) 是一个希尔伯特空间，其上的内积定义为
+	\[
+	(f | g)_{k,2} = \sum_{0 \leq |\alpha| \leq k} \int_U \partial^\alpha f \overline{\partial^\alpha g} dx.
+	\]
+	
+	\textbf{证明.} 设 \( (f_n)_n \) 是 \( W^{k,p}(U) \) 中的一个柯西序列。那么对于每个满足 \( |\alpha| \leq k \) 的 \( \alpha \in \mathbb{N}_0^m \)，序列 \( (\partial^\alpha f_n)_n \) 是 \( L^p(U) \) 中的柯西序列，因此当 \( n \to \infty \) 时，在 \( L^p(U) \) 中有 \( \partial^\alpha f_n \to g_\alpha \)，其中 \( g_\alpha \in L^p(U) \)，我们设 \( f := g_0 \)。引理 3.16 d) 表明 \( f \) 属于 \( W^{k,p}(U) \)，且对于 \( |\alpha| \leq k \)，有 \( \partial^\alpha f = g_\alpha \)。因此，\( f_n \) 依范数 \( \|\cdot\|_{k,p} \) 收敛于 \( f \)，并且 \( W^{k,p}(U) \) 是一个巴拿赫空间。然后我们由备注 3.14 f) 推断，\( W^{k,p}(U) \) 等距同构于 \( L^p(U)^N \) 的一个子空间，根据 [FA] 中的备注 2.11，该子空间是闭的。其余结论现在通过同构关系由已知结果得出，参见 [FA] 的命题 4.19、例 5.27、命题 5.28 和推论 5.51。\( \square \)
+	
+	接下来，我们通过逼近法建立乘积法则和链式法则，使用该领域的核心论证方法。通过对证明进行修改，可以得到许多变体。通常，如果所涉及的函数由于霍尔德不等式等原因属于所需的 \( L^p \) 空间，则可以通过逼近法证明此类恒等式，尽管 \( p = \infty \) 的情况可能会带来额外的麻烦。
+	
+	\textbf{命题 3.19.}
+	
+	a) 设 \( f, g \in W_{\text{loc}}^{1,1}(U) \cap L^\infty(U) \)。那么，\( fg \) 属于 \( W_{\text{loc}}^{1,1}(U) \cap L^\infty(U) \) 且具有导数
+	\[
+	\partial_j(fg) = \partial_j f g + f \partial_j g, \quad j \in \{1, \ldots, m\}. \tag{3.18}
+	\]
+	
+	b) 设 \( 1 \leq p \leq \infty \)，\( f \in W^{1,p}(U) \) 且 \( g \in W^{1,p'}(U) \)。那么，\( fg \) 包含在 \( W^{1,1}(U) \) 中并满足 (3.18)。
+	
+	\textbf{证明.} 我们首先逼近 \( g \)，然后逼近 \( f \)，以使论证更清晰。
+	
+	1. 设 \( f, g \in W_{\text{loc}}^{1,1}(U) \)。我们使用引理 3.16 c) 中的光滑映射 \( f_n = G_{\varepsilon_n} f \) 和 \( g_n = G_{\varepsilon_n} g \)，其中 \( \varepsilon_n \to 0 \)。固定 \( k \in \mathbb{N} \)，取 \( \varphi \in C_c^\infty(U) \) 和 \( j \in \{1, \ldots, m\} \)。选择一个开且有界的集合 \( V \)，使得 \( \supp \varphi \subseteq V \subseteq \overline{V} \subseteq U \)。由于根据引理 3.16 a)，在 \( L^1(\overline{V}) \) 上有 \( f_n \to f \) 和 \( \partial_j f_n \to \partial_j f \)，公式 (3.4) 和 (3.11) 推出
+	\[
+	\begin{aligned}
+		\int_U f g_k \partial_j \varphi dx &= \lim_{n \to \infty} \int_V f g_k \partial_j \varphi dx = -\lim_{n \to \infty} \int_V (\partial_j f_n g_k + f_n \partial_j g_k) \varphi dx \\
+		&= -\int_U (\partial_j f g_k + f \partial_j g_k) \varphi dx,
+	\end{aligned}
+	\]
+	因此 \( f g_k \in W_{\text{loc}}^{1,1}(U) \) 且 \( \partial_j(f g_k) = \partial_j f g_k + f \partial_j g_k \)。
+	
+	2. 设 \( f, g \in W_{\text{loc}}^{1,1}(U) \cap L^\infty(U) \)，且 \( g_k \) 如 1) 中所述。注意当 \( k \to \infty \) 时，在 \( L_{\text{loc}}^1(U) \) 上有 \( g_k \to g \) 和 \( \partial_j g_k \to \partial_j g \)。由于 \( f \) 是有界的，我们得到
+	\[
+	\int_U f g \partial_j \varphi dx = \lim_{k \to \infty} \int_U f g_k \partial_j \varphi dx = \lim_{k \to \infty} -\left[ \int_U \partial_j f g_k \varphi dx + \int_U f \partial_j g_k \varphi dx \right]
+	\]
+	使用步骤 1）。后一个积分收敛于 
+	\[
+	\int_U f \partial_j g \varphi \, dx,
+	\]
+	再次因为 \( f \in L^\infty(U) \)。对于前一个积分，我们利用 \textbf{引理 3.16 c)} 得出在 \( \supp \varphi \) 上几乎处处有 \( g_k \to g \)，并且根据 (3.16) 有 \( \|g_k\|_\infty \leq \|g\|_\infty \)。勒贝格控制收敛定理（控制函数为 \( |\partial_j f| \|g\|_\infty \|\varphi\|_\infty \mathbf{1}_{\supp \varphi} \)）于是推出
+	\[
+	\int_U f g \partial_j \varphi \, dx = -\int_U \left( \partial_j f \, g + f \, \partial_j g \right) \varphi \, dx.
+	\]
+	根据我们的假设，映射 \( \partial_j f \, g + f \, \partial_j g \) 包含在 \( L_{\text{loc}}^1(U) \) 中。断言 a) 得证。
+	
+	3. 设 \( f \in W^{1,p}(U) \) 且 \( g \in W^{1,p'}(U) \)。若 \( p \in (1, \infty) \)，我们如步骤2) 中所示证明 (3.18)，使用 (3.4) 以及由引理 3.16b) 得出的 \( g_k, \partial_j g_k \) 在 \( L_{\text{loc}}^{p'}(U) \) 中的收敛性。若 \( p = 1 \)，我们互换 \( f \) 和 \( g \) 的角色。霍尔德不等式和 (3.18) 式最终推出 \( fg \) 和 \( \partial_j(fg) \) 包含在 \( L^1(U) \) 中。\( \square \)
+	
+	\textbf{命题 3.20.} 设 \( 1 \leq p \leq \infty \)，\( j \in \{1, \ldots, m\} \)，且 \( f \in W_{\text{loc}}^{1,p}(U) \)。
+	
+	a) 设 \( f \) 是实值函数且 \( h \in C^1(\mathbb{R}) \) 满足 \( h' \in C_b(\mathbb{R}) \)。则 \( h \circ f \) 属于 \( W_{\text{loc}}^{1,p}(U) \)，其导数为
+	\[
+	\partial_j(h \circ f) = (h' \circ f) \partial_j f.
+	\]
+	
+	b) 设 \( V \subseteq \mathbb{R}^m \) 是开集且 \( \Phi = (\Phi_1, \ldots, \Phi_n): V \to U \) 是一个微分同胚，满足 \( \Phi' \) 和 \( (\Phi^{-1})' \) 有界。则 \( f \circ \Phi \) 属于 \( W_{\text{loc}}^{1,p}(V) \)，其导数为
+	\[
+	\partial_j(f \circ \Phi) = \sum_{k=1}^m (\partial_k f \circ \Phi) \partial_j \Phi_k.
+	\]
+	
+	在这两个结果中，我们都可以将 \( W_{\text{loc}}^{1,p}(U) \) 替换为 \( W^{1,p}(U) \)，其中在 a) 部分中，若 \( \lambda(U) = \infty \) 且 \( p < \infty \)，则我们额外假设 \( h(0) = 0 \)。
+	
+	\textbf{证明.}\( ^2 \) 根据引理 3.16，存在映射 \( f_n \in C^\infty(U) \)，使得当 \( n \to \infty \) 时，在 \( L_{\text{loc}}^1(U) \) 中且几乎处处有 \( f_n \to f \) 和 \( \partial_j f_n \to \partial_j f \)。
+	
+	a) 函数 \( h \circ f \) 属于 \( L_{\text{loc}}^p(U) \)，因为对所有 \( x \in U \)，有
+	\[
+	|h(f(x))| \leq |h(f(x)) - h(0)| + |h(0)| \leq \|h'\|_\infty |f(x)| + |h(0)|.
+	\]
+	若 \( f \in L^p(U) \) 且若在 \( \lambda(U) = \infty \) 且 \( p \neq \infty \) 的情况下有 \( h(0) = 0 \)，则它包含在 \( L^p(U) \) 中。注意 \( h \circ f_n \) 属于 \( C^1(U) \) 且 \( \partial_j(h \circ f_n) = (h' \circ f_n) \partial_j f_n \)。设 \( K \subseteq U \) 是紧集。我们计算
+	\[
+	\begin{aligned}
+		\int_K |h(f_n(x)) - h(f(x))| dx &\leq \|h'\|_\infty \int_K |f_n(x) - f(x)| dx \longrightarrow 0, \\
+		\int_K |h'(f_n(x)) \partial_j f_n(x) - h'(f(x)) \partial_j f(x)| dx &\leq \|h'\|_\infty \int_K |\partial_j f_n(x) - \partial_j f(x)| dx + \int_K |h'(f_n(x)) - h'(f(x))| |\partial_j f(x)| dx \to 0
+	\end{aligned}
+	\]
+	当 \( n \to \infty \) 时，其中我们在最后一个积分中使用了勒贝格定理和控制函数 \( 2\|h'\|_\infty \mathbf{1}_K |\partial_j f| \)。由于 \( (h' \circ f) \partial_j f \) 属于 \( L_{\text{loc}}^p(U) \)，引理 3.16 d) 推出断言 a)。若 \( f \in W^{1,p}(U) \)，则 \( (h' \circ f) \partial_j f \in L^p(U) \)，因此 \( h \circ f \) 是 \( W^{1,p}(U) \) 中的一个元素。
+	
+	b) 设 \( B = \Phi^{-1}(A) \)，其中 \( A \subseteq U \) 是开集且 \( g \in L^p(A) \)。对于 \( p < \infty \)，由变量替换法则我们推导出
+	\[
+	\int_B |g(\Phi(x))|^p dx = \int_A |g(y)|^p |\det((\Phi^{-1})'(y))| dy \leq c \|g\|_{L^p(A)}^p.
+	\]
+	类似的估计对于 \( p = \infty \) 也成立。因此，\( f \circ \Phi \) 包含在 \( L_{\text{loc}}^p(V) \) 中，且 \( f_n \circ \Phi \) 在 \( L_{\text{loc}}^1(V) \) 中收敛于 \( f \circ \Phi \)。我们进一步有
+	\[
+	\partial_j(f_n \circ \Phi) = \sum_{k=1}^m (\partial_k f_n \circ \Phi) \partial_j \Phi_k.
+	\]
+	上述估计也意味着当 \( n \to \infty \) 时，\( (\partial_k f_n) \circ \Phi \) 在 \( L_{\text{loc}}^1(V) \) 中趋于 \( (\partial_k f) \circ \Phi \)，且该映射是 \( L_{\text{loc}}^p(V) \) 中的一个元素。由于 \( \partial_j \Phi_k \) 是有界的，
+	
+	引理 3.16 d) 现在表明 \( f \circ \Phi \) 属于 \( W_{\text{loc}}^{1,p}(U) \) 且具有所述的导数。如果 \( f \in L^p(U) \)，我们可以在整个过程中将 \( L_{\text{loc}}^p(V) \) 替换为 \( L^p(V) \)。\( \square \)
+	
+	我们将链式法则 \( h \circ f \) 推广到某些利普希茨函数，采用一种经过调整的 \( h \) 的正则化方法。
+	
+	\textbf{推论 3.21.} 设 \( f \in W_{\text{loc}}^{1,p}(U) \) 是实值函数且 \( 1 \leq p \leq \infty \)。则映射 \( f_+, f_- \) 和 \( |f| \) 属于 \( W_{\text{loc}}^{1,p}(U) \)，且对于所有 \( j \in \{1, \ldots, m\} \)，有
+	\[
+	\partial_j f_\pm = \pm \mathbb{1}_{\{f \geq 0\}} \partial_j f \quad \text{和} \quad \partial_j |f| = (\mathbb{1}_{\{f > 0\}} - \mathbb{1}_{\{f < 0\}}) \partial_j f.
+	\]
+	这里可以将 \( W_{\text{loc}}^{1,p}(U) \) 替换为 \( W^{1,p}(U) \)。
+	
+	\textbf{证明.}\( ^3 \) 我们使用由 \( h_\varepsilon(t) := \sqrt{t^2 + \varepsilon^2} - \varepsilon \leq t \)（对于 \( t \geq 0 \)）和 \( h_\varepsilon(t) := 0 \)（对于 \( t < 0 \)）给出的映射 \( h_\varepsilon \in C^1(\mathbb{R}) \)，其中 \( \varepsilon > 0 \)。观察到对于 \( \varepsilon > 0 \) 有 \( \|h_\varepsilon'\|_\infty = 1 \)，且当 \( \varepsilon \to 0 \) 时，对于 \( t \in \mathbb{R} \) 有 \( h_\varepsilon(t) \to \mathbb{1}_{\mathbb{R}_+}(t) \)。命题 3.20 表明 \( h_\varepsilon \circ f \in W_{\text{loc}}^{1,p}(U) \) 且对于每个 \( \varphi \in C_c^\infty(U) \)，有
+	\[
+	\int_U h_\varepsilon(f) \partial_j \varphi dx = -\int_U h_\varepsilon'(f) \partial_j f \varphi dx = -\int_{\{f > 0\}} \frac{f}{\sqrt{f^2 + \varepsilon^2}} \partial_j f \varphi dx.
+	\]
+	使用控制函数 \( \|\partial_j \varphi\|_\infty \mathbb{1}_S |f| \) 和 \( \|\varphi\|_\infty \mathbb{1}_S |\partial_j f| \)（其中 \( S = \supp \varphi \)），我们由勒贝格控制收敛定理推导出
+	\[
+	\int_U f_+ \partial_j \varphi dx = -\int_{\{f > 0\}} \frac{f}{|f|} \partial_j f \varphi dx = -\int_U \mathbb{1}_{\{f > 0\}} \partial_j f \varphi dx.
+	\]
+	因此存在 \( \partial_j f_+ = \mathbb{1}_{\{f > 0\}} \partial_j f \in L_{\text{loc}}^p(U) \)。显然，如果 \( f \in W^{1,p}(U) \)，则 \( \partial_j f_+ \) 属于 \( L^p(U) \)。其余结论由 \( f_- = (-f)_+ \) 和 \( |f| = f_+ + f_- \) 得出。\( \square \)
+	
+	我们讨论三种特殊情况，即 \( m = 1 \)，\( p = \infty \)，以及 \( U = \mathbb{R}^m \) 且 \( p = 2 \)。
+	
+	\textbf{定理 3.22.} 设 \( J \subseteq \mathbb{R} \) 是一个开区间，\( 1 \leq p < \infty \)，且 \( f \in L_{\text{loc}}^p(J) \)。则 \( f \) 属于 \( W_{\text{loc}}^{1,p}(J) \) 当且仅当存在一个映射 \( g \in L_{\text{loc}}^p(J) \) 和 \( f \) 的一个连续代表元，满足对于所有 \( s, t \in J \)，有
+	\[
+	f(t) = f(s) + \int_s^t g(\tau) d\tau. \tag{3.19}
+	\]
+	在这种情况下，我们有 \( g = \partial f \) 几乎处处成立。再设 \( \partial f \in L^1(J) \)。则 \( f \) 连续延拓到 \( \overline{J} \) 且 (3.19) 式对于 \( t, s \in \overline{J} \) 成立。
+	
+	\textbf{证明.} 1) 设 \( f \in W_{\text{loc}}^{1,p}(J) \)。取引理 3.16 c) 中的光滑函数 \( f_n = G_{\varepsilon_n} f \)。则对于几乎所有的 \( t \in J \) 和几乎所有的 \( t_0 \in J \)，我们有
+	\[
+	f(t) - f(t_0) = \lim_{n \to \infty} (f_n(t) - f_n(t_0)) = \lim_{n \to \infty} \int_{t_0}^t \partial f_n(\tau) d\tau = \int_{t_0}^t \partial f(\tau) d\tau, \tag{3.20}
+	\]
+	其中 \( \frac{1}{n} < d(\{t, t_0\}, \partial J) \)。固定一个 \( t_0 \)。由于 \( t \mapsto \int_{t_0}^t \partial f(\tau) d\tau \) 是连续的，我们得到 \( f \) 的一个连续代表元，它对于 \( t \in J \)，\( s = t_0 \) 且 \( g = \partial f \) 满足 (3.19) 式。从 (3.20) 式中减去其将 \( t_0 \) 和 \( s \in J \) 代替 \( t \) 的版本，我们推导出对于所有 \( t, s \in J \)，有 (3.19) 式成立且 \( g = \partial f \)。关于 \( \partial f \in L^1(J) \) 的附加结论可类似得出。
+	
+	2) 设 (3.19) 式对某个 \( f, g \in L_{\text{loc}}^p(J) \) 成立。引理 3.16 b) 提供了光滑函数 \( g_n \)，使得当 \( n \to \infty \) 时，在 \( L_{\text{loc}}^p(J) \) 中有 \( g_n \to g \)。令 \( s \in [a, b] \subseteq J \) 且 \( n \in \mathbb{N} \) 满足 \( \frac{1}{n} < d(\{a, b\}, \partial J) \)。函数 \( [a, b] \ni t \mapsto f_n(t) := f(s) + \int_s^t g_n(\tau) d\tau \) 属于 \( C^\infty([a, b]) \) 且满足 \( f_n' = g_n \)。我们估计：
+	\[
+	\begin{aligned}
+		\|f_n - f\|_{L^p([a,b])}^p &= \int_a^b \left| \int_s^t (g_n(\tau) - g(\tau)) d\tau \right|^p dt \\
+		&\leq \int_a^b |t - \tau|^{p/p'} \left( \int_a^b |g_n(\tau) - g(\tau)|^p d\tau \right)^{p/p} dt \\
+		&\leq (b - a)^{1 + p/p'} \|g_n - g\|_{L^p([a,b])}^p,
+	\end{aligned}
+	\]
+	这里使用了 (3.19) 式和霍尔德不等式。因此，当 \( n \to \infty \) 时，\( f_n \) 在 \( L_{\text{loc}}^p(J) \) 中趋于 \( f \)。于是由引理 3.16 d) 得出 \( f \in W_{\text{loc}}^{1,p}(J) \) 且 \( \partial f = g \)。\( \square \)
+	
+	我们讨论当 \( m = 1 \) 时弱导数和点态导数之间的关系。
+	
+	\textbf{备注 3.23.}
+	
+	a) 设 \( J = (a, b) \)，其中 \( a < b \in \mathbb{R} \)，且 \( f: J \to \mathbb{F} \)。那么，\( f \in W^{1,1}(J) \) 当且仅当 \( f \) 是绝对连续的；即，对于所有 \( \varepsilon > 0 \)，存在一个数 \( \delta > 0 \)，使得对于所有满足 \( a < \alpha_1 < \beta_1 < \alpha_2 < \cdots < \alpha_n < \beta_n < b \)（其中 \( n \in \mathbb{N} \)）且 \( \sum_{j=1}^n (\beta_j - \alpha_j) \leq \delta \) 的点，我们有
+	\[
+	\sum_{j=1}^n |f(\beta_j) - f(\alpha_j)| \leq \varepsilon.
+	\]
+	（注意，利普希茨连续函数是绝对连续的，而绝对连续函数是一致连续的。）在这种情况下，\( f \) 在几乎所有的 \( t \in J \) 处可微，且点态导数 \( f' \) 几乎处处等于弱导数 \( \partial f \in L^1(J) \)。
+	
+	\textbf{证明.}\( ^4 \) 设 \( f \in W^{1,1}(J) \)。则公式 (3.19) 推出
+	\[
+	\sum_{j=1}^n |f(\beta_j) - f(\alpha_j)| = \sum_{j=1}^n \left| \int_{\alpha_j}^{\beta_j} \partial f(\tau) d\tau \right| \leq \int_{\bigcup_{j=1}^n (\alpha_j, \beta_j)} |\partial f(\tau)| d\tau =: S,
+	\]
+	其中当 \( \lambda(\bigcup_{j=1}^n (\alpha_j, \beta_j)) \to 0 \) 时，有 \( S \to 0 \)。
+	
+	其逆蕴涵关系以及最后一个结论的证明见 [Ru1] 的定理 7.20（结合我们的定理 3.22）。\( \square \)
+	
+	b) 存在一个连续且非递减的映射 \( f: [0, 1] \to \mathbb{R} \)，满足 \( f(0) = 0 \) 且 \( f(1) = 1 \)，使得在几乎所有的 \( t \in [0, 1] \) 处存在导数 \( f'(t) = 0 \)。因此它满足
+	\[
+	1 = f(1) \neq f(0) + \int_0^1 f'(τ) dτ = 0,
+	\]
+	所以 \( f \) 不满足 (3.19) 式，不属于 \( W^{1,1}((0, 1)) \)，并且不是绝对连续的。（参见 [Ru1] 的 §7.16。）
+	
+	c) 设 \( f \in W_{\text{loc}}^{1,1}(J) \) 且 \( \partial f \) 连续。则 \( f \) 是连续可微的，因为此时有
+	\[
+	\frac{f(t) - f(s)}{t - s} = \frac{1}{t - s} \int_s^t \partial f(τ) dτ \longrightarrow \partial f(s)
+	\]
+	当 \( t \to s \) 在 \( J \) 中时成立，这得益于定理 3.22。\( \diamond \)
+	
+	\textbf{命题 3.24.}
+	
+	a) 空间 \( C^{1-}(U) = \{ f \in C_b(U) \mid f \text{ 是利普希茨连续的} \} \) 嵌入到 \( W^{1,\infty}(U) \) 中，并且对于 \( f \in C^{1-}(U) \)，有
+	\[
+	\|f\|_{1,\infty} \leq \|f\|_\infty + [f]_{\text{Lip}} = \|f\|_{C^{1-}},
+	\]
+	其中 \( [f]_{\text{Lip}} \) 是 \( f \) 的利普希茨常数。
+	
+	b) 设 \( U \) 是凸的。则 \( W^{1,\infty}(U) \) 嵌入到 \( C^{1-}(U) \) 中，且满足
+	\[
+	\|f\|_{C^{1-}} \leq \sqrt{m} \|f\|_{1,\infty}, \quad f \in W^{1,\infty}(U).
+	\]
+	
+	\textbf{证明.}\( ^5 \)
+	
+	a) 设 \( f \in C^{1-}(U) \)。取 \( \varphi \in C_c^\infty(U) \)，其支集为 \( S \)，以及 \( j \in \{1, \ldots, m\} \) 和 \( \delta > 0 \) 使得 \( S_\delta \subseteq U \)。对于 \( \varepsilon \in (0, \delta] \)，差商 \( \frac{1}{\varepsilon}(\varphi(x + \varepsilon e_j) - \varphi(x)) \) 在支集 \( \supp \varphi \) 上当 \( \varepsilon \to 0 \) 时一致收敛，因此
+	\[
+	\begin{aligned}
+		\left| \int_U f \partial_j \varphi dx \right| &= \lim_{\varepsilon \to 0} \left| \int_S f(x) \frac{1}{\varepsilon}(\varphi(x + \varepsilon e_j) - \varphi(x)) dx \right| \\
+		&\leq \lim_{\varepsilon \to 0} \int_S \frac{1}{\varepsilon}|f(y - \varepsilon e_j) - f(y)| |\varphi(y)| dy \\
+		&\leq [f]_{\text{Lip}} \|\varphi\|_1.
+	\end{aligned}
+	\]
+	由于 \( C_c^\infty(U) \) 在 \( L^1(U) \) 中稠密，映射 \( \varphi \mapsto -\int_U f \partial_j \varphi dx \) 有一个连续的线性延拓 \( F_j: L^1(U) \to \mathbb{F} \)。根据 [FA] 中的定理 5.4，因此存在一个函数 \( g_j \in L^\infty(U) = L^1(U)^* \)，满足 \( \|g_j\|_\infty = \|F_j\|_{L^1(U)^*} \leq [f]_{\text{Lip}} \)，使得
+	\[
+	-\int_U f \partial_j \varphi dx = F_j(\varphi) = \int_U g_j \varphi dx
+	\]
+	对所有 \( \varphi \in C_c^\infty(U) \) 成立。这意味着 \( f \) 具有弱导数 \( \partial_j f = g_j \in L^\infty(U) \)。因此，\( f \) 属于 \( W^{1,\infty}(U) \) 且 \( \|f\|_{1,\infty} \leq \|f\|_\infty + [f]_{\text{Lip}} \)。
+	
+	b) 设 \( f \in W^{1,\infty}(U) \) 且 \( U \) 是凸的。取引理 3.16 c) 中的 \( \varepsilon_n \to 0 \) 并固定一个紧集 \( K \subseteq U \)。对于足够大的 \( n \in \mathbb{N} \)，引理 3.16 和 (3.16) 式推出
+	\[
+	|\partial_j G_{\varepsilon_n} f(z)| = |G_{\varepsilon_n} \partial_j f(z)| \leq \|\partial_j f\|_\infty \leq \|f\|_{1,\infty},
+	\]
+	对每个 \( j \in \{1, \ldots, m\} \) 和 \( z \in K \) 成立。利用当 \( n \to \infty \) 时 \( G_{\varepsilon_n} f(x) \to f(x) \) 对每个 \( x \in U \setminus N \) 和一个零测集 \( N \) 成立，我们因此对所有 \( x, y \in U \setminus N \) 估计：
+	\[
+	\begin{aligned}
+		|f(x) - f(y)| &= \lim_{n \to \infty} |G_{\varepsilon_n} f(x) - G_{\varepsilon_n} f(y)| \\
+		&= \lim_{n \to \infty} \left| \int_0^1 \nabla G_{\varepsilon_n} f(y + \tau(x - y)) \cdot (x - y) d\tau \right| \\
+		&\leq \sqrt{m} \max_j \|\partial_j f\|_\infty |x - y|_2.
+	\end{aligned}
+	\]
+	因此，\( f \) 有一个利普希茨常数为 \( \sqrt{m} \max_j \|\partial_j f\|_\infty \) 的代表元。\( \square \)
+	
+	本着备注 3.23 的精神，我们提及 Rademacher 定理，该定理指出一个利普希茨函数 \( f \) 在几乎所有的 \( x \in U \) 处可微，并且其弱导数 \( \partial_j f \) 与点态导数一致。实际上，只需假设对某个 \( p \in (m, \infty] \) 有 \( f \in W_{\text{loc}}^{1,p}(U) \)，参见 [Ev] 中的定理 5.8.5。
+	\textbf{定理 3.25.} 设 \( \mathbb{F} = \mathbb{C} \)，\( k \in \mathbb{N} \)，且 \( \alpha \in \mathbb{N}_0^m \) 满足 \( |\alpha| \leq k \)。则我们有
+	\[
+	W^{k,2}(\mathbb{R}^m) = \left\{ u \in L^2(\mathbb{R}^m) \mid |\xi|_2^k \widehat{u} \in L^2(\mathbb{R}^m) \right\} =: H^k,
+	\]
+	并且 \( W^{k,2}(\mathbb{R}^m) \) 的范数等价于 \( \left( \|u\|_2^2 + \||\xi|_2^k \widehat{u}\|_2^2 \right)^{1/2} \)。此外，对于 \( u \in W^{k,2}(\mathbb{R}^m) \)，下式成立
+	\[
+	\mathcal{F}(\partial^\alpha u) = i^{|\alpha|} \xi^\alpha \widehat{u}. \tag{3.21}
+	\]
+	
+	\textbf{证明.}
+	
+	1. 我们首先对施瓦茨函数 \( u \in \mathcal{S}_m \) 证明所断言的范数等价性。根据引理 3.7，它们满足 (3.21)。因此我们得到
+	\[
+	\begin{aligned}
+		\|u\|_{k,2}^2 &= \sum_{0 \leq |\alpha| \leq k} \|\mathcal{F}\partial^\alpha u\|_2^2 = \sum_{0 \leq |\alpha| \leq k} \|\xi^\alpha \widehat{u}\|_2^2 = \int_{\mathbb{R}^m} \sum_{0 \leq |\alpha| \leq k} |\xi^\alpha|^2 |\widehat{u}(\xi)|_2^2 d\xi \\
+		&\begin{cases}
+			\leq c_k \left( \|u\|_2^2 + \||\xi|_2^k \widehat{u}\|_2^2 \right), \\
+			\geq c_k' \left( \|u\|_2^2 + \||\xi|_2^k \widehat{u}\|_2^2 \right)
+		\end{cases} 
+	\end{aligned}
+	\]
+	对于某个 \( c_k, c_k' > 0 \) 和所有 \( u \in \mathcal{S}_m \) 成立，其中‘\( \leq \)’使用了 (3.6)，‘\( \geq \)’使用了 \( \alpha = k e_j \)。
+	
+	2. 设 \( u \in W^{k,2}(\mathbb{R}^m) \)。根据 [FA] 中定理 4.21 的一个推广（见下面的定理 3.27），存在 \( u_n \in \mathcal{S}_m \)，当 \( n \to \infty \) 时，在 \( W^{k,2}(\mathbb{R}^m) \) 中收敛于 \( u \)。由于 \( \mathcal{F} \) 在 \( L^2(\mathbb{R}^m) \) 上连续，函数 \( \widehat{u_n} \) 在 \( L^2(\mathbb{R}^m) \) 中趋于 \( \widehat{u} \)，并且（可能在取子列后）几乎处处点态收敛，当 \( n \to \infty \) 时。因此，乘积 \( |\xi|_2^k \widehat{u_n} \) 几乎处处点态收敛于 \( |\xi|_2^k \widehat{u} \)。另一方面，方程 (3.22) 表明序列 \( (|\xi|_2^k \widehat{u_n})_n \) 在 \( L^2(\mathbb{R}^m) \) 中是柯西列，因此它在 \( L^2(\mathbb{R}^m) \) 中的极限是 \( |\xi|_2^k \widehat{u} \)。我们得出结论：\( W^{k,2}(\mathbb{R}^m) \) 包含在 \( H^k \) 中，并且 (3.22) 对于 \( u \in W^{k,2}(\mathbb{R}^m) \) 成立。
+	
+	3. 反之，取 \( u \in H^k \)。设 \( \varphi \in C_c^\infty(\mathbb{R}^m) \) 且 \( |\alpha| \leq k \)。则 \( \xi^\alpha \widehat{u} \) 是 \( L^2(\mathbb{R}^m) \) 中的一个元素。由定理 3.11 和引理 3.7 我们推导出
+	\[
+	\begin{aligned}
+		\int_{\mathbb{R}^m} u \partial^\alpha \varphi dx &= (u | \partial^\alpha \varphi) = (\mathcal{F}u | \mathcal{F}\partial^\alpha \varphi) = (\widehat{u} | i^{|\alpha|} \xi^\alpha \widehat{\varphi}) = ((-i)^{|\alpha|} \xi^\alpha \widehat{u} | \mathcal{F}\varphi) \\
+		&= (\mathcal{F}^{-1}((-i)^{|\alpha|} \xi^\alpha \widehat{u}) | \overline{\varphi}) = (-1)^{|\alpha|} \int_{\mathbb{R}^m} \varphi \mathcal{F}^{-1}(i^{|\alpha|} \xi^\alpha \widehat{u}) dx.
+	\end{aligned}
+	\]
+	因此 \( u \) 属于 \( W_\alpha(\mathbb{R}^m) \) 且 \( \partial^\alpha u = \mathcal{F}^{-1}(i^{|\alpha|} \xi^\alpha \widehat{u}) \in L^2(\mathbb{R}^m) \)；即，\( u \) 包含在 \( W^{k,2}(\mathbb{R}^m) \) 中。因此，\( W^{k,2}(\mathbb{R}^m) = H^k \) 并且由 (3.22) 可知它们的范数是等价的。将 \( \mathcal{F} \) 应用于上面关于 \( \partial^\alpha u \) 的方程，我们也推导出对所有 \( u \in W^{k,2}(\mathbb{R}^m) \) 成立的 (3.21) 式。\( \square \)
+	
+	我们利用上述特征化和 \( \mathcal{F} \) 来求解 \( \mathbb{R}^m \) 上的一个基本偏微分方程。
+	
+	\textbf{例 3.26.} 我们考虑扩散方程
+	\[
+	\begin{cases}
+		\partial_t u(t, x) = \Delta u(t, x), & t > 0, x \in \mathbb{R}^m, \\
+		u(0, x) = u_0(x), & x \in \mathbb{R}^m,
+	\end{cases} \tag{3.23}
+	\]
+	其中给定初始值 \( u_0 \in L^2(\mathbb{R}^m) \)。我们寻找 (3.23) 的一个唯一解；即，一个映射 \( u \) 属于 \( C(\mathbb{R}_{\geq 0}, L^2(\mathbb{R}^m)) \cap C^1(\mathbb{R}_+, L^2(\mathbb{R}^m)) \cap C(\mathbb{R}_+, W^{2,2}(\mathbb{R}^m)) \)满足 (3.23) 式作为 \( L^2(\mathbb{R}^m) \) 中的方程。如果 \( u_0 \geq 0 \)，则对于所有 \( t \geq 0 \) 有 \( u(t) \geq 0 \)。这里我们记 \( u(t) = u(t, \cdot): \mathbb{R}^m \to \mathbb{C} \) 对于 \( t \geq 0 \)。
+	
+	为此目的，我们首先假设存在这样一个解 \( u \)。我们设 \( \widehat{u}(t) = \mathcal{F}u(t) \) 对于所有 \( t \geq 0 \)，这定义了一个函数 \( \widehat{u} \in C(\mathbb{R}_{\geq 0}, L^2(\mathbb{R}^m)) \)，因为 \( \mathcal{F} \) 在 \( L^2(\mathbb{R}^m) \) 上连续。我们进一步计算
+	\[
+	\mathcal{F}u'(t) = \mathcal{F} \lim_{h \to 0} \frac{1}{h}(u(t + h) - u(t)) = \lim_{h \to 0} \frac{1}{h}(\widehat{u}(t + h) - \widehat{u}(t))
+	\]
+	对于所有 \( t > 0 \) 成立，因此 \( \widehat{u} \in C^1(\mathbb{R}_+, L^2(\mathbb{R}^m)) \) 且 \( \partial_t \widehat{u} = \mathcal{F}\partial_t u \)。将 \( \mathcal{F} \) 应用于 (3.23) 式，我们然后从 (3.21) 式推导出方程
+	\[
+	\partial_t \widehat{u}(t) = \mathcal{F}\partial_t u(t) = \mathcal{F}\Delta u(t) = -|\xi|_2^2 \widehat{u}(t), \quad \widehat{u}(0) = \widehat{u_0}, \tag{3.24}
+	\]
+	如果我们将参数 \( \xi \in \mathbb{R}^m \) 代入 \( \widehat{u}(t) \)，对每个 \( \xi \) 我们得到常微分方程 \( \varphi_\xi'(t) = -|\xi|_2^2 \varphi_\xi(t), t \geq 0 \)，其初始值为 \( \widehat{u_0}(\xi) \)，该方程的解为 \( \varphi_\xi(t) = e^{-t|\xi|_2^2} \widehat{u_0}(\xi) \)。我们因此定义
+	\[
+	u(t) = \mathcal{F}^{-1}(m_t \widehat{u_0}) \quad \text{其中} \quad m_t(\xi) = e^{-t|\xi|_2^2} \tag{3.25}
+	\]
+	对于 \( t \geq 0 \) 和 \( \xi \in \mathbb{R}^m \) 成立。定理 3.11 和例 3.4 推出对于所有 \( t \geq 0 \) 有 \( \|u(t)\|_2 \leq \|u_0\|_2 \)，且
+	\[
+	\begin{aligned}
+		u(t) &= \mathcal{F}^{-1}(D_{\sqrt{2t}} \widehat{u_0}) = (2\pi)^{-\frac{m}{2}} (\mathcal{F}^{-1}(D_{\sqrt{2t}} \gamma)) * u_0 \\
+		&= (2\pi)^{-\frac{m}{2}} (2t)^{-\frac{m}{2}} (D_{1/\sqrt{2t}} \gamma) * u_0, 
+	\end{aligned}
+	\]
+	\[
+	u(t, x) = (u(t))(x) = (4\pi t)^{-\frac{m}{2}} \int_{\mathbb{R}^m} e^{-\frac{|x - y|_2^2}{4t}} u_0(y) dy, \quad t > 0, x \in \mathbb{R}^m.
+	\]
+	
+	由于 \( |\xi|_2^k \widehat{u}(t) = |\xi|_2^k m_t \widehat{u_0} \in L^2(\mathbb{R}^m) \)，定理 3.25 表明对于所有 \( k \in \mathbb{N} \) 和 \( t > 0 \)，\( u(t) \) 属于 \( W^{k,2}(\mathbb{R}^m) \)。从 (3.21) 式我们然后推断
+	\[
+	\mathcal{F}\Delta u(t) = -|\xi|_2^2 \widehat{u}(t) = -|\xi|_2^2 m_t \widehat{u_0}, \quad \Delta u(t) = -\mathcal{F}^{-1}(|\xi|_2^2 m_t \widehat{u_0}).
+	\]
+	令 \( v(t) = \mathcal{F}u(t) = m_t \widehat{u_0} \) 对于 \( t > 0 \) 成立。显然，当 \( h \to 0 \) 时，\( \frac{1}{h}(v(t + h) - v(t)) \) 逐点趋于 \( -|\xi|_2^2 m_t \widehat{u_0} \)。此外，如果 \( |h| \leq t/2 \)，则 \( \frac{1}{h}|v(t + h) - v(t)| \) 以 \( |\xi|_2^2 m_t \widehat{u_0} \in L^2(\mathbb{R}^m) \) 为界。控制收敛定理于是推出对于 \( t > 0 \)，\( v \) 在 \( L^2(\mathbb{R}^m) \) 中有导数 \( v'(t) = -|\xi|_2^2 m_t \widehat{u_0} \)。类似地，可以验证 \( t \mapsto |\xi|_2^2 m_t \widehat{u_0} \) 从 \( \mathbb{R}_+ \) 到 \( L^2(\mathbb{R}^m) \) 的连续性。定理 3.25 和 \( \mathcal{F}^{-1} \) 在 \( L^2(\mathbb{R}^m) \) 上的连续性因而推出 \( u \) 属于 \( C^1(\mathbb{R}_+, L^2(\mathbb{R}^m)) \cap C(\mathbb{R}_+, W^{2,2}(\mathbb{R}^m)) \) 且满足
+	\[
+	u'(t) = -\mathcal{F}^{-1}(|\xi|_2^2 m_t \widehat{u_0}) = \Delta u(t)
+	\]
+	对于 \( t > 0 \) 成立。最后，根据勒贝格定理（以 \( |\widehat{u_0}| \) 为上界），当 \( t \to 0 \) 时，\( m_t \widehat{u_0} \) 在 \( L^2(\mathbb{R}^m) \) 中趋于 \( \widehat{u_0} \)。因此，\( u \) 也包含在 \( C(\mathbb{R}_{\geq 0}, L^2(\mathbb{R}^m)) \) 中，且 \( u(0) = u_0 \)。鉴于 (3.24) 式，(3.23) 的每个解都由 (3.25) 式给出，因而由 (3.26) 式给出，所以解是唯一的且满足最后的断言。\( \diamond \)
+	
+	
+	
+	
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

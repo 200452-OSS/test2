@@ -1,0 +1,7 @@
+\contentsline {section}{\numberline {1}求解过程}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}区域离散化}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}微分方程离散化}{2}{subsection.1.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}边界条件处理}{3}{subsubsection.1.2.1}%
+\contentsline {section}{\numberline {2}离散方程组的矩阵形式}{4}{section.2}%
+\contentsline {section}{\numberline {3}迭代格式}{6}{section.3}%
+\contentsline {section}{\numberline {4}数值结果}{7}{section.4}%

@@ -1,0 +1,403 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{拟谱法求解LB模型层状结构}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{问题}
+$Lifshitz-Brazovskii$ 自由能泛函
+\begin{equation}
+	E[\phi(\mathbf{r})] = \frac{1}{V(\Omega)}\int_{\Omega} \left\{
+	\frac{1}{2}[(\Delta+1)\phi]^{2} + \frac{\tau}{2!}\phi^{2} - \frac{\gamma}{3!}\phi^{3} + \frac{1}{4!}\phi^{4}
+	\right\} d\mathbf{r}
+	\tag{1.1}
+	\label{1.1}
+\end{equation}
+约束条件
+\begin{equation}
+	\frac{1}{V(\Omega)}\int_{\Omega} \phi(\mathbf{r}) d\mathbf{r} = 0,
+	\label{1.2}
+	\tag{1.2}
+\end{equation}
+给定傅里叶空间的初值,有两个非零点
+\begin{equation}
+	\hat{\phi}(0,1) = \hat{\phi}(0,-1) = 0.3 + 0.0i,
+	\tag{1.3}
+\end{equation}
+其余波数分量均为 $0$.给定参数 $\tau = -0.2$,$\gamma = 0.1$,时间步长 $\Delta t = 0.1$.当满足收敛条件
+\[
+\left\|\frac{\phi^{n+1} - \phi^{n}}{\Delta t}\right\|_{\infty} < 10^{-6}
+\]
+时停止迭代,得到稳态解$\phi^{*}$并计算能量.
+\begin{enumerate}
+	\item[(a)] 寻找能量极小值点 $\phi^{*}$ (即满足$\left.\frac{\delta E}{\delta\phi(\mathbf{r})}\right|_{\phi^{*}} = 0$),并计算对应能量 $E[\phi^{*}]$.
+	\item[(b)] 根据收敛解 $\phi^{*}$ 绘制层状结构示意图.
+	\item[(c)] 调用 $FFTW$ 库分别使用复数到复数 (C2C) 和复数到实数 (C2R) 的傅里叶变换实现程序,比较两种方法的运行时间.
+\end{enumerate}
+	\section{二维离散卷积定义}
+	设二维离散序列 \( f[i,j] \) 和 \( h[i,j] \)（尺寸均为 \( M \times N \)）,
+	其 DFT 定义为
+	\begin{equation}
+		\hat{f}[k,l] = \frac{1}{MN}\mathcal{F}\{f[i,j]\} =  \frac{1}{MN}\sum_{i=0}^{M-1} \sum_{j=0}^{N-1} f[i,j] e^{-i2\pi\left( \frac{ik}{M} + \frac{jl}{N} \right)},
+	\end{equation}
+	对应的二维 IDFT 定义为
+	\begin{equation}
+		f[i,j] = \mathcal{F}^{-1}\{\hat{f}[k,l]\} = \sum_{k=-M/2}^{M/2-1} \sum_{l=-N/2}^{N/2-1} \hat{f}[k,l] e^{i2\pi\left( \frac{ik}{M} + \frac{jl}{N} \right)},
+	\end{equation}
+	其离散卷积公式为
+	\begin{equation}
+		(f * h)[i,j] = \sum_{i_{1}+i_{2}=i} \sum_{j_1+j_{2}=j} \hat{f}[i_1,j_1] \cdot \hat{h}[i_{2},j_{2}] =\sum_{i_{1}=0}^{M-1} \sum_{j_{1}=0}^{N-1} f[i_{1},j_{1}] \cdot h[i-i_{1}, j-j_{1}],
+	\end{equation}
+	\begin{equation}
+		(\hat{f} \ast \hat{h})[k,l] =\sum_{k_{1}+k_{2}=k} \sum_{l_1+l_{2}=l} \hat{f}[k_1,l_1] \cdot \hat{h}[k_{2},l_{2}] =  \sum_{k_1=-M/2}^{M/2-1} \sum_{l_1=-N/2}^{N/2-1} \hat{f}[k_1,l_1] \cdot \hat{h}[k-k_1,l-l_1].
+	\end{equation}
+	
+	先证明
+	\begin{equation}
+		\mathcal{F}\{f[i,j] * h[i,j]\} = MN\mathcal{F}\{f[i,j]\} \cdot \mathcal{F}\{h[i,j]\},
+	\end{equation}
+	为方便书写, 记 $\mathcal{F}\{f[i,j] * h[i,j]\}$ 为 $\mathcal{F}\{f * h\}$
+	\begin{equation}
+		\mathcal{F}\{f * h\} = \frac{1}{MN}\sum_{i=0}^{M-1} \sum_{j=0}^{N-1} \left( \sum_{i_{1}=0}^{M-1} \sum_{j_{1}=0}^{N-1} f[i_{1},j_{1}] \cdot h[i-i_{1},j-j_{1} ] \right) e^{-i2\pi\left( \frac{ik}{M} + \frac{jl}{N} \right)},
+	\end{equation}
+	交换求和顺序
+	\begin{equation}
+		\mathcal{F}\{f * h\} = \frac{1}{MN}\sum_{i_{1}=0}^{M-1} \sum_{j_{1}=0}^{N-1} f[i_{1},j_{1}] \cdot \sum_{i=0}^{M-1} \sum_{j=0}^{N-1} h[i-i_{1},j-j_{1} ] e^{-i2\pi\left( \frac{ik}{M} + \frac{jl}{N} \right)},
+	\end{equation}
+	变量代换, 令 \( u = i-i_{1} \), \( v = j-j_{1}  \)，则 \( i = u+i_{1} \), \( j = v+j_{1} \), 得
+	\begin{equation}
+		\mathcal{F}\{f * h\} = \frac{1}{MN}\sum_{i_{1}=0}^{M-1} \sum_{j_{1}=0}^{N-1} f[i_{1},j_{1}] \cdot \sum_{u=-i_{1}}^{M-1-i_{1}} \sum_{v=-j_{1}}^{N-1-j_{1}} h[u,v] e^{-i2\pi\left( \frac{(u+i_{1})k}{M} + \frac{(v+j_{1})l}{N} \right)},
+	\end{equation}
+	指数分解
+	\begin{equation}
+		e^{-i2\pi\left( \frac{(u+i_{1})k}{M} + \frac{(v+j_{1})l}{N} \right)} = e^{-i2\pi\left( \frac{i_{1}k}{M} + \frac{j_{1}l}{N} \right)} \cdot e^{-i2\pi\left( \frac{uk}{M} + \frac{vl}{N} \right)},
+	\end{equation}
+	代入得
+	\begin{equation}
+		\mathcal{F}\{f * h\} = \frac{1}{MN}\sum_{i_{1}=0}^{M-1} \sum_{j_{1}=0}^{N-1} f[i_{1},j_{1}] e^{-i2\pi\left( \frac{i_{1}k}{M} + \frac{j_{1}l}{N} \right)} \cdot \sum_{u=-i_{1}}^{M-1-i_{1}} \sum_{v=-j_{1}}^{N-1-j_{1}} h[u,v] e^{-i2\pi\left( \frac{uk}{M} + \frac{vl}{N} \right)},
+	\end{equation}
+	由 \( h[u,v] \) 的周期性 
+	\begin{equation}
+		\sum_{u=-i_{1}}^{M-1-i_{1}} \sum_{v=-j_{1}}^{N-1-j_{1}} h[u,v] e^{-i2\pi\left( \frac{uk}{M} + \frac{vl}{N} \right)} = \sum_{u=0}^{M-1} \sum_{v=0}^{N-1} h[u,v] e^{-i2\pi\left( \frac{uk}{M} + \frac{vl}{N} \right)} = MN\mathcal{F}\{h[i,j]\},
+	\end{equation}
+	合并结果
+	\begin{equation}
+		\mathcal{F}\{f * h\}  = MN\mathcal{F}\{f[i,j]\} \cdot \mathcal{F}\{h[i,j]\}.
+	\end{equation}
+	得证.\\
+	
+	再证明 
+	\begin{equation}
+		\mathcal{F}\{f[i,j] \cdot h[i,j]\} =\mathcal{F}\{f[i,j]\} * \mathcal{F}\{h[i,j]\},
+	\end{equation}
+	证明上式可等价证明
+	\begin{equation}
+		f[i,j] \cdot h[i,j] =\mathcal{F}^{-1}\{\mathcal{F}\{f[i,j]\} * \mathcal{F}\{h[i,j]\}\},
+	\end{equation}
+	为方便书写, 记 $\mathcal{F}^{-1}\{\mathcal{F}\{f[i,j]\} * \mathcal{F}\{h[i,j]\}\}$ 为 $\mathcal{F}^{-1}\{\hat{f} * \hat{h}\}$
+	\begin{equation}
+		\mathcal{F}^{-1}\{\hat{f} * \hat{h}\} = \sum_{k=-M/2}^{M/2-1} \sum_{l=-N/2}^{N/2-1} \left( \sum_{k_1=-M/2}^{M/2-1} \sum_{l_1=-N/2}^{N/2-1} \hat{f}[k_1, l_1] \cdot \hat{h}[k-k_1, l-l_1] \right) e^{i2\pi\left(\frac{i k}{M} + \frac{j l}{N}\right)},
+	\end{equation}
+	交换求和顺序
+	\begin{equation}
+		\mathcal{F}^{-1}\{\hat{f} * \hat{h}\}= \sum_{k_1=-M/2}^{M/2-1} \sum_{l_1=-N/2}^{N/2-1} \hat{f}[k_1, l_1] \left( \sum_{k=-M/2}^{M/2-1} \sum_{l=-N/2}^{N/2-1} \hat{h}[k-k_1, l-l_1] e^{i2\pi\left(\frac{i k}{M} + \frac{j l}{N}\right)} \right),
+	\end{equation}
+	变量替换, 令 $u = k - k_1$, $v = l - l_1$, 则 $k = u + k_1$, $l = v + l_1$.
+	\begin{equation}
+		\mathcal{F}^{-1}\{\hat{f} * \hat{h}\}= \sum_{k_1, l_1} \hat{f}[k_1, l_1] e^{i 2 \pi\left(\frac{i k_1}{M} + \frac{j l_1}{N}\right)} \left( \sum_{u=-M / 2-k_{1}}^{M / 2-k_{1}-1} \sum_{v=-N / 2-l_{1}}^{N / 2-l_{1}-1} \hat{h}[u, v] e^{i 2 \pi\left(\frac{i u}{M} + \frac{j v}{N}\right)} \right),
+	\end{equation}
+	利用周期性, 可以得到
+	\begin{equation}
+		\sum_{u=-M / 2-k_{1}}^{M / 2-k_{1}-1} \sum_{v=-N / 2-l_{1}}^{N / 2-l_{1}-1} \hat{h}[u, v] e^{i 2 \pi\left(\frac{i u}{M} + \frac{j v}{N}\right)} = \sum_{u=-M / 2}^{M / 2-1} \sum_{v=-N / 2}^{N / 2-1} \hat{h}[u, v] e^{i 2 \pi\left(\frac{i u}{M} + \frac{j v}{N}\right)},
+	\end{equation}
+	合并结果
+	\begin{equation}
+		\mathcal{F}^{-1}\{\hat{f} * \hat{h}\} =  f[i,j] \cdot h[i,j],
+	\end{equation}
+	得证.
+	
+		\section{理论分析}
+			\subsection{计算迭代格式}
+		求解 LB 模型用到的是梯度下降法求解的对应式(1.1)的负梯度方向为
+		\begin{equation}
+			-\frac{\delta E}{\delta\phi} = -(\Delta + 1)^2\phi - \tau\phi + \frac{\gamma}{2}\phi^2 - \frac{1}{6}\phi^3,
+			\label{3.1}
+		\end{equation}
+		因此能够构造动力学方程
+		\begin{equation}
+			\frac{\partial\phi}{\partial t} = -\frac{\delta E}{\delta\phi} = -(\Delta + 1)^2\phi - \tau\phi + \frac{\gamma}{2}\phi^2 - \frac{1}{6}\phi^3,
+			\label{3.2}
+		\end{equation}
+	其中
+	\begin{equation}
+		(\Delta+1)^2\phi=\left(\Delta^2+2\Delta+1\right)\phi=\phi_{xxxx}+\phi_{yyyy}+2\left(\phi_{xxyy}+\phi_{xx}+\phi_{yy}\right)+1,
+		\label{eq:laplacian_expansion}
+	\end{equation}
+	因此, 有半隐的梯度下降格式
+	\begin{equation}
+		\frac{\phi^{n+1}-\phi^n}{\Delta t}=-(\Delta+1)^2\phi^{n+1}-\tau\phi^n+\frac{\gamma}{2}\left(\phi^n\right)^2-\frac{1}{6}\left(\phi^n\right)^3.
+		\label{eq:gradient_descent}
+	\end{equation}
+	对 $\phi$ 作二维傅里叶展开
+	\begin{equation}
+		\phi(r)=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x+k_2y\right)}, \label{eq:phi_expansion} 
+	\end{equation}
+	因此, 对于 $\phi_{xx},\phi_{xxxx},\phi_{xxyy},\phi_{yy},\phi_{yyyy}$ 有
+	\begin{align}
+		\phi_{xx}&=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}-k_1^2\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x+k_2y\right)}, \label{eq:phi_xx} \\
+		\phi_{xxxx}&=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}k_1^4\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x+k_2y\right)}, \label{eq:phi_xxxx} \\
+		\phi_{xxyy}&=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}k_1^2k_2^2\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x+k_2y\right)}, \label{eq:phi_xxyy} \\
+		\phi_{yy}&=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}-k_2^2\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x+k_2y\right)}. \label{eq:phi_yy}
+	\end{align}
+		 将计算区域$\Omega=[0,2\pi)^2$剖分为$N\times N$个小矩形, 网格坐标为$\left(x_j, y_l\right)=\left(jh_1, lh_2\right)$, $j,l=0,1,\cdots,N-1$, $h_1=h_2=\frac{2\pi}{N}$. 定义内积
+	\begin{equation}
+		\langle f, g\rangle=\frac{1}{N^2}\sum_{j=0}^{N-1}\sum_{l=0}^{N-1} f\left(x_j,y_l\right)\bar{g}\left(x_j,y_l\right).
+		\label{eq:inner_product}
+	\end{equation}
+	其中 $\bar{g}\left(x_j,y_l\right)$是 $g\left(x_j,y_l\right)$ 的共轭函数\\
+	令 $v=\phi^2$, $w=\phi^3$, 分别对 $v,w$ 作二维傅立叶展开,并代入离散点得
+	\begin{align}
+		&v(r)=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1} \hat{v}^{n} e^{i\left(k_1x_{j}+k_2y_{l}\right)} , \label{eq:v_expansion} \\
+		&w(r)=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1} \hat{w}^{n} e^{i\left(k_1x_{j}+k_2y_{l}\right)}. \label{eq:w_expansion}
+	\end{align}
+	
+	将 $\ref{eq:phi_xx}$，$\ref{eq:phi_xxxx}$，$\ref{eq:phi_xxyy}$ 和 $\ref{eq:phi_yy}$代入 $\ref{eq:laplacian_expansion}$, 整理可得
+	\begin{equation}
+		(\Delta+1)^2\phi(r)=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}\left(k_1^2+k_2^2-1\right)^2\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x_{j}+k_2y_{l}\right)},
+		\label{eq:laplacian_fourier}
+	\end{equation}
+	时间导数在傅里叶空间的表达式
+	\begin{equation}
+		\frac{\phi^{n+1}-\phi^{n}}{\Delta t}=\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i\left(k_1x_{j}+k_2y_{l}\right)},
+		\label{eq:time_derivative_fourier}
+	\end{equation}
+	将 $\ref{eq:time_derivative_fourier}$ , $\ref{eq:laplacian_fourier}$ , $\ref{eq:phi_expansion}$ , $\ref{eq:v_expansion}$ 和 $\ref{eq:w_expansion}$ 代入 $\ref{eq:gradient_descent}$, 整理可得
+	\begin{align}
+			\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1} \frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}  e^{i\left(k_1x_{j}+k_2y_{l}\right)} = 
+			&-\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}\left(k_{1}^{2}+k_{2}^{2}-1\right)^{2} \hat{\phi}^{n+1} e^{i\left(k_1x_{j}+k_2y_{l}\right)} \notag\\
+			& -\tau \sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1} \hat{\phi}^{n} e^{i\left(k_1x_{j}+k_2y_{l}\right)} \notag\\
+			& +\frac{\gamma}{2} \sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1} \hat{v}^{n} e^{i\left(k_1x_{j}+k_2y_{l}\right)} \notag\\
+			& -\frac{1}{6} \sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1} \hat{w}^{n} e^{i\left(k_1x_{j}+k_2y_{l}\right)},
+		\label{eq:projection_equation}
+		\end{align}
+	将其与 $e^{i\left(l_1x_{j}+l_2y_{l}\right)}$ 作内积,得
+	\begin{equation}
+		\frac{\hat{\phi}^{n+1}-\hat{\phi}^n}{\Delta t}=-\left(l_1^2+l_2^2-1\right)^2\hat{\phi}^{n+1}-\tau\hat{\phi}^n+\frac{\gamma}{2}\hat{v}^n-\frac{1}{6}\hat{w}^n,
+		\label{eq:final_discrete}
+	\end{equation}
+	整理得
+	\begin{equation}
+		\hat{\phi}^{n+1}=\frac{1}{1+\Delta t\left(l_1^2+l_2^2-1\right)^2}\left[\Delta t\left(-\tau\hat{\phi}^n+\frac{\gamma}{2}\hat{v}^n-\frac{1}{6}\hat{w}^n\right)+\hat{\phi}^n\right],
+		\label{eq:final_solution}
+	\end{equation}
+	其中, $l_1,l_2=-\frac{N}{2},\cdots,-1,0,1,\cdots,\frac{N}{2}-1$.\\
+	对于约束条件 $\ref{1.2}$, 一样地将 $\phi(r)$ 做二维傅立叶展开, 得
+	\begin{equation}
+		\frac{1}{V(\Omega)}\int_{\Omega}\phi(r)dr=\frac{1}{V(\Omega)}\int_{\Omega}\sum_{k_1=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}\left(k_1,k_2\right)e^{i\left(k_1x+k_2y\right)}dr=0.
+		\label{eq:constraint_fourier}
+	\end{equation}
+	因为
+	\begin{equation}
+		\frac{1}{V(\Omega)}\int_{\Omega}e^{i\left(k_1x+k_2y\right)}dr=\begin{cases}
+			0, & k_1,k_2\neq 0 \\
+			1, & k_1,k_2=0
+		\end{cases},
+		\label{eq:fourier_integral}
+	\end{equation}
+	因此可得到 $\hat{\phi}(0)=0$.\\
+	\subsection{能量计算}
+	接下来对能量进行计算, 将 $\ref{eq:phi_expansion}$ 带入 $\ref{1.1}$ 中, 得到
+\begin{align}
+	E[\phi(\mathbf{r})]&=\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{2}\left(\sum_{k_1 = -\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2 = -\frac{N}{2}}^{\frac{N}{2}-1}(1 - k_1^2 - k_2^2)\hat{\phi}(k_1,k_2)e^{i\left(k_1x+k_2y\right)}\right)^2dr\nonumber \\ 
+	&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{\tau}{2!}\left(\sum_{k_1 = -\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2 = -\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}(k_1,k_2)e^{i\left(k_1x+k_2y\right)}\right)^2dr\nonumber \\
+	&-\frac{1}{V(\Omega)}\int_{\Omega}\frac{\gamma}{3!}\left(\sum_{k_1 = -\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2 = -\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}(k_1,k_2)e^{i\left(k_1x+k_2y\right)}\right)^3dr\nonumber \\
+	&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{4!}\left(\sum_{k_1 = -\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2 = -\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}(k_1,k_2)e^{i\left(k_1x+k_2y\right)}\right)^4dr,
+	\label{3.20}
+\end{align}
+公式 $\ref{eq:fourier_integral}$ 给出了复指数函数的正交性
+
+\begin{equation}
+	\frac{1}{V(\Omega)} \int_{\Omega} e^{i\left(k_{1} x+k_{2} y\right)} d r=
+	\begin{cases} 
+		0, & k_{1}, k_{2} \neq 0 \\
+		1, & k_{1}=k_{2}=0 
+	\end{cases}
+	\label{eq:3.19}
+\end{equation}
+由此可推导出
+
+\begin{equation}
+	\frac{1}{V(\Omega)} \int_{\Omega} e^{i\left(k_{1} x+k_{2} y\right)} e^{-i\left(k_{1}^{\prime} x+k_{2}^{\prime} y\right)} d r=
+	\begin{cases} 
+		0, & k_{1} \neq k_{1}^{\prime} \text{ 或 } k_{2} \neq k_{2}^{\prime}, \\
+		1, & k_{1}=k_{1}^{\prime} \text{ 且 } k_{2}=k_{2}^{\prime}.
+	\end{cases}
+	\label{eq:ortho_derived}
+\end{equation}
+进一步推广到多项积分
+
+\begin{equation}
+	\frac{1}{V(\Omega)} \int_{\Omega} e^{i\left(k_{1} x+k_{2} y\right)} e^{i\left(k_{1}^{\prime} x+k_{2}^{\prime} y\right)} \cdots d r \neq 0 \quad k_{1}+k_{1}^{\prime}+\cdots=0 \text{ 且 } k_{2}+k_{2}^{\prime}+\cdots=0.
+	\label{eq:multi_integral}
+\end{equation}
+二阶导数项, 展开平方项
+
+\begin{equation}
+	\begin{aligned}
+		&\left(\sum_{k_{1}, k_{2}}\left(1-k_{1}^{2}-k_{2}^{2}\right) \hat{\phi}\left(k_{1}, k_{2}\right) e^{i\left(k_{1} x+k_{2} y\right)}\right)^{2} \\
+		&=\sum_{k_{1}, k_{2}} \sum_{k_{1}^{\prime}, k_{2}^{\prime}}\left(1-k_{1}^{2}-k_{2}^{2}\right)\left(1-k_{1}^{\prime 2}-k_{2}^{\prime 2}\right) \hat{\phi}\left(k_{1}, k_{2}\right) \hat{\phi}\left(k_{1}^{\prime}, k_{2}^{\prime}\right) e^{i\left(\left(k_{1}+k_{1}^{\prime}\right) x+\left(k_{2}+k_{2}^{\prime}\right) y\right)},
+	\end{aligned}
+	\label{eq:linear_expansion}
+\end{equation}
+积分后, 根据正交性, 非零条件为 $k_{1}+k_{1}^{\prime}=0$ 且 $k_{2}+k_{2}^{\prime}=0$. 因此
+
+\begin{align}
+	&\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{2}\left(\sum_{k_1 = -\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_2 = -\frac{N}{2}}^{\frac{N}{2}-1}(1 - k_1^2 - k_2^2)\hat{\phi}(k_1,k_2)e^{i\left(k_1x+k_2y\right)}\right)^2dr\nonumber \\
+	&=\sum_{k_{1}, k_{2}}\left(1-k_{1}^{2}-k_{2}^{2}\right)\left(1-(-k_{1})^{2}-(-k_{2})^{2}\right) \hat{\phi}\left(k_{1}, k_{2}\right) \hat{\phi}\left(-k_{1},-k_{2}\right)\nonumber \\
+	&=\frac{1}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0}\left(1-k_{1}^{2}-k_{2}^{2}\right)\left(1-k_{1}^{\prime 2}-k_{2}^{\prime 2}\right) \hat{\phi}\left(k_{1}, k_{2}\right) \hat{\phi}\left(k_{1}^{\prime}, k_{2}^{\prime}\right),
+	\label{eq:linear_final}
+\end{align}
+二次项 $\tau/2!$ 项, 展开平方项后积分, 非零条件同样为 $k_{1}+k_{1}^{\prime}=0$ 且 $k_{2}+k_{2}^{\prime}=0$
+
+\begin{equation}
+	\frac{\tau}{2!} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0} \hat{\phi}\left(k_{1}, k_{2}\right) \hat{\phi}\left(k_{1}^{\prime}, k_{2}^{\prime}\right),
+	\label{eq:quadratic}
+\end{equation}
+ 三次项 $-\gamma/3!$ 项, 展开立方项后积分, 非零条件为 $k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}=0$ 且 $k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}=0$
+
+\begin{equation}
+	-\frac{\gamma}{3!} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}=0} \hat{\phi}\left(k_{1}, k_{2}\right) \hat{\phi}\left(k_{1}^{\prime}, k_{2}^{\prime}\right) \hat{\phi}\left(k_{1}^{\prime\prime}, k_{2}^{\prime\prime}\right),
+	\label{eq:cubic}
+\end{equation}
+ 四次项, 展开四次项后积分, 非零条件为 $k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}+k_{1}^{\prime\prime\prime}=0$ 且 $k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}+k_{2}^{\prime\prime\prime}=0$
+
+\begin{equation}
+	\frac{1}{4!} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}+k_{1}^{\prime\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}+k_{2}^{\prime\prime\prime}=0} \hat{\phi}\left(k_{1}, k_{2}\right) \hat{\phi}\left(k_{1}^{\prime}, k_{2}^{\prime}\right) \hat{\phi}\left(k_{1}^{\prime\prime}, k_{2}^{\prime\prime}\right) \hat{\phi}\left(k_{1}^{\prime\prime\prime}, k_{2}^{\prime\prime\prime}\right),
+	\label{eq:quartic}
+\end{equation}
+将 $\ref{eq:linear_final},  \ref{eq:quadratic}, \ref{eq:cubic}$ 和 $\ref{eq:quartic}$ 代入 $\ref{3.20}$ 得
+
+\begin{align}
+E[\phi(\mathbf{r})] &= \frac{1}{2} \sum_{\substack{k_1 + k_1' = 0}}\sum_{\substack{k_2 + k_2' = 0}} (1 - k_1^2 - k_2^2)(1 - k_1'^2 - k_2'^2) \hat{\phi}(k_1,k_2) \hat{\phi}(k_1',k_2')\nonumber \\
+&+\frac{\tau}{2!} \sum_{\substack{k_1 + k_1' = 0}}\sum_{\substack{k_2 + k_2' = 0}} \hat{\phi}(k_1,k_2) \hat{\phi}(k_1',k_2')\nonumber \\
+&-\frac{\gamma}{3!} \sum_{\substack{k_1 + k_1' + k_1'' = 0}}\sum_{\substack{k_2 + k_2' + k_2'' = 0}} 
+\hat{\phi}(k_1,k_2) \hat{\phi}(k_1',k_2') \hat{\phi}(k_1'',k_2'')\nonumber \\
+&+\frac{1}{4!} \sum_{\substack{k_1 + k_1' + k_1'' +  k_1''' = 0}}\sum_{\substack{k_2 + k_2' + k_2'' +k_2''' = 0}}  \hat{\phi}(k_1,k_2) \hat{\phi}(k_1',k_2') \hat{\phi}(k_1'',k_2'') \hat{\phi}(k_1''',k_2''').
+\end{align}
+
+\section{数值分析}
+取 $N = 64$ 并且将 $[0, 2\pi)^{2}$ 周期延拓到 $[0, 12\pi)^{2}$ 以后, LB模型层状结构如图 $\ref{fig:tupian}$ 所示.
+\begin{figure}
+	\centering
+	\includegraphics[width=0.8\linewidth, height=0.35\textheight]{D:/matlab/9.1/tupian.jpg}
+	\caption{N=64的LB模型层状}
+	\label{fig:tupian}
+\end{figure}
+
+取时间步长 $\Delta t=0.1$, 设置收敛条件 $\left\|\frac{\phi^{n+1}-\phi^{n}}{\Delta t}\right\|_{\infty}<10^{-6}$ 时停止迭代. 使用C2C方法计算, 不同空间步长 $N=4,8,16,32,64$ 时的迭代次数, 运行时间和能量结果如表1所示.
+
+\begin{table}[h]
+	\centering
+	\caption{不同空间步长使用C2C计算结果}
+	\label{tab:c2c}
+	\begin{tabular}{ccccc}
+		\toprule
+		$N$ & 迭代次数 & 误差 & 时间(s) & 能量 \\
+		\midrule
+		4 & 325 & 9.663768e-07 & 0.001000 & $-3.004953 \times 10^{-2}$ \\
+		8 & 338 & 9.875317e-07 & 0.002000 & $-4.007109 \times 10^{-2}$ \\
+		16 & 338 & 9.876195e-07 & 0.004000 & $-4.007117 \times 10^{-2}$ \\
+		32 & 338 & 9.876195e-07 & 0.022000 & $-4.007117 \times 10^{-2}$ \\
+		64 & 338 & 9.876195e-07 & 0.086000 & $-4.007117 \times 10^{-2}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+同样取 $\Delta t=0.1$, 使用C2R方法计算, 不同空间步长 $N=4,8,16,32,64$ 时的迭代次数, 运行时间和能量结果如表2所示.
+\newpage
+\begin{table}[h]
+	\centering
+	\caption{不同空间步长使用C2R计算结果}
+	\label{tab:c2r}
+	\begin{tabular}{ccccc}
+		\toprule
+		$N$ & 迭代次数 & 误差 & 时间(s) & 能量 \\
+		\midrule
+		4 & 325 & 9.663768e-07 & 0.001000 & $-3.004953 \times 10^{-2}$ \\
+		8 & 338 & 9.875318e-07 & 0.001000 & $-4.007109 \times 10^{-2}$ \\
+		16 & 338 & 9.876195e-07 & 0.003000 & $-4.007117 \times 10^{-2}$ \\
+		32 & 338 & 9.876195e-07 & 0.009000 & $-4.007117 \times 10^{-2}$ \\
+		64 & 338 & 9.876195e-07 & 0.037000 & $-4.007117 \times 10^{-2}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+从表\ref{tab:c2c}和表\ref{tab:c2r}的结果可以看出, 两种方法计算出的结果相同, 迭代次数也相同, 但是C2R的运行时间相比C2C更短, 因此C2R计算更高效.
+\begin{table}[h]
+	\centering
+	\caption{内存与数据类型对比}
+	\begin{tabular}{lll}
+		\toprule
+		特性 & C2C实现 & C2R实现 \\
+		\midrule
+		输入数据类型 & \texttt{fftw\_complex[N][N]} & \texttt{fftw\_complex[N][N/2+1]} \\
+		输出数据类型 & \texttt{fftw\_complex[N][N]} & \texttt{double[N][N]} \\
+		内存占用 & $2 \times N^2 \times 16\text{B}$ & $N^2 \times 8\text{B} + N(N/2+1) \times 16\text{B}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

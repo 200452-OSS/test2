@@ -1,0 +1,6 @@
+\contentsline {section}{\numberline {1}问题描述}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}区域离散化}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}微分方程离散化}{2}{subsection.1.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}边界条件处理}{3}{subsubsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.3}迭代格式}{4}{subsection.1.3}%
+\contentsline {section}{\numberline {2}数值结果}{4}{section.2}%

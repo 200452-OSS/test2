@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\admin\\Desktop\\visual studio \u6587\u4EF6\\Project11\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{E8CE50BA-A949-45BE-AC0B-CD8B6361E6A6}|Project11\\Project11.vcxproj|C:\\Users\\admin\\Desktop\\visual studio \u6587\u4EF6\\Project11\\Project11\\\u6E90.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{E8CE50BA-A949-45BE-AC0B-CD8B6361E6A6}|Project11\\Project11.vcxproj|solutionrelative:Project11\\\u6E90.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "\u6E90.cpp",
+              "DocumentMoniker": "C:\\Users\\admin\\Desktop\\visual studio \u6587\u4EF6\\Project11\\Project11\\\u6E90.cpp",
+              "RelativeDocumentMoniker": "Project11\\\u6E90.cpp",
+              "ToolTip": "C:\\Users\\admin\\Desktop\\visual studio \u6587\u4EF6\\Project11\\Project11\\\u6E90.cpp",
+              "RelativeToolTip": "Project11\\\u6E90.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-06-03T12:02:11.376Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

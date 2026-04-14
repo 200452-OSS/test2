@@ -1,0 +1,179 @@
+终端命令新手入门指南（Linux/macOS vs Windows）
+==================================================
+
+一、基础命令对比表
+==================
+
+| 功能           | Linux/macOS命令 | Windows命令    | 示例说明                      |
+|----------------|-----------------|----------------|-----------------------------|
+| 查看当前目录    | pwd             | cd 或 chdir    | 显示当前所在文件夹路径           |
+| 列出文件        | ls              | dir            | 显示当前文件夹内容              |
+| 进入目录        | cd 目录名       | cd 目录名      | 进入指定文件夹                 |
+| 返回上一级      | cd ..           | cd..           | **注意：Windows没有空格**      |
+| 返回家目录      | cd 或 cd ~      | cd \           | 家目录：/home/用户名 或 C:\Users\用户名 |
+| 创建文件夹      | mkdir 文件夹名  | mkdir 文件夹名 | 创建新文件夹                   |
+| 删除文件        | rm 文件名       | del 文件名     | 删除指定文件                   |
+| 删除文件夹      | rm -r 文件夹名  | rmdir /s 文件夹名 | 删除整个文件夹（包括里面所有文件）|
+| 复制文件        | cp 源文件 目标  | copy 源文件 目标 | 复制文件到指定位置              |
+| 移动/重命名文件 | mv 源文件 目标  | move 源文件 目标 | 移动文件或重命名               |
+| 查看文件内容    | cat 文件名      | type 文件名    | 显示文件全部内容               |
+| 清屏           | clear           | cls           | 清除屏幕内容                   |
+
+二、常用命令详细说明
+===================
+
+Linux/macOS 常用命令：
+----------------------
+1. ls 列表命令
+   ls          # 基本列表
+   ls -l       # 详细列表（显示权限、大小、时间）
+   ls -a       # 显示所有文件（包括隐藏文件）
+   ls *.txt    # 只显示.txt文件
+
+2. cd 目录切换
+   cd Documents     # 进入Documents文件夹
+   cd ..           # 返回上一级目录
+   cd              # 返回家目录
+   cd -            # 返回上一个目录
+
+3. 文件操作
+   mkdir project   # 创建名为project的文件夹
+   rm file.txt     # 删除file.txt文件
+   rm -r folder    # 删除folder文件夹及其内容
+   cp a.txt b.txt  # 复制a.txt为b.txt
+   mv old.txt new.txt # 重命名old.txt为new.txt
+
+Windows CMD 常用命令：
+---------------------
+1. dir 列表命令
+   dir          # 基本列表
+   dir /w       # 宽格式列表
+   dir *.lmp    # 只显示.lmp文件
+
+2. cd 目录切换
+   cd Documents      # 进入Documents文件夹
+   cd..             # **重要：Windows中cd..没有空格**
+   cd \             # 返回C盘根目录
+   cd               # 显示当前目录
+
+3. 文件操作
+   mkdir project    # 创建project文件夹
+   del file.txt     # 删除file.txt
+   rmdir /s folder  # 删除folder文件夹（/s表示包含子文件）
+   copy a.txt b.txt # 复制a.txt为b.txt
+   move old.txt new.txt # 重命名文件
+
+三、路径表示方法
+================
+
+绝对路径（从根目录开始）：
+- Linux/macOS: /home/username/Documents/lammps
+- Windows: C:\Users\username\Documents\lammps
+
+相对路径（从当前目录开始）：
+- ./       当前目录
+- ../      上一级目录
+- ~/       家目录（仅Linux/macOS）
+
+示例：
+cd ./project      # 进入当前目录下的project文件夹
+cd ../lammps      # 进入上一级目录中的lammps文件夹
+
+四、实用快捷键
+==============
+
+通用快捷键：
+- Ctrl+C     终止当前运行的程序
+- Tab键      自动补全文件名或命令
+- 上下箭头   查看历史命令
+
+Linux/macOS特有：
+- Ctrl+A     光标跳到行首
+- Ctrl+E     光标跳到行尾
+- Ctrl+D     退出终端
+
+Windows特有：
+- F7         显示命令历史
+- F3         重复上一条命令
+
+五、LAMMPS相关实用命令
+======================
+
+Linux/macOS环境：
+-----------------
+cd ~/lammps_simulation    # 进入模拟文件夹
+ls *.lmp                  # 查看所有lammps数据文件
+nano in.relax             # 编辑输入脚本（nano编辑器）
+lmp_mpi -in in.relax      # 运行lammps模拟
+tail -n 20 log.lammps     # 查看日志最后20行
+
+Windows环境：
+-------------
+cd C:\lammps_simulation
+dir *.lmp                 # 查看lammps文件
+notepad in.relax          # 用记事本编辑输入文件
+lmp_mpi -in in.relax      # 运行lammps
+type log.lammps | find "ERROR"  # 在日志中查找错误信息
+
+六、新手常见问题
+================
+
+1. 命令找不到？
+   - 检查拼写错误
+   - Linux/macOS区分大小写：ls ≠ LS
+   - Windows不区分大小写：dir = DIR = Dir
+
+2. 权限被拒绝？
+   - Linux/macOS可能需要sudo权限
+   - Windows可能需要以管理员身份运行CMD
+
+3. 文件不存在？
+   - 用ls或dir确认文件确实存在
+   - 检查当前目录是否正确
+
+4. 特殊符号：
+   - * 通配符：匹配任意字符
+   - ? 通配符：匹配单个字符
+   - > 重定向：将输出保存到文件
+     Example: lmp_mpi -in in.relax > output.txt
+
+七、练习步骤（建议按顺序尝试）
+==============================
+
+第一步：导航练习
+1. 打开终端/CMD
+2. 输入 pwd（Linux/macOS）或 cd（Windows）查看当前位置
+3. 输入 ls 或 dir 查看文件列表
+4. 用 cd .. 或 cd.. 返回上一级目录
+5. 用 cd 返回原始目录
+
+第二步：文件操作练习
+1. mkdir test_folder        # 创建测试文件夹
+2. cd test_folder           # 进入文件夹
+3. 创建文本文件（Linux: touch test.txt, Windows: echo.>test.txt）
+4. dir 或 ls 查看是否创建成功
+5. cd .. 返回上级目录
+6. rmdir test_folder 或 rm -r test_folder 删除测试文件夹
+
+八、重要注意事项
+================
+
+1. 删除命令要谨慎！特别是 rm -rf 和 rmdir /s
+2. 操作前先确认当前目录（pwd或cd）
+3. 不确定的命令可以先在网上搜索用法
+4. 定期备份重要文件
+5. 使用Tab键自动补全，避免输入错误
+
+九、获取帮助
+============
+
+Linux/macOS:
+- man ls        # 查看ls命令的详细手册
+- ls --help     # 查看命令帮助信息
+
+Windows:
+- help dir      # 查看dir命令帮助
+- 命令 /?       # 如：cd /?  mkdir /?
+
+记住：多用Tab键自动补全，少用rm删除命令！
+实践是最好的学习方法，多练习就能熟练掌握！

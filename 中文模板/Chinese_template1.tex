@@ -1,0 +1,183 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%		  second version: Oct.26 2019               %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+\begin{CJK}{UTF8}{gkai}
+\abovedisplayskip=5.8pt plus 1pt minus 3pt
+\belowdisplayskip=5.8pt plus 1pt minus 3pt
+\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+
+\baselineskip 18pt
+
+
+\title{差分法求解一维Poisson方程的边值问题}
+
+\author{彭立涛}
+
+\date{\today}
+%\date{2019.10.26}
+
+\maketitle
+\footnotetext{湘潭大学数学与计算科学学院}
+
+%\tableofcontents
+%\newpage
+
+%\begin{abstract}
+%	这里是对文章的简介.
+%\end{abstract}
+
+%% Example about tables and figures;
+%\input{Example}
+\tableofcontents
+\newpage
+\section{引言}
+
+考虑一维泊松方程的边值问题
+
+\[
+\begin{cases}
+	-u'' = \sin x, & x \in (0, 2\pi), \\
+	u(0) = u(2\pi) = 1,
+\end{cases} \tag{1.1}
+\]
+其中精确解为 \( u^*(x) = \sin x + 1 \).依次取 \( N = 4, 8, 16, 32, 64 \),以步长 \( h = \frac{2\pi}{N} \) 对区间进行剖分,计算不同 \( N \) 值下的数值解 \( u \) 与精确解 \( u^* \) 的最大范数误差 \(\|u - u^*\|_\infty\),并计算误差阶.
+\section{理论背景}
+\subsection{区域离散化}
+将计算区间 \([0, 2\pi]\) 进行 \( N \) 等分,得到网格步长 \( h = \frac{2\pi}{N} \),网格节点 \( x_i = ih \),其中 \( i = 0, 1, \cdots, N \).
+
+\subsection{微分算子离散化}
+利用泰勒展开式
+\[
+u(x_i + h) = u(x_i) + u'(x_i)h + \frac{u''(x_i)}{2!}h^2 + \frac{u'''(x_i)}{3!}h^3 + \mathcal{O}(h^4). \tag{2.1} \label{2.1}
+\]
+
+\[
+u(x_i - h) = u(x_i) - u'(x_i)h + \frac{u''(x_i)}{2!}h^2 - \frac{u'''(x_i)}{3!}h^3 + \mathcal{O}(h^4). \tag{2.2} \label{2.2}
+\]
+将式 \ref{2.1} 和式 \ref{2.2} 相加,得到二阶中心差分格式
+
+\[
+-\left(\frac{u(x_{i-1}) - 2u(x_i) + u(x_{i+1})}{h^2}\right) = u''(x_i) + \mathcal{O}(h^2). \tag{2.3}
+\]
+忽略高阶项,得到差分方程
+
+\[
+-\frac{u_{i-1} - 2u_i + u_{i+1}}{h^2} = \sin(x_i), \quad i = 1, 2, \cdots, N-1. \tag{2.4}
+\]
+结合边界条件 \( u_0 = 1 \) 和 \( u_N = 1 \), \((N-1) \times (N-1)\) 的线性方程组.
+
+\subsection{矩阵形式}
+将差分方程组写成矩阵形式
+
+\[ 
+Au = b \tag{2.5}
+\]
+其中
+
+\[ 
+A = \frac{1}{h^2} \begin{pmatrix}
+	-2 & 1 & 0 & \cdots & 0 \\
+	1 & -2 & 1 & \cdots & 0 \\
+	0 & 1 & -2 & \cdots & 0 \\
+	\vdots & \vdots & \vdots & \ddots & \vdots \\
+	0 & 0 & 0 & \cdots & -2 
+\end{pmatrix}, \quad u = \begin{pmatrix}
+	u_1 \\
+	u_2 \\
+	\vdots \\
+	u_{N-1}
+\end{pmatrix}, \quad b = \begin{pmatrix}
+	-\sin(x_1) - \frac{1}{h^2} \\
+	-\sin(x_2) \\
+	\vdots \\
+	-\sin(x_{N-1}) - \frac{1}{h^2}
+\end{pmatrix}. 
+\]
+
+\subsection{追赶法求解}
+由于矩阵 \(A\) 是三对角矩阵且严格对角占优,可以使用追赶法高效求解,具体步骤如下.
+LU分解
+
+\[
+\begin{cases}
+	\alpha_1 = -2 \\
+	l_i = 1/\alpha_{i-1} \\
+	\alpha_i = -2 - l_i, \quad i = 2, 3, \cdots, N-1
+\end{cases} \tag{2.6}
+\]
+解 \(Ly = b\)
+
+\[
+\begin{cases}
+	y_1 = b_1 \\
+	y_i = b_i - l_i y_{i-1}, \quad i = 2, 3, \cdots, N-1
+\end{cases} \tag{2.7}
+\]
+解 \(Uu = y\)
+
+\[
+\begin{cases}
+	u_{N-1} = y_{N-1}/\alpha_{N-1} \\
+	u_i = (y_i - u_{i+1})/\alpha_i, \quad i = N-2, \cdots, 1
+\end{cases} \tag{2.8}
+\]
+
+\section{数值细节}
+定义误差和误差阶
+\[ 
+E = \|u^* - u\|_{\infty} = C h^p. \tag{3.1}
+\]
+取对数后得到
+\[
+\ln E = p \ln h + \ln C. \tag{3.2}
+\]
+误差阶 \( p \) 可通过两个不同网格的计算结果估计：
+\[
+p \approx \frac{\ln(E_1/E_2)}{\ln(h_1/h_2)} = -\frac{\ln(E_1/E_2)}{\ln(N_1/N_2)}. \tag{3.3}
+\]
+计算结果如下表所示
+
+\begin{table}[h]
+	\centering
+	\caption{最大范数误差与收敛阶}
+	\begin{tabular}{ccc}
+		\toprule
+		\( N \) & \( \|u^* - u\|_{\infty} \) & 收敛阶 \( p \) \\
+		\midrule
+		4    & 2.337006e-01    & -- \\
+		8    & 5.302929e-02    & 2.1398 \\
+		16    & 1.295075e-02    & 2.0337 \\
+		32    & 3.218964e-03    & 2.0083 \\
+		64    & 8.035777e-04    & 2.0012 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+%\section*{致谢} 
+
+%%% 附录;
+%\begin{appendix}
+%\end{appendix}
+
+%\cite{Parsons2012}
+%\bibliography{ref}
+%\bibliographystyle{unsrt}
+
+
+\end{CJK}
+\end{document}
+

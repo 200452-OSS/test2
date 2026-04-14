@@ -1,0 +1,5 @@
+\contentsline {section}{\numberline {1}问题描述}{2}{section.1}%
+\contentsline {section}{\numberline {2}空间离散和傅里叶变换}{2}{section.2}%
+\contentsline {section}{\numberline {3}处理空间导数}{3}{section.3}%
+\contentsline {section}{\numberline {4}时间离散（一阶向前差分）}{4}{section.4}%
+\contentsline {section}{\numberline {5}数值结果}{4}{section.5}%

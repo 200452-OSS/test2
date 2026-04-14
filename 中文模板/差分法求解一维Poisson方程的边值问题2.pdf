@@ -1,0 +1,169 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{CJK}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{indentfirst}  % 添加首行缩进支持
+
+\setlength{\parindent}{2em}  % 设置首行缩进2个字符
+
+\pagestyle{plain}
+\input{ex_share}
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		
+		\title{\bfseries 差分法求解一维Poisson方程的边值问题}
+		\author{彭立涛}
+		\date{\today}
+		\maketitle
+
+			\tableofcontents
+			
+			\newpage
+			\section{题目}考虑一维泊松方程的边值问题：  % 手动添加2字符缩进
+			\begin{equation}
+				\begin{cases}
+					-u'' = \sin x, & x \in (0, 2\pi), \\
+					u(0) = u(2\pi) = 1,
+				\end{cases}
+				\label{eq:problem}
+			\end{equation}
+			其中精确解为 $u^{*}(x) = \sin x + 1$.依次取 $N=4,8,16,32,64$,以步长 $h=\frac{2\pi}{N}$ 对区间进行剖分,计算不同 $N$ 值下的数值解 $u$ 与精确解 $u^{*}$ 的最大范数误差 $\|u-u^{*}\|_{\infty}$,并计算误差阶.
+			
+			\section{数值方法}
+			
+			\subsection{区域离散化}
+			将计算区间 $[0,2\pi]$ 进行 $N$ 等分,得到网格步长 $h = \frac{2\pi}{N}$，网格节点 $x_i = ih$，其中 $i = 0,1,\cdots,N$.
+			
+			\subsection{微分算子离散化}
+			利用泰勒展开式：
+			\begin{align}
+				u(x_{i}+h) &= u(x_{i}) + u'(x_{i})h + \frac{u''(x_{i})}{2!}h^{2} + \frac{u'''(x_{i})}{3!}h^3 + \mathcal{O}(h^{4}). \label{eq:taylor_forward} \\
+				u(x_{i}-h) &= u(x_{i}) - u'(x_{i})h + \frac{u''(x_{i})}{2!}h^{2} - \frac{u'''(x_{i})}{3!}h^3 + \mathcal{O}(h^{4}). \label{eq:taylor_backward}
+			\end{align}
+			
+			将式 (\ref{eq:taylor_forward}) 和式 (\ref{eq:taylor_backward}) 相加,得到二阶中心差分格式：
+			\begin{equation}
+				-\left(\frac{u(x_{i-1}) - 2u(x_i) + u(x_{i+1})}{h^2}\right) = u''(x_{i}) + \mathcal{O}(h^{2}), \quad i = 1, 2, \cdots, N-1.
+				\label{eq:central_diff}
+			\end{equation}
+			
+			忽略高阶项,得到差分方程：
+			\begin{equation}
+				-\frac{u_{i-1} - 2u_{i} + u_{i+1}}{h^{2}} = \sin(x_{i}), \quad i=1,2,\cdots,N-1.
+				\label{eq:discrete_eq}
+			\end{equation}
+			
+			结合边界条件 $u_0 = 1$ 和 $u_N = 1$,得到 $(N-1) \times (N-1)$ 的线性方程组.
+			
+			\subsection{矩阵形式}
+			将差分方程组写成矩阵形式 $\mathbf{A}\mathbf{u} = \mathbf{b}$,其中：
+			
+			\[
+			\mathbf{A} = \frac{1}{h^2}
+			\begin{pmatrix}
+				-2 & 1 & 0 & \cdots & 0 \\
+				1 & -2 & 1 & \cdots & 0 \\
+				0 & 1 & -2 & \cdots & 0 \\
+				\vdots & \vdots & \vdots & \ddots & \vdots \\
+				0 & 0 & 0 & \cdots & -2
+			\end{pmatrix},
+			\quad
+			\mathbf{u} = 
+			\begin{pmatrix}
+				u_1 \\ u_2 \\ \vdots \\ u_{N-1}
+			\end{pmatrix},
+			\quad
+			\mathbf{b} = 
+			\begin{pmatrix}
+				\sin(x_1) - \frac{1}{h^2} \\
+				\sin(x_2) \\
+				\vdots \\
+				\sin(x_{N-1}) - \frac{1}{h^2}
+			\end{pmatrix}.
+			\]
+			
+			\subsection{追赶法求解}
+			由于矩阵 $\mathbf{A}$ 是三对角矩阵且严格对角占优,可以使用追赶法高效求解.具体步骤如下：
+			
+			1. $\mathbf{LU}$分解：
+			\[
+			\begin{cases}
+				\alpha_1 = -2 \\
+				l_i = 1/\alpha_{i-1} \\
+				\alpha_i = -2 - l_i, \quad i = 2,3,\cdots,N-1
+			\end{cases}
+			\]
+			
+			2. 解 $\mathbf{Ly} = \mathbf{b}$：
+			\[
+			\begin{cases}
+				y_1 = b_1 \\
+				y_i = b_i - l_i y_{i-1}, \quad i = 2,3,\cdots,N-1
+			\end{cases}
+			\]
+			
+			3. 解 $\mathbf{Uu} = \mathbf{y}$：
+			\[
+			\begin{cases}
+				u_{N-1} = y_{N-1}/\alpha_{N-1} \\
+				u_i = (y_i - u_{i+1})/\alpha_i, \quad i = N-2,\cdots,1
+			\end{cases}
+			\]
+			
+			\section{数值结果与分析}
+			
+			定义误差和误差阶：
+			\[
+			E = \|u^* - u\|_\infty = Ch^p.
+			\]
+			
+			取对数后得到：
+			\[
+			\ln E = p \ln h + \ln C.
+			\]
+			
+			误差阶 $p$ 可通过两个不同网格的计算结果估计：
+			\[
+			p \approx \frac{\ln(E_1/E_2)}{\ln(h_1/h_2)} = -\frac{\ln(E_1/E_2)}{\ln(N_1/N_2)}.
+			\]
+			
+			计算结果如下表所示：
+			
+			\begin{table}[H]
+				\centering
+				\caption{最大范数误差与收敛阶}
+				\label{tab:results}
+				\begin{tabular}{ccc}
+					\toprule
+					$N$ & $\|u^* - u\|_\infty$ & 收敛阶 $p$ \\
+					\midrule
+					4    & 2.337006e-01 & -- \\
+					8    & 5.302929e-02 & 2.1398 \\
+					16   & 1.295075e-02 & 2.0337 \\
+					32   & 3.218964e-03 & 2.0083 \\
+					64   & 8.035777e-04 & 2.0012 \\
+					\bottomrule.
+				\end{tabular}
+			\end{table}
+			
+			\section{结论}
+			通过数值实验可以看出：
+			\begin{itemize}
+				\item 随着网格剖分数 $N$ 的增加，数值解的最大范数误差逐渐减小.
+				\item 误差阶 $p$ 趋近于 2，与理论预期的二阶收敛一致.
+				\item 中心差分格式对于此类问题具有较好的数值表现.
+			\end{itemize}
+			
+			\end{CJK}
+		\end{document}

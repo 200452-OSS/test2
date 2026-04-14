@@ -1,0 +1,102 @@
+\section{二维离散卷积定理}
+对 $f[m,n]$ 进行二维DFT：
+\[
+F[k,l] = \sum_{m=0}^{M-1} \sum_{n=0}^{N-1} f[m,n] \cdot e^{-i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)}
+\]
+
+逆变换（IDFT）为：
+\[
+f[m,n] = \frac{1}{MN} \sum_{k=0}^{M-1} \sum_{l=0}^{N-1} F[k,l] \cdot e^{i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)}
+\]
+卷积定理推导证明 $$\boldmath{F}\{f*h\} = F[k,l] \cdot H[k,l]$$
+$$
+f * h = \mathcal{F}^{-1} \{ F[k,l] \cdot H[k,l] \}
+$$
+\subsection{证明$\boldmath{F}\{f*h\} = F[k,l] \cdot H[k,l]$}
+展开卷积表达式,将 $(f*h)[m,n]$ 代入DFT：
+	\[
+	\boldmath{F}\{f*h\} = \sum_{m,n} \left( \sum_{i,j} f[i,j] \cdot h[m-i,n-j] \right) e^{-i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)}
+	\]
+ 交换求和顺序
+	\[
+	= \sum_{i,j} f[i,j] \left( \sum_{m,n} h[m-i,n-j] e^{-i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)} \right)
+	\]
+ 变量替换令 $u = m-i$, $v = n-j$，则 $m = u+i$, $n = v+j$：
+	\[
+	= \sum_{i,j} f[i,j] \left( \sum_{u,v} h[u,v] e^{-i 2\pi \left( \frac{(u+i)k}{M} + \frac{(v+j)l}{N} \right)} \right)
+	\]
+ 分离指数项
+	\[
+	= \sum_{i,j} f[i,j] e^{-i 2\pi \left( \frac{ik}{M} + \frac{jl}{N} \right)} \cdot \left( \sum_{u,v} h[u,v] e^{-i 2\pi \left( \frac{uk}{M} + \frac{vl}{N} \right)} \right)
+	\]
+	其中
+	\begin{itemize}
+		\item 第一个求和项是 $F[k,l]$ 的定义
+		\item 第二个求和项是 $H[k,l]$ 的定义
+	\end{itemize}
+ 合并结果
+	\[
+	\boldmath{F}\{f*h\} = F[k,l] \cdot H[k,l]
+	\]
+\subsection{证明$f * h = \mathcal{F}^{-1} \{ F[k,l] \cdot H[k,l] \}$}
+频域乘积的逆变换
+设 $G[k,l] = F[k,l] \cdot H[k,l]$，其逆变换为：
+\[
+g[m,n] = \mathcal{F}^{-1} \{ G[k,l] \} = \frac{1}{MN} \sum_{k=0}^{M-1} \sum_{l=0}^{N-1} G[k,l] e^{i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)}
+\]
+代入 $G[k,l] = F[k,l] \cdot H[k,l]$：
+\[
+g[m,n] = \frac{1}{MN} \sum_{k,l} F[k,l] \cdot H[k,l] \cdot e^{i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)}
+\]
+ 展开 $F[k,l]$ 和 $H[k,l]$
+\begin{align*}
+	F[k,l] &= \sum_{u,v} f[u,v] e^{-i 2\pi \left( \frac{uk}{M} + \frac{vl}{N} \right)} \\
+	H[k,l] &= \sum_{p,q} h[p,q] e^{-i 2\pi \left( \frac{pk}{M} + \frac{ql}{N} \right)}
+\end{align*}
+因此
+\[
+g[m,n] = \frac{1}{MN} \sum_{k,l} \left( \sum_{u,v} f[u,v] e^{-i 2\pi \left( \frac{uk}{M} + \frac{vl}{N} \right)} \right) \left( \sum_{p,q} h[p,q] e^{-i 2\pi \left( \frac{pk}{M} + \frac{ql}{N} \right)} \right) e^{i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)}
+\]
+ 合并指数项,将三个指数项合并
+\[
+e^{-i 2\pi \left( \frac{uk}{M} + \frac{vl}{N} \right)} \cdot e^{-i 2\pi \left( \frac{pk}{M} + \frac{ql}{N} \right)} \cdot e^{i 2\pi \left( \frac{mk}{M} + \frac{nl}{N} \right)} = e^{i 2\pi \left( \frac{(m-u-p)k}{M} + \frac{(n-v-q)l}{N} \right)}
+\]
+因此
+\[
+g[m,n] = \frac{1}{MN} \sum_{u,v} f[u,v] \sum_{p,q} h[p,q] \sum_{k,l} e^{i 2\pi \left( \frac{(m-u-p)k}{M} + \frac{(n-v-q)l}{N} \right)}
+\]
+正交性关系关键步骤
+对离散傅里叶基函数，有
+\[
+\sum_{k=0}^{M-1} e^{i 2\pi \frac{rk}{M}} = 
+\begin{cases} 
+	M & \text{if } r \equiv 0 \ (\mathrm{mod}\ M) \\
+	0 & \text{otherwise}
+\end{cases}
+\]
+因此：
+\[
+\sum_{k,l} e^{i 2\pi \left( \frac{(m-u-p)k}{M} + \frac{(n-v-q)l}{N} \right)} = 
+\begin{cases} 
+	MN & \text{if } m-u-p \equiv 0 \ (\mathrm{mod}\ M) \ \text{and } n-v-q \equiv 0 \ (\mathrm{mod}\ N) \\
+	0 & \text{otherwise}
+\end{cases}
+\]
+这意味着只有当：
+\[
+p = m - u \quad \text{and} \quad q = n - v
+\]
+时，求和结果非零（且值为 $MN$）\\
+ 简化表达式
+由于 $p = m - u$ 和 $q = n - v$，原式简化为：
+\[
+g[m,n] = \sum_{u,v} f[u,v] \cdot h[m - u, n - v]
+\]
+这正是二维离散卷积的定义：
+\[
+g[m,n] = (f * h)[m,n]
+\]
+因此，我们证明了
+\[
+\mathcal{F}^{-1} \{ F[k,l] \cdot H[k,l] \} = f * h
+\]

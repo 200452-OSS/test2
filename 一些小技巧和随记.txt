@@ -1,0 +1,27 @@
+恢复网页
+适用于不小心关闭了最后一个标签页或刚刚关闭的某个标签页。Windows 系统：按 Ctrl + Shift + T
+在浏览器顶部标签栏的空白处点击鼠标右键。在弹出的菜单中，选择 “重新打开已关闭的标签页”。
+
+滚动截图
+使用 Edge 浏览器（最简单）
+打开 Microsoft Edge 浏览器
+访问需要截图的网页
+按 Ctrl+Shift+S或点击右上角「...」→「网页捕获」
+选择捕获整页
+截图会自动保存，可进行标注、分享或另存为PDF/图像
+
+拆分 PDF 有很多方法，推荐工具：ILovePDF、PDF24 Tools
+优点：免费、操作简单、无需安装软件，适合临时拆分。
+
+https://www.python.org/
+先下载Python，然后在终端 更新，然后再按照包
+更新
+python -m pip install --upgrade pip
+ 安装包
+pip install package_name
+然后就可以在vscode可以可以调用了
+# 安装指定版本
+pip install package_name==1.2.3
+
+vscode如果要配置python环境，第一是按 Ctrl+Shift+P，输入 Python: Select Interpreter 并回车。
+此时会弹出所有可用环境的列表，找到 Python 3.9.25 ('mayavi_env': conda)或是你需要的环境 并点击选中。选中后左下角会立即更新显示该环境名。

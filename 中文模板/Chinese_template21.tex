@@ -1,0 +1,931 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+\usepackage{appendix} 
+\usepackage{listings} 
+\renewcommand{\appendixname}{附录}
+\renewcommand{\appendixtocname}{附录}
+\renewcommand{\appendixpagename}{附录}
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{复杂流体建模报告}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+	\section{问题}
+	Lifshitz-Petrich自由能泛函:
+	\begin{equation}
+		E[\phi(\boldsymbol{r})]=\frac{1}{V(\Omega)} \int_{\Omega}\left\{\frac{1}{2}\left[(\Delta+1)(\Delta+q^{2}) \phi\right]^{2}-\frac{\tau}{2} \phi^{2}-\frac{\gamma}{3} \phi^{3}+\frac{1}{4} \phi^{4}\right\} d \boldsymbol{r}
+		\label{eq1}
+	\end{equation}
+	
+	约束条件:
+	
+	\begin{equation}
+		\frac{1}{V(\Omega)} \int_{\Omega} \phi(\boldsymbol{r}) d \boldsymbol{r}=0
+		\label{eq:constraint}
+	\end{equation}
+	
+	给定十二转倒空间的初值,有24个点.初值点的值均为$0.03+0.0i$,其它均为0.给定参数$q=2\cos (\pi/12)$,$\tau=-0.01$,$\gamma=1.0$,时间步长$\Delta t=0.1$,当$\left\|\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}\right\|_{\infty}<10^{-6}$,认为方程收敛,停止迭代.
+	\begin{enumerate}
+		\item[(a)] 根据给出的倒空间基矢得到24个初值点
+		\item[(b)] 找到能量的极小值点$\phi^{*}$,即$\left.\frac{\delta E}{\delta \phi(\boldsymbol{r})}\right|_{\phi^{*}}=0$,并计算能量.
+		\item[(c)] 根据最后得到的$\phi^{*}$画出12转准晶结构.
+	\end{enumerate}
+	
+	\section{投影法}
+	\subsection{计算迭代格式}
+	给定投影矩阵:
+	\[
+	\boldsymbol{P} = \begin{bmatrix}
+		1 & \cos\left(\frac{\pi}{6}\right) & \cos\left(\frac{\pi}{3}\right) & 0 \\
+		0 & \sin\left(\frac{\pi}{6}\right) & \sin\left(\frac{\pi}{3}\right) & 1
+	\end{bmatrix}.
+	\]
+	给定傅里叶空间初值：
+	\begin{gather*}
+		\hat{\phi}(1, 0, 0, 0) = \hat{\phi}(0, 1, 0, 0) = \hat{\phi}(0, 0, 1, 0) = \hat{\phi}(0, 0, 0, 1) = 0.03 + 0\mathrm{i}, \\
+		\hat{\phi}(-1, 0, 1, 0) = \hat{\phi}(0, -1, 0, 1) = \hat{\phi}(-1, 0, 0, 0) = \hat{\phi}(0, -1, 0, 0) = 0.03 + 0\mathrm{i}, \\
+		\hat{\phi}(0, 0, -1, 0) = \hat{\phi}(0, 0, 0, -1) = \hat{\phi}(1, 0, -1, 0) = \hat{\phi}(0, 1, 0, -1) = 0.03 + 0\mathrm{i}, \\
+		\hat{\phi}(1, 1, 0, 0) = \hat{\phi}(0, 1, 1, 0) = \hat{\phi}(0, 0, 1, 1) = \hat{\phi}(-1, 0, 1, 1) = 0.03 + 0\mathrm{i}, \\
+		\hat{\phi}(-1, -1, 1, 1) = \hat{\phi}(-1, -1, 0, 1) = \hat{\phi}(-1, -1, 0, 0) = \hat{\phi}(0, -1, -1, 0) = 0.03 + 0\mathrm{i}, \\
+		\hat{\phi}(0, 0, -1, -1) = \hat{\phi}(1, 0, -1, -1) = \hat{\phi}(1, 1, -1, -1) = \hat{\phi}(1, 1, 0, -1) = 0.03 + 0\mathrm{i},
+	\end{gather*}
+	其它均为0.\\
+	对 $\ref{eq1}$ 进行变分得
+	\begin{equation}
+		-\frac{\delta E}{\delta\phi} = -(\Delta+1)^2(\Delta+q^{2})^2 \phi+\tau \phi+\gamma \phi^{2}- \phi^{3},
+		\label{3.1}
+	\end{equation}
+	因此能够构造动力学方程
+	\begin{equation}
+		\frac{\partial\phi}{\partial t} = -\frac{\delta E}{\delta\phi} =-(\Delta+1)^2(\Delta+q^{2})^2\phi+\tau \phi+\gamma \phi^{2}- \phi^{3},
+		\label{3.2}
+	\end{equation}
+	其中
+	\begin{align}
+		(\Delta+1)^2(\Delta+q^{2})^2 = \Delta^4 + 2(q^2 + 1)\Delta^3 +(q^4 + 4q^2 + 1)\Delta^2 + 2q^2(q^2 + 1)\Delta + q^4,
+		\label{eq:laplacian_expansion}
+	\end{align}
+	因此, 有半隐的梯度下降格式
+	\begin{equation}
+		\frac{\phi^{n+1}-\phi^n}{\Delta t}=-	(\Delta+1)^2(\Delta+q^{2})^2 \phi+\tau \phi+\gamma \phi^{2}- \phi^{3}.
+		\label{eq:gradient_descent}
+	\end{equation}
+	对 $\phi$ 作四维傅里叶展开
+	\begin{equation}
+		\phi(\boldsymbol{r})=\sum_{k\in \mathbb{Z}^{4}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}
+		\label{eq:main}
+	\end{equation}
+	
+	其中，$ \boldsymbol{r}=(x,y)^{T}\in[0,2\pi)^{2},\boldsymbol{k}\in(k_{1},k_{2},k_{3},k_{4})^{T},k_{1},k_{2},k_{3},k_{4}=-\frac{N}{2},\cdots,\frac{N}{2}-1$, 另 $(\boldsymbol{Pk})^T=(r_{1},r_{2}).$\\
+	将计算区域$\Omega=[0,2\pi)^2$剖分为$N\times N$个小矩形, 网格坐标为 $r'=\left(x_j, y_l\right)=\left(jh_1, lh_2\right)$, $j,l=0,1,\cdots,N-1$, $h_1=h_2=\frac{2\pi}{N}$. 定义内积
+	\begin{equation}
+		\langle f, g\rangle=\frac{1}{N^2}\sum_{j=0}^{N-1}\sum_{l=0}^{N-1} f\left(x_j,y_l\right)\bar{g}\left(x_j,y_l\right).
+		\label{eq:inner_product}
+	\end{equation}
+	其中 $\bar{g}\left(x_j,y_l\right)$是 $g\left(x_j,y_l\right)$ 的共轭函数\\
+	令 $v=\phi^2$, $w=\phi^3$, 分别对 $v,w$ 作傅立叶展开
+	\begin{align}
+		&v(\boldsymbol{r})=\sum_{k\in \mathbb{Z}^{4}}\hat{v}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r'}} , \label{eq:v_expansion} \\
+		&w(\boldsymbol{r})=\sum_{k\in \mathbb{Z}^{4}}\hat{w}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r'}}. \label{eq:w_expansion}
+	\end{align}
+	将 $\ref{eq:main}$ 代入 $\ref{eq:laplacian_expansion}$ 再代入离散点可得
+	
+	\begin{equation}
+		(\Delta+1)^2\phi(\boldsymbol{r})=\sum_{k\in \mathbb{Z}^{4}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r'}},
+		\label{eq:laplacian_fourier}
+	\end{equation}
+	时间导数在傅里叶空间的表达式
+	
+	\begin{equation}
+		\frac{\phi^{n+1}-\phi^{n}}{\Delta t}=\sum_{k\in \mathbb{Z}^{4}}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i(\boldsymbol{Pk})^T\boldsymbol{r'}},
+		\label{eq:time_derivative_fourier}
+	\end{equation}
+	将 \ref{eq:time_derivative_fourier} , \ref{eq:laplacian_fourier} , \ref{eq:main} , \ref{eq:v_expansion} 和 \ref{eq:w_expansion} 代入 \ref{eq:gradient_descent}, 整理可得
+	\begin{align}
+		\sum_{k\in \mathbb{Z}^{4}}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i(\boldsymbol{Pk})^T\boldsymbol{r}'} = 
+		&-\sum_{k\in \mathbb{Z}^{4}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}^{n+1}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}'} \notag\\
+		& +\tau \sum_{k\in \mathbb{Z}^{4}}\hat{\phi}^{n}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}'} \notag\\
+		& +\gamma \sum_{k\in \mathbb{Z}^{4}}\hat{v}^{n}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}'} \notag\\
+		& - \sum_{k\in \mathbb{Z}^{4}}\hat{w}^{n}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}'},
+		\label{eq:projection_equation}
+	\end{align}
+	将其与 $e^{i(Pl)^{T}r'}$ 作内积,得
+	
+	\begin{equation}
+		\frac{\hat{\phi}^{n+1}-\hat{\phi}^n}{\Delta t}=-(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}^{n+1}+\tau\hat{\phi}^n+\gamma\hat{v}^n-\hat{w}^n,
+		\label{eq:final_discrete}
+	\end{equation}
+	整理得
+	
+	\begin{equation}
+		\hat{\phi}^{n+1}=\frac{1}{1+\Delta t(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2}\left[\Delta t\left(\tau\hat{\phi}^n+\gamma\hat{v}^n-\hat{w}^n\right)+\hat{\phi}^n\right],
+		\label{eq:final_solution}
+	\end{equation}
+	其中, $l_1,l_2,l_{3},l_{4}=-\frac{N}{2},\cdots,-1,0,1,\cdots,\frac{N}{2}-1$.\\
+	对于约束条件 \ref{eq:constraint}, 一样地将 $\phi(\boldsymbol{r})$ 做二维傅立叶展开, 得
+	
+	\begin{equation}
+		\frac{1}{V(\Omega)}\int_{\Omega}\phi(\boldsymbol{r})dr=\frac{1}{V(\Omega)}\int_{\Omega}\sum_{k\in \mathbb{Z}^{4}}\hat{\phi}\left(\boldsymbol{r}\right)e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}dr=0.
+		\label{eq:constraint_fourier}
+	\end{equation}
+	因为
+	
+	\begin{equation}
+		\frac{1}{V(\Omega)}\int_{\Omega}e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}dr=\begin{cases}
+			0, & (\boldsymbol{Pk})^T  \neq 0 \\
+			1, & (\boldsymbol{Pk})^T  = 0
+		\end{cases},
+		\label{eq:fourier_integral}
+	\end{equation}
+	因此可得到 $\hat{\phi}(0)=0$, 将24个初值点代入迭代方程 $\ref{eq:final_solution}$ 和约束条件 $\ref{eq:constraint_fourier}$ 进行迭代求解即可.\\
+	\subsection{能量计算}
+	接下来对能量进行计算, 将 \ref{eq:main} 带入 \ref{eq1} 中, 得到
+	\begin{align}
+		E[\phi(\mathbf{r})]&=\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{2}\left(\sum_{k\in \mathbb{Z}^{4}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}\right)^2dr\nonumber \\ 
+		&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{\tau}{2}\left(\sum_{k\in \mathbb{Z}^{4}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}\right)^2dr\nonumber \\
+		&-\frac{1}{V(\Omega)}\int_{\Omega}\frac{\gamma}{3}\left(\sum_{k\in \mathbb{Z}^{4}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}\right)^3dr\nonumber \\
+		&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{4}\left(\sum_{k\in \mathbb{Z}^{4}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{Pk})^T\boldsymbol{r}}\right)^4dr,
+		\label{3.20}
+	\end{align}
+	化简得
+	\begin{align}
+		E[\phi(\mathbf{r})] &= \frac{1}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0}\sum_{k_{}+k_{3}^{\prime}=0}\sum_{k_{4}+k_{4}^{\prime}=0}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)\hat{\phi}\left(\boldsymbol{k}\right)(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)  \hat{\phi}\left(\boldsymbol{k^{\prime}}\right)\nonumber \\
+		&-\frac{\tau}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0}\sum_{k_{}+k_{3}^{\prime}=0}\sum_{k_{4}+k_{4}^{\prime}=0} \hat{\phi}\left(\boldsymbol{k}\right) \hat{\phi}\left(\boldsymbol{k'}\right)\nonumber \\
+		&-\frac{\gamma}{3} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}=0}
+		\sum_{k_{3}+k_{3}^{\prime}+k_{3}^{\prime\prime}=0}
+		\sum_{k_{4}+k_{4}^{\prime}+k_{4}^{\prime\prime}=0} \hat{\phi}\left(\boldsymbol{k}\right) \hat{\phi}\left(\boldsymbol{k'}\right)\hat{\phi}\left(\boldsymbol{k''}\right)\nonumber \\
+		&+\frac{1}{4} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}+k_{1}^{\prime\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}+k_{2}^{\prime\prime\prime}=0}
+		\sum_{k_{3}+k_{3}^{\prime}+k_{3}^{\prime\prime}+k_{3}^{\prime\prime\prime}=0}
+		\sum_{k_{4}+k_{4}^{\prime}+k_{4}^{\prime\prime}+k_{4}^{\prime\prime\prime}=0} \hat{\phi}\left(\boldsymbol{k}\right) \hat{\phi}\left(\boldsymbol{k'}\right)\hat{\phi}\left(\boldsymbol{k''}\right) \hat{\phi}\left(\boldsymbol{k'''}\right).
+	\end{align}
+	
+	\subsection{数值结果}
+	取 \( N = 16 \) 在区域 \( [0, 40\pi)^2 \), LP 模型十二转结构晶体近似法计算结果如图 \ref{fig:touyingfa} 所示.
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{../../Documents/MATLAB/11/touyingfa}
+		\caption{ LP 模型十二转结构投影法}
+		\label{fig:touyingfa}
+	\end{figure}
+	
+	
+	\newpage
+	取$\Delta t = 0.1$, 设置
+	$\left\|\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}\right\|_{\infty} < 10^{-6}$
+	时停止迭代, 当 $N = 8, 16, 32$ 时投影法的迭代次数, 运行时间和能量结果如表\ref{tab:results}所示.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{不同空间步长投影法计算结果}
+		\label{tab:results}
+		\begin{tabular}{c c c c}
+			\hline
+			$N$ & 迭代次数  & 运行时间(s) & 能量 \\
+			\hline
+			8 & 349  & 0.087 & -2.672912794894e-03 \\
+			16 & 349 & 1.563  & -2.672913047569e-03 \\
+			32 & 349 & 21.834 & -2.672913047572e-03 \\
+			\hline
+		\end{tabular}
+	\end{table}
+	\newpage
+ \section{晶体近似法}
+ \subsection{迭代求解}
+ 晶体近似的核心思想其实是用有理数逼近无理数.十二转晶体涉及 $\frac{\sqrt{3}}{2}$ 这种无理坐标, 离散网格无法精确表示.放大空间相当于把网格分辨率提高L倍, 相应的周期也扩大L倍, 原本的无理坐标 $L(\frac{\sqrt{3}}{2})$ 取整后逼近真实位置, 其中 $L=30$. 
+ \begin{equation}
+ 	\left| L \cdot \left( 1, \frac{\sqrt{3}}{2}, \frac{1}{2} \right) - \left( L, \left[ \frac{\sqrt{3}}{2} L \right], \left[ \frac{1}{2} L \right] \right) \right|_{\infty} \to 0 
+ \end{equation}
+ 因为本题对 \ref{eq1} 的处理方式和投影法一样, 这里就不在赘述, 最终得到的半隐格式为
+ 
+ \begin{equation}
+ 	\frac{\phi^{n+1}-\phi^n}{\Delta t}=-	(\Delta+1)^2(\Delta+q^{2})^2 \phi+\tau \phi+\gamma \phi^{2}- \phi^{3}.
+ 	\label{eq:gradient_descent}
+ \end{equation}
+ 现在对 $\phi$ 作二维傅里叶展开
+ \begin{align}
+ 	\phi(\boldsymbol{r})&=\sum_{k\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{k})e^{i\boldsymbol{k}^T\boldsymbol{r}}=\sum_{k\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{k}L)^T/L\boldsymbol{r}} \nonumber \\
+ 	&\approx \sum_{k\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{K}/L)^T\boldsymbol{r}}=\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}
+ 	\label{eq:main}
+ \end{align}
+ 其中，$ \boldsymbol{r}=(x,y)^{T}\in[0,2\pi L)^{2},\boldsymbol{k}=(k',k'')^T, \boldsymbol{K}=[\boldsymbol{k}L]=(k_{1},k_{2})^{T},k_{1},k_{2}=-\frac{NL}{2},\cdots,\frac{NL}{2}-1$, 另 $(\boldsymbol{PK})^T=(r_{1},r_{2}).$\\
+ \[
+ \boldsymbol{P} = \begin{bmatrix}
+ 	\frac{1}{L} & 0 \\
+ 	0 & \frac{1}{L}
+ \end{bmatrix}
+ \]
+ 将计算区域 $\Omega=[0,2\pi L)^2$ 剖分为 $N\times N$ 个小矩形, 网格坐标为 $r'=\left(x_j, y_l\right)=\left(jh_1, lh_2\right)$, $j,l=0,1,\cdots,N-1$, $h_1=h_2=\frac{2\pi L}{N}$. 定义内积
+ 
+ \begin{equation}
+ 	\langle f, g\rangle=\frac{1}{N^2}\sum_{j=0}^{N-1}\sum_{l=0}^{N-1} f\left(x_j,y_l\right)\bar{g}\left(x_j,y_l\right).
+ 	\label{eq:inner_product}
+ \end{equation}
+ 其中 $\bar{g}\left(x_j,y_l\right)$是 $g\left(x_j,y_l\right)$ 的共轭函数\\
+ 令 $v=\phi^2$, $w=\phi^3$, 分别对 $v,w$ 作傅立叶展开
+ 
+ \begin{align}
+ 	&v(\boldsymbol{r})=\sum_{K\in \mathbb{Z}^{2}}\hat{v}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} , \label{eq:v_expansion} \\
+ 	&w(\boldsymbol{r})=\sum_{K\in \mathbb{Z}^{2}}\hat{w}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'}. \label{eq:w_expansion}
+ \end{align}
+ 将 \ref{eq:main} 作用Laplace算子项, 然后带入离散点得
+ 
+ \begin{equation}
+ 	(\Delta+1)^2\phi(\boldsymbol{r})=\sum_{K\in \mathbb{Z}^{2}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'},
+ 	\label{eq:laplacian_fourier}
+ \end{equation}
+ 时间导数在傅里叶空间的表达式
+ 
+ \begin{equation}
+ 	\frac{\phi^{n+1}-\phi^{n}}{\Delta t}=\sum_{K\in \mathbb{Z}^{2}}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i(\boldsymbol{PK})^T\boldsymbol{r'}},
+ 	\label{eq:time_derivative_fourier}
+ \end{equation}
+ 将 \ref{eq:time_derivative_fourier} , \ref{eq:laplacian_fourier} , \ref{eq:main} , \ref{eq:v_expansion} 和 \ref{eq:w_expansion} 代入 \ref{eq:gradient_descent}, 整理可得
+ \begin{align}
+ 	\sum_{K\in \mathbb{Z}^{2}}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} = 
+ 	&-\sum_{K\in \mathbb{Z}^{2}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}^{n+1}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} \notag\\
+ 	& +\tau \sum_{K\in \mathbb{Z}^{2}}\hat{\phi}^{n}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} \notag\\
+ 	& +\gamma \sum_{K\in \mathbb{Z}^{2}}\hat{v}^{n}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} \notag\\
+ 	& - \sum_{K\in \mathbb{Z}^{2}}\hat{w}^{n}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'},
+ 	\label{eq:projection_equation}
+ \end{align}
+ 将其与 $e^{i(Pl)^{T}r'}$ 作内积,得
+ 
+ \begin{equation}
+ 	\frac{\hat{\phi}^{n+1}-\hat{\phi}^n}{\Delta t}=-(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}^{n+1}+\tau\hat{\phi}^n+\gamma\hat{v}^n-\hat{w}^n,
+ 	\label{eq:final_discrete}
+ \end{equation}
+ 整理得
+ 
+ \begin{equation}
+ 	\hat{\phi}^{n+1}=\frac{1}{1+\Delta t(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2}\left[\Delta t\left(\tau\hat{\phi}^n+\gamma\hat{v}^n-\hat{w}^n\right)+\hat{\phi}^n\right],
+ 	\label{eq:final_solution}
+ \end{equation}
+ 其中, $l_1,l_2,l_{3},l_{4}=-\frac{N}{2},\cdots,-1,0,1,\cdots,\frac{N}{2}-1$.\\
+ 对于约束条件 \ref{eq:constraint}, 一样地将 $\phi(\boldsymbol{r})$ 做二维傅立叶展开, 得
+ 
+ \begin{equation}
+ 	\frac{1}{V(\Omega)}\int_{\Omega}\phi(\boldsymbol{r})dr=\frac{1}{V(\Omega)}\int_{\Omega}\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}\left(\boldsymbol{r}\right)e^{i(\boldsymbol{PK})^T\boldsymbol{r}}dr=0.
+ 	\label{eq:constraint_fourier}
+ \end{equation}
+ 因为
+ 
+ \begin{equation}
+ 	\frac{1}{V(\Omega)}\int_{\Omega}e^{i(\boldsymbol{PK})^T\boldsymbol{r}}dr=\begin{cases}
+ 		0, & (\boldsymbol{PK})^T  \neq 0 \\
+ 		1, & (\boldsymbol{PK})^T  = 0
+ 	\end{cases},
+ 	\label{eq:fourier_integral}
+ \end{equation}
+ 因此可得到 $\hat{\phi}(\boldsymbol{0})=0$, 
+ 对于十二转准晶取 $L=30$, 则初值坐标变为
+ \begin{align*}
+ 	\hat{\phi}(30,0) &= \hat{\phi}(-30,0) = \hat{\phi}(0,30) = \hat{\phi}(0,-30) = 0.03+0.0i, \\
+ 	\hat{\phi}(26,15) &= \hat{\phi}(-26,-15) = \hat{\phi}(15,26) = \hat{\phi}(-15,-26) = 0.03+0.0i, \\
+ 	\hat{\phi}(41,41) &= \hat{\phi}(41,-41) = \hat{\phi}(-41,41) = \hat{\phi}(-41,-41) = 0.03+0.0i, \\
+ 	\hat{\phi}(56,15) &= \hat{\phi}(-56,-15) = \hat{\phi}(-56,15) = \hat{\phi}(56,-15) = 0.03+0.0i, \\
+ 	\hat{\phi}(15,56) &= \hat{\phi}(15,-56) = \hat{\phi}(-15,56) = \hat{\phi}(-15,-56) = 0.03+0.0i.
+ \end{align*}
+ 将24个初值点代入迭代方程 $\ref{eq:final_solution}$ 和约束条件 $\ref{eq:constraint_fourier}$ 进行迭代求解即可.\\
+ \subsection{能量计算}
+ 接下来对能量进行计算, 将 \ref{eq:main} 带入 \ref{eq1} 中, 得到
+ \begin{align}
+ 	E[\phi(\mathbf{r})]&=\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{2}\left(\sum_{K\in \mathbb{Z}^{2}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^2dr\nonumber \\ 
+ 	&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{\tau}{2}\left(\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^2dr\nonumber \\
+ 	&-\frac{1}{V(\Omega)}\int_{\Omega}\frac{\gamma}{3}\left(\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^3dr\nonumber \\
+ 	&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{4}\left(\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^4dr,
+ 	\label{3.20}
+ \end{align}
+ 化简得
+ \begin{align}
+ 	E[\phi(\mathbf{r})] &= \frac{1}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)\hat{\phi}\left(\boldsymbol{K}\right)(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)  \hat{\phi}\left(\boldsymbol{K^{\prime}}\right)\nonumber \\
+ 	&-\frac{\tau}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0} \hat{\phi}\left(\boldsymbol{K}\right) \hat{\phi}\left(\boldsymbol{K'}\right)\nonumber \\
+ 	&-\frac{\gamma}{3} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}=0}
+ 	\hat{\phi}\left(\boldsymbol{K}\right) \hat{\phi}\left(\boldsymbol{K'}\right)\hat{\phi}\left(\boldsymbol{K''}\right)\nonumber \\
+ 	&+\frac{1}{4} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}+k_{1}^{\prime\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}+k_{2}^{\prime\prime\prime}=0}
+ 	\hat{\phi}\left(\boldsymbol{K}\right) \hat{\phi}\left(\boldsymbol{K'}\right)\hat{\phi}\left(\boldsymbol{K''}\right) \hat{\phi}\left(\boldsymbol{K'''}\right).
+ \end{align}
+ 
+ \subsection{数值结果}
+ 取 \( N = 16 \)  在区域 $[0,60\pi)^2$ LP模型十二转结构晶体近似法计算结果如图 \ref{fig:jingtijingsi} 所示.
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.7\linewidth]{../../Documents/MATLAB/12/jingtijingsi}
+ 	\caption{ LP模型十二转结构晶体近似法}
+ 	\label{fig:jingtijingsi}
+ \end{figure}
+ 取$\Delta t = 0.1$, 设置
+ $\left\|\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}\right\|_{\infty} < 10^{-6}$
+ 时停止迭代, 当 $N = 8, 16, 32$ 时晶体近似法的迭代次数, 运行时间和能量结果如表\ref{tab:results}所示.
+ 
+ \begin{table}[htbp]
+ 	\centering
+ 	\caption{不同空间步长投影法计算结果}
+ 	\label{tab:results}
+ 	\begin{tabular}{c c c c}
+ 		\hline
+ 		$N$ & 迭代次数  & 运行时间(s) & 能量 \\
+ 		\hline
+ 		8 & 350  & 1.268 & -2.671398e-03 \\
+ 		16 & 350 & 5.980  & -2.671383e-03 \\
+ 		32 & 350 & 30.127 & -2.671383e-03 \\
+ 		\hline
+ 	\end{tabular}
+ \end{table}
+ 
+\begin{appendices}
+	\clearpage
+	% 添加附录到目录
+	\addcontentsline{toc}{section}{附录}
+	
+	% 附录主标题
+	\section*{附录}
+	
+	% 代码部分
+	\subsection*{投影法 C语言 代码}
+	\begin{lstlisting}[
+		language=C,
+		label=code:matlab_appendix,
+		breaklines=true,
+		numbers=left,
+		firstnumber=1
+		]
+	#include <fftw3.h>
+	#include <stdio.h>
+	#include <math.h>
+	#include <stdlib.h>
+	#include <time.h>
+	
+	#define N 8
+	#define n (N * N * N * N)  
+	#define pi 3.141592653589793
+	
+	double Max(double* x);
+	
+	int main() {
+		int i, j, k, iter;
+		int* j1;                  
+		int NCpt[4];              
+		int max_iter = 5000;      
+		double* x, * y;           
+		double* gradient;         
+		double* c1, * c2;         
+		double t, gamma, tau;     
+		double res, E, h, q;      
+		double cpu_time_used, cpu_time_used1;
+		clock_t start, end, start1, end1;
+		
+		fftw_complex* u_hat, * u_hat1;  
+		fftw_complex* u, * uu;          
+		fftw_complex* f, * f_hat;       
+		fftw_complex* g, * g_hat;       
+		fftw_complex* u_2, * u_3, * u_4; 
+		fftw_complex* delta_u, * delta_u_2; 
+		fftw_complex* delta_u_hat, * delta_u_2_hat; 
+		
+		fftw_plan p_forward, p_backward, p_forward2, p_backward2;
+		
+		t = 0.1;
+		gamma = 1.0;
+		tau = -0.01;
+		q = 2 * cos(pi / 12);
+		NCpt[0] = N;  
+		NCpt[1] = N;
+		NCpt[2] = N;
+		NCpt[3] = N;
+		
+		gradient = (double*)malloc(sizeof(double) * n);
+		j1 = (int*)malloc(sizeof(int) * N);
+		u = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		u_2 = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		u_3 = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		u_4 = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		u_hat = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		u_hat1 = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		f = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		f_hat = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		g = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		g_hat = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		delta_u = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		delta_u_2 = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		delta_u_hat = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		delta_u_2_hat = (fftw_complex*)fftw_malloc(sizeof(fftw_complex) * n);
+		
+		double* factors = (double*)malloc(sizeof(double) * n);
+		double* factor1 = (double*)malloc(sizeof(double) * n); 
+		
+		for (i = 0; i < n; i++) {
+			u_hat[i][0] = 0.0;
+			u_hat[i][1] = 0.0;
+		}
+		
+		u_hat[0 * N * N * N + 0 * N * N + 0 * N + 1][0] = 0.03;
+		u_hat[0 * N * N * N + 0 * N * N + 0 * N + (N - 1)][0] = 0.03;
+		u_hat[0 * N * N * N + 0 * N * N + 1 * N + 0][0] = 0.03;
+		u_hat[0 * N * N * N + 0 * N * N + 1 * N + 1][0] = 0.03;
+		u_hat[0 * N * N * N + 0 * N * N + (N - 1) * N + 0][0] = 0.03;
+		u_hat[0 * N * N * N + 0 * N * N + (N - 1) * N + (N - 1)][0] = 0.03;
+		u_hat[0 * N * N * N + 1 * N * N + 0 * N + 0][0] = 0.03;
+		u_hat[0 * N * N * N + 1 * N * N + 0 * N + (N - 1)][0] = 0.03;
+		u_hat[0 * N * N * N + 1 * N * N + 1 * N + 0][0] = 0.03;
+		u_hat[0 * N * N * N + (N - 1) * N * N + 0 * N + 0][0] = 0.03;
+		u_hat[0 * N * N * N + (N - 1) * N * N + 0 * N + 1][0] = 0.03;
+		u_hat[0 * N * N * N + (N - 1) * N * N + (N - 1) * N + 0][0] = 0.03;
+		u_hat[1 * N * N * N + 0 * N * N + 0 * N + 0][0] = 0.03;
+		u_hat[1 * N * N * N + 0 * N * N + (N - 1) * N + 0][0] = 0.03;
+		u_hat[1 * N * N * N + 0 * N * N + (N - 1) * N + (N - 1)][0] = 0.03;
+		u_hat[1 * N * N * N + 1 * N * N + 0 * N + 0][0] = 0.03;
+		u_hat[1 * N * N * N + 1 * N * N + 0 * N + (N - 1)][0] = 0.03;
+		u_hat[1 * N * N * N + 1 * N * N + (N - 1) * N + (N - 1)][0] = 0.03;
+		u_hat[(N - 1) * N * N * N + 0 * N * N + 0 * N + 0][0] = 0.03;
+		u_hat[(N - 1) * N * N * N + 0 * N * N + 1 * N + 0][0] = 0.03;
+		u_hat[(N - 1) * N * N * N + 0 * N * N + 1 * N + 1][0] = 0.03;
+		u_hat[(N - 1) * N * N * N + (N - 1) * N * N + 0 * N + 0][0] = 0.03;
+		u_hat[(N - 1) * N * N * N + (N - 1) * N * N + 0 * N + 1][0] = 0.03;
+		u_hat[(N - 1) * N * N * N + (N - 1) * N * N + 1 * N + 1][0] = 0.03;
+		
+		for (i = 0; i < N; i++) {
+			j1[i] = (i < N / 2) ? i : (i - N);
+		}
+		
+		for (int k1 = 0; k1 < N; k1++) {
+			for (int k2 = 0; k2 < N; k2++) {
+				for (int k3 = 0; k3 < N; k3++) {
+					for (int k4 = 0; k4 < N; k4++) {
+						int idx = k1 * N * N * N + k2 * N * N + k3 * N + k4;
+						double c1_val = j1[k1] + sqrt(3) * j1[k2] / 2.0 + j1[k3] / 2.0;
+						double c2_val = j1[k2] / 2.0 + sqrt(3) * j1[k3] / 2.0 + j1[k4];
+						
+						double term1 = 1 - c1_val * c1_val - c2_val * c2_val;
+						double term2 = q * q - c1_val * c1_val - c2_val * c2_val;
+						factors[idx] = term1 * term1 * term2 * term2;
+						
+						factor1[idx] = term1 * term2;
+					}
+				}
+			}
+		}
+		
+		start = clock();
+		
+		p_forward = fftw_plan_dft(4, NCpt, u_hat, u, FFTW_FORWARD, FFTW_ESTIMATE);
+		p_backward = fftw_plan_dft(4, NCpt, f, f_hat, FFTW_BACKWARD, FFTW_ESTIMATE);
+		p_forward2 = fftw_plan_dft(4, NCpt, delta_u_2, delta_u_2_hat, FFTW_FORWARD, FFTW_ESTIMATE);
+		p_backward2 = fftw_plan_dft(4, NCpt, g, g_hat, FFTW_BACKWARD, FFTW_ESTIMATE);
+		
+		fftw_execute(p_forward);
+		
+		res = 1.0;       
+		iter = 0;        
+		
+		while (res > 1e-6 && iter < max_iter) {
+			for (i = 0; i < n; i++) {
+				double re = u[i][0], im = u[i][1];
+				
+				double re2 = re * re - im * im;
+				double im2 = 2.0 * re * im;
+				u_2[i][0] = re2;
+				u_2[i][1] = im2;
+				
+				u_3[i][0] = re2 * re - im2 * im;
+				u_3[i][1] = re2 * im + im2 * re;
+				
+				f[i][0] = tau * re + gamma * re2 - u_3[i][0];
+				f[i][1] = tau * im + gamma * im2 - u_3[i][1];
+			}
+			
+			fftw_execute(p_backward);
+			
+			for (i = 0; i < n; i++) {
+				double inv_n = 1.0 / n;
+				f_hat[i][0] *= inv_n;
+				f_hat[i][1] *= inv_n;
+				
+				double denom = 1.0 + t * factors[i];  
+				u_hat1[i][0] = (t * f_hat[i][0] + u_hat[i][0]) / denom;
+				u_hat1[i][1] = (t * f_hat[i][1] + u_hat[i][1]) / denom;
+			}
+			
+			u_hat1[0][0] = 0.0;
+			u_hat1[0][1] = 0.0;
+			
+			double max_grad = 0.0;
+			for (i = 0; i < n; i++) {
+				double diff_re = u_hat1[i][0] - u_hat[i][0];
+				double diff_im = u_hat1[i][1] - u_hat[i][1];
+				double grad_val = sqrt(diff_re * diff_re + diff_im * diff_im) / t;
+				if (grad_val > max_grad) max_grad = grad_val;
+			}
+			res = max_grad;  
+			
+			for (i = 0; i < n; i++) {
+				u_hat[i][0] = u_hat1[i][0];
+				u_hat[i][1] = u_hat1[i][1];
+			}
+			
+			fftw_execute(p_forward);
+			
+			iter++;  
+		}
+		
+		end = clock();
+		cpu_time_used = ((double)(end - start)) / CLOCKS_PER_SEC;
+		
+		printf("Iterations: %d\n", iter);
+		printf("Max gradient: %.4e\n", res);
+		printf("Iteration time: %.4e\n", cpu_time_used);
+		
+		start1 = clock();
+		
+		for (k = 0; k < n; k++) {
+			delta_u_hat[k][0] = factor1[k] * u_hat[k][0];
+			delta_u_hat[k][1] = factor1[k] * u_hat[k][1];
+		}
+		
+		fftw_plan p_temp = fftw_plan_dft(4, NCpt, delta_u_hat, delta_u, FFTW_BACKWARD, FFTW_ESTIMATE);
+		fftw_execute(p_temp);
+		fftw_destroy_plan(p_temp);
+		
+		for (i = 0; i < n; i++) {
+			double re = delta_u[i][0], im = delta_u[i][1];
+			delta_u_2[i][0] = re * re - im * im;
+			delta_u_2[i][1] = 2.0 * re * im;
+		}
+		
+		fftw_execute(p_forward2);
+		
+		double inv_n = 1.0 / n;
+		for (i = 0; i < n; i++) {
+			delta_u_2_hat[i][0] *= inv_n;
+			delta_u_2_hat[i][1] *= inv_n;
+		}
+		
+		for (i = 0; i < n; i++) {
+			double re = u[i][0], im = u[i][1];
+			
+			double re2 = re * re - im * im;
+			double im2 = 2.0 * re * im;
+			
+			double re3 = re2 * re - im2 * im;
+			double im3 = re2 * im + im2 * re;
+			
+			u_4[i][0] = re3 * re - im3 * im;
+			u_4[i][1] = re3 * im + im3 * re;
+			
+			g[i][0] = -tau / 2.0 * re2 - gamma / 3.0 * re3 + u_4[i][0] / 4.0;
+			g[i][1] = -tau / 2.0 * im2 - gamma / 3.0 * im3 + u_4[i][1] / 4.0;
+		}
+		
+		fftw_execute(p_backward2);
+		
+		for (i = 0; i < n; i++) {
+			g_hat[i][0] *= inv_n;
+			g_hat[i][1] *= inv_n;
+		}
+		
+		end1 = clock();
+		cpu_time_used1 = ((double)(end1 - start1)) / CLOCKS_PER_SEC;
+		
+		E = 0.5 * delta_u_2_hat[0][0] + g_hat[0][0];
+		printf("Energy: %.12e\n", E);
+		printf("Total time: %.4e\n", cpu_time_used + cpu_time_used1);
+		
+		fftw_destroy_plan(p_forward);
+		fftw_destroy_plan(p_backward);
+		fftw_destroy_plan(p_forward2);
+		fftw_destroy_plan(p_backward2);
+		
+		fftw_free(u);
+		fftw_free(u_hat);
+		fftw_free(u_hat1);
+		fftw_free(u_2);
+		fftw_free(u_3);
+		fftw_free(u_4);
+		fftw_free(f);
+		fftw_free(f_hat);
+		fftw_free(g);
+		fftw_free(g_hat);
+		fftw_free(delta_u);
+		fftw_free(delta_u_2);
+		fftw_free(delta_u_hat);
+		fftw_free(delta_u_2_hat);
+		
+		free(j1);
+		free(gradient);
+		free(factors);
+		free(factor1);
+		
+		return 0;
+	}
+	
+	double Max(double* x) {
+		double m = 0.0;
+		for (int i = 0; i < n; i++) {
+			if (m < fabs(x[i])) {
+				m = fabs(x[i]);
+			}
+		}
+		return m;
+	}
+	\end{lstlisting}
+\end{appendices}
+\begin{appendices}
+	\clearpage
+	\subsection*{晶体近似法 C语言 代码}
+	\begin{lstlisting}[
+		language=C,
+		label=code:C_appendix,
+		breaklines=true,
+		numbers=left,
+		firstnumber=1
+		]
+	#define _USE_MATH_DEFINES
+	#include <stdio.h>
+	#include <stdlib.h>
+	#include <math.h>
+	#include <fftw3.h>
+	#include <time.h>
+	
+	void numerical_solution(int M);
+	
+	#ifndef M_PI
+	#define M_PI 3.14159265358979323846
+	#endif
+	
+	int main() {
+		int M = 30 * 8;
+		numerical_solution(M);
+		return 0;
+	}
+	
+	void numerical_solution(int M) {
+		double tau, gamma, *kx, *ky, dt, error, E;
+		int N_max, n;
+		double q = 2 * cos(M_PI / 12.0);
+		fftw_complex* phi, * phi_fft, * phiold, * phiold_fft, * phi_q, * phi_q_fft, * phi_h, * phi_h_fft;
+		fftw_complex* A_phi, * A_phi_fft,  *phi_4, *phi_4_fft;
+		clock_t start, end;
+		double cpu_time_used;
+		
+		tau = -0.01;
+		gamma = 1.0;
+		N_max = 2000;
+		dt = 0.1;
+		
+		kx = (double*)malloc(M * sizeof(double));
+		ky = (double*)malloc(M * sizeof(double));
+		phi = fftw_alloc_complex(M * M);
+		phi_fft = fftw_alloc_complex(M * M);
+		phiold = fftw_alloc_complex(M * M);
+		phiold_fft = fftw_alloc_complex(M * M);
+		phi_q = fftw_alloc_complex(M * M);
+		phi_q_fft = fftw_alloc_complex(M * M);
+		phi_h = fftw_alloc_complex(M * M);
+		phi_h_fft = fftw_alloc_complex(M * M);
+		A_phi = fftw_alloc_complex(M * M);
+		A_phi_fft = fftw_alloc_complex(M * M);
+		phi_4 = fftw_alloc_complex(M * M);
+		phi_4_fft = fftw_alloc_complex(M * M);
+		
+		for (int i = 0; i < M * M; i++) {
+			phi_fft[i][0] = 0.0;
+			phi_fft[i][1] = 0.0;
+		}
+		
+		phi_fft[30 * M + 0][0] = 0.03;
+		phi_fft[(M - 30) * M + 0][0] = 0.03;
+		phi_fft[0 * M + 30][0] = 0.03;
+		phi_fft[0 * M + (M - 30)][0] = 0.03;
+		
+		phi_fft[26 * M + 15][0] = 0.03;
+		phi_fft[(M - 26) * M + (M - 15)][0] = 0.03;
+		phi_fft[15 * M + 26][0] = 0.03;
+		phi_fft[(M - 15) * M + (M - 26)][0] = 0.03;
+		
+		phi_fft[(M - 15) * M + 26][0] = 0.03;
+		phi_fft[15 * M + (M - 26)][0] = 0.03;
+		phi_fft[(M - 26) * M + 15][0] = 0.03;
+		phi_fft[26 * M + (M - 15)][0] = 0.03;
+		
+		phi_fft[41 * M + 41][0] = 0.03;
+		phi_fft[(M - 41) * M + (M - 41)][0] = 0.03;
+		phi_fft[(M - 41) * M + 41][0] = 0.03;
+		phi_fft[41 * M + (M - 41)][0] = 0.03;
+		
+		phi_fft[56 * M + 15][0] = 0.03;
+		phi_fft[(M - 56) * M + (M - 15)][0] = 0.03;
+		phi_fft[15 * M + 56][0] = 0.03;
+		phi_fft[(M - 15) * M + (M - 56)][0] = 0.03;
+		
+		phi_fft[(M - 15) * M + 56][0] = 0.03;
+		phi_fft[15 * M + (M - 56)][0] = 0.03;
+		phi_fft[(M - 56) * M + 15][0] = 0.03;
+		phi_fft[56 * M + (M - 15)][0] = 0.03;
+		
+		for (int i = 0;i < M;i++)
+		{
+			if (i < M / 2)
+			{
+				kx[i] = i / 30.0;
+				ky[i] = i / 30.0;
+			}
+			else {
+				kx[i] = (i - M) / 30.0;
+				ky[i] = (i - M) / 30.0;
+			}
+		}
+		
+		start = clock();
+		fftw_plan plan_phi_q_forward = fftw_plan_dft_2d(M, M, phi_q, phi_q_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+		fftw_plan plan_phi_h_forward = fftw_plan_dft_2d(M, M, phi_h, phi_h_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+		fftw_plan plan_phi_4_forward = fftw_plan_dft_2d(M, M, phi_4, phi_4_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+		fftw_plan plan_phi_backward = fftw_plan_dft_2d(M, M, phi_fft, phi, FFTW_BACKWARD, FFTW_ESTIMATE);
+		fftw_plan plan_phiold_backward = fftw_plan_dft_2d(M, M, phiold_fft, phiold, FFTW_BACKWARD, FFTW_ESTIMATE);
+		fftw_plan plan_A_phi_forward = fftw_plan_dft_2d(M, M, A_phi, A_phi_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+		fftw_plan plan_A_phi_backward = fftw_plan_dft_2d(M, M, A_phi_fft, A_phi, FFTW_BACKWARD, FFTW_ESTIMATE);
+		
+		n = 0;
+		for (int iter = 0; iter < N_max; iter++) {
+			n++;
+			
+			for (int i = 0; i < M * M; i++) {
+				phiold_fft[i][0] = phi_fft[i][0];
+				phiold_fft[i][1] = phi_fft[i][1];
+			}
+			
+			fftw_execute(plan_phiold_backward);
+			
+			for (int j = 0;j < M * M;j++)
+			{
+				phi_q[j][0] = phiold[j][0] * phiold[j][0] - phiold[j][1] * phiold[j][1];
+				phi_q[j][1] = 2 * phiold[j][0] * phiold[j][1];
+				phi_h[j][0] = phiold[j][0] * phiold[j][0] * phiold[j][0] - 3 * phiold[j][0] * phiold[j][1] * phiold[j][1];
+				phi_h[j][1] = 3 * phiold[j][0] * phiold[j][0] * phiold[j][1] - phiold[j][1] * phiold[j][1] * phiold[j][1];
+			}
+			
+			fftw_execute(plan_phi_q_forward);
+			fftw_execute(plan_phi_h_forward);
+			
+			for (int j = 0;j < M * M;j++)
+			{
+				phi_q_fft[j][0] = phi_q_fft[j][0] / (M * M);
+				phi_q_fft[j][1] = phi_q_fft[j][1] / (M * M);
+				phi_h_fft[j][0] = phi_h_fft[j][0] / (M * M);
+				phi_h_fft[j][1] = phi_h_fft[j][1] / (M * M);
+			}
+			
+			for (int i = 0; i < M; i++) {
+				for (int j = 0; j < M; j++) {
+					int idx = i * M + j;
+					double kx_phys = kx[i];
+					double ky_phys = ky[j];
+					double k2 = kx_phys * kx_phys + ky_phys * ky_phys;
+					
+					double linear_factor = (k2 - 1.0) * (k2 - 1.0) * (k2 - q * q) * (k2 - q * q);
+					
+					double denom = 1.0 + dt * linear_factor;
+					phi_fft[idx][0] = (phiold_fft[idx][0] + dt * tau * phiold_fft[idx][0] + dt * gamma * phi_q_fft[idx][0] - dt * phi_h_fft[idx][0]) / denom;
+					phi_fft[idx][1] = (phiold_fft[idx][1] + dt * tau * phiold_fft[idx][1] + dt * gamma * phi_q_fft[idx][1] - dt * phi_h_fft[idx][1]) / denom;
+				}
+			}
+			
+			phi_fft[0][0] = 0.0;
+			phi_fft[0][1] = 0.0;
+			
+			error = 0;
+			for (int j = 0;j < M * M;j++)
+			{
+				if (error < (fabs((phi_fft[j][0] - phiold_fft[j][0])) / dt))
+				{
+					error = fabs((phi_fft[j][0] - phiold_fft[j][0])) / dt;
+				}
+			}
+			if (error < 1e-6)
+			{
+				break;
+			}
+		}
+		
+		printf("error: %.6e", error);
+		end = clock();
+		cpu_time_used = ((double)(end - start)) / CLOCKS_PER_SEC;
+		
+		for (int j = 0;j < M * M;j++)
+		{
+			phi_q[j][0] = phiold[j][0] * phiold[j][0] - phiold[j][1] * phiold[j][1];
+			phi_q[j][1] = 2 * phiold[j][0] * phiold[j][1];
+			phi_h[j][0] = phiold[j][0] * phiold[j][0] * phiold[j][0] - 3 * phiold[j][0] * phiold[j][1] * phiold[j][1];
+			phi_h[j][1] = 3 * phiold[j][0] * phiold[j][0] * phiold[j][1] - phiold[j][1] * phiold[j][1] * phiold[j][1];
+			phi_4[j][0] = phiold[j][0] * phiold[j][0] * phiold[j][0] * phiold[j][0] - 6 * phiold[j][0] * phiold[j][0] * phiold[j][1] * phiold[j][1] + phiold[j][1] * phiold[j][1] * phiold[j][1] * phiold[j][1];
+			phi_4[j][1] = 4 * phiold[j][0] * phiold[j][0] * phiold[j][0] * phiold[j][1] - 4 * phiold[j][0] * phiold[j][1] * phiold[j][1] * phiold[j][1];
+		}
+		
+		for (int i = 0; i < M; i++) {
+			for (int j = 0; j < M; j++) {
+				int idx = i * M + j;
+				double kx_phys = kx[i];
+				double ky_phys = ky[j];
+				double k2 = kx_phys * kx_phys + ky_phys * ky_phys;
+				double factor = (k2 - 1.0) * (k2 - q * q);
+				A_phi_fft[idx][0] = factor * phi_fft[idx][0];
+				A_phi_fft[idx][1] = factor * phi_fft[idx][1];
+			}
+		}
+		
+		fftw_execute(plan_A_phi_backward);
+		
+		for (int i = 0;i < M * M;i++)
+		{
+			A_phi[i][0] = A_phi[i][0] * A_phi[i][0] - A_phi[i][1] * A_phi[i][1];
+			A_phi[i][1] = 2 * A_phi[i][0] * A_phi[i][1];
+		}
+		
+		fftw_execute(plan_A_phi_forward);
+		fftw_execute(plan_phi_h_forward);
+		fftw_execute(plan_phi_q_forward);
+		fftw_execute(plan_phi_4_forward);
+		
+		E = (1.0 / (M * M)) * (0.5 * A_phi_fft[0][0] - (tau / 2.0) * phi_q_fft[0][0] - (gamma / 3.0) * phi_h_fft[0][0] + (1.0 / 4.0) * phi_4_fft[0][0]);
+		
+		printf("M: %d, iterations: %d, time: %.3f s, error: %.3e, energy: %.6e\n",
+		M, n, cpu_time_used, error, E);
+		
+		fftw_destroy_plan(plan_phi_q_forward);
+		fftw_destroy_plan(plan_phi_h_forward);
+		fftw_destroy_plan(plan_A_phi_forward);
+		fftw_destroy_plan(plan_phi_backward);
+		fftw_destroy_plan(plan_phiold_backward);
+		fftw_destroy_plan(plan_A_phi_backward);
+		fftw_destroy_plan(plan_phi_4_forward);
+		
+		fftw_free(phi);
+		fftw_free(phi_fft);
+		fftw_free(phiold);
+		fftw_free(phiold_fft);
+		fftw_free(phi_q);
+		fftw_free(phi_q_fft);
+		fftw_free(phi_h);
+		fftw_free(phi_h_fft);
+		fftw_free(A_phi);
+		fftw_free(A_phi_fft);
+		fftw_free(phi_4);
+		fftw_free(phi_4_fft);
+		
+		free(kx);
+		free(ky);
+	}
+	\end{lstlisting}
+\end{appendices}
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

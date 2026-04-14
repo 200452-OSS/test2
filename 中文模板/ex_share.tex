@@ -1,0 +1,86 @@
+
+%%% CJKutf8 安装: 
+%%% sudo apt-get -y install texlive-full latex-cjk-all
+%%% sudo apt-get -y install latex-cjk-*
+
+%%% 加载库;
+\usepackage{CJKutf8} % 中文字体;
+\usepackage{latexsym,amsmath,amssymb} % 数学公式;
+\usepackage{tabu} % 表格;
+\usepackage{graphicx} % 画图; 
+\usepackage{bm} % 粗体; 
+\usepackage{color} % 颜色; 
+\usepackage{enumerate} % 数字排序;
+\usepackage{listings} % 代码;
+\usepackage{cite} % 文献
+\usepackage{hyperref}
+
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+ 
+\lstset{
+    breaklines=true,    
+    captionpos=b,
+    numbersep=5pt,
+    showspaces=false,
+    showtabs=false,
+    tabsize=4,
+    columns=fixed,       
+    basicstyle=\footnotesize,
+    breakatwhitespace=false,
+    numbers=left,                                   % 在左侧显示行号
+    keepspaces=false,                               % true 多空出一行;
+    frame=none,                                     % 不显示背景边框
+    backgroundcolor=\color{backcolour},             % 设定背景颜色
+    commentstyle=\color{codegreen},                 % 设置代码注释的格式
+    keywordstyle=\color{magenta},                   % 设定关键字颜色
+    numberstyle=\tiny\color{codegray},              % 设定行号格式
+    stringstyle=\color{codepurple},                 % 设置字符串格式
+    showstringspaces=false,                         % 不显示字符串中的空格
+%    language=Matlab                                 % 设置语言
+}
+
+
+
+%%% 设置布局;
+\headsep=4mm\headheight=6mm\topmargin=-10pt
+\oddsidemargin=0pt\evensidemargin=0pt
+\textheight=225truemm\textwidth=160truemm
+
+
+%%% 定义;
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\newcommand{\ep}{\hfill\rule{0.15cm}{0.35cm}\vskip 0.3cm}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}{定义}[section]
+\newtheorem{corollary}{\hspace{0.6cm}推论}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{example}{例}[section]
+\newtheorem{proposition}{命题}[section]
+\newtheorem{property}{性质}[section]
+\newtheorem{remark}{注}[section]
+\newtheorem{exercise}{习题}[section]
+\newtheorem{question}{问题}[section]
+
+%%% 中文摘要名;
+\renewcommand{\abstractname}{摘要}
+
+
+%%% 定义环境;
+\newenvironment{blackbox}[1][~~~~]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}]}{\ep\end{trivlist}}
+\newenvironment{proof}[1][证明]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}]}{\ep\end{trivlist}}
+
+%%% 编号关联章节;
+\numberwithin{equation}{section}
+
+%%% Roman number;
+%\newcounter{RomanNumber}
+%\newcommand{\MyRoman}[1]{\setcounter{RomanNumber}{#1}\Roman{RomanNumber}}
+

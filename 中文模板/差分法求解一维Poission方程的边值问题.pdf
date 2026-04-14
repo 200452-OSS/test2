@@ -1,0 +1,180 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%		  second version: Oct.26 2019               %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+
+\input{ex_share}
+
+
+\begin{document}
+\begin{CJK}{UTF8}{gkai}
+\abovedisplayskip=5.8pt plus 1pt minus 3pt
+\belowdisplayskip=5.8pt plus 1pt minus 3pt
+\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+
+\baselineskip 18pt
+
+
+\title{差分法求解一维Poission方程的边值问题}
+
+\author{彭立涛 }
+
+\date{\today}
+%\date{2019.10.26}
+
+\maketitle
+\footnotetext{湘潭大学数学与计算科学学院}
+
+%\tableofcontents
+%\newpage
+
+%\begin{abstract}
+%	这里是对文章的简介.
+%\end{abstract}
+
+%% Example about tables and figures;
+%\input{Example}
+
+\section{题目}
+(差分法)求解一维泊松方程的边值问题
+\begin{equation}
+	\begin{cases}
+		-u'' = \sin x, & x \in (0, 2\pi), \\
+		u(0) = u(2\pi) = 1,
+	\end{cases}
+	\label{eq:1.1}
+\end{equation}
+其中精确解为:$u^{*}=sinx+1$.\\
+依次取$N=4,8,16,32,64$,以步长$h=\frac{2\pi}{N}$作部分,计算$N=4,8,16,32,64$时的$\|u-u^{*}\|_{\infty}$,并算出误差阶,其中$u$是数值解.
+\section{求解过程}
+$\textcircled{1}$区域离散化：将[0,2$\pi$]分成N等分,$h=\frac{2\pi}{N}$,$x_{i}=a+ih$,$i=0,1,\cdots,N$.\\
+$\textcircled{2}$微分算子离散化：由泰勒公式知
+\begin{equation}
+	u(x_{i}+h)=u(x_{i})+u^{'}(x_{i})h+\frac{u^{''}(x_{i})}{2!}h^{2}+\frac{u^{'''}(x_{i})}{3!}h^3+\frac{u^{(4)}(x_{i})}{4!}h^{4}+o(h^{5}).
+	\label{eq:2.1}
+\end{equation}
+\begin{equation}
+	u(x_{i}-h)=u(x_{i})-u^{'}(x_{i})h+\frac{u^{''}(x_{i})}{2!}h^{2}-\frac{u^{'''}(x_{i})}{3!}h^3+\frac{u^{(4)}(x_{i})}{4!}h^{4}+o(h^{5}).
+\end{equation}
+
+联立方程得:
+\begin{equation}
+	-\left(\frac{u(x_{i - 1}) - 2u(x_i) + u(x_{i + 1})}{h^2}\right) = u^{''}(x_{i})+R_{i}(u), \quad i = 1, 2, \cdots, N - 1.
+	\label{eq:2.3}
+\end{equation}.
+
+舍去$R_{i}(u)$,记$u_{i}$为$u(x_{i})$的近似值,则得到逼近方程的差分方程:
+\begin{equation}
+	-\frac{u_{i - 1} - 2u_{i} + u_{i + 1}}{h^{2}} = f(x_{i}),\quad i=1,2,\cdots,N-1.
+	\label{eq:2.4}
+\end{equation}
+
+其中$f(x_{i})= sin(x_{i}),i=1,2,\cdots,N-1$。差分方程当$i=1,2,\cdots,N-1$成立,加上
+
+边值条件$u_{0}=1,u_{N}=1$,就得到关于$u_{i}$的线性方程组,有$N-1$个方程$N-1$个未知
+
+数,写成矩阵向量形式:
+
+$$\boldsymbol{A} = 
+\begin{pmatrix}
+	-2 & 1 & 0 & 0 & \cdots & 0 & 0 & 0 \\
+	1 & -2 & 1 & 0 & \cdots & 0 & 0 & 0 \\
+	0 & 1 & -2 & 1 & \cdots & 0 & 0 & 0 \\
+	\vdots & \vdots & \vdots & \ddots & \vdots & \vdots & \vdots & \vdots \\
+	0 & 0 & 0 & 0 & \cdots & 1 & -2 & 1 \\
+	0 & 0 & 0 & 0 & \cdots & 0 & 1 & -2
+\end{pmatrix},
+\boldsymbol{u} = (u_1, u_2, \cdots, u_{N - 1})^{\mathrm{T}}$$
+$$\boldsymbol{b}=(b_{1},b_{2},\cdots,b_{N-1})^{\mathrm{T}}=(-h^2sin(x_{1})-1,-h^2sin(x_{2}),\cdots,-h^2sin*(x_{N-1})-1)$$
+
+所以矩阵表达式为:$$\boldsymbol{Au}=\boldsymbol{b}$$
+$\textcircled{3}$离散化方程组求解：因为$\boldsymbol{A}$为三对角矩阵,且$\boldsymbol{A}$的顺序主子式都不为零,所以$\boldsymbol{LU}$分
+
+解唯一,可用追赶法求解方程组.
+
+先对$\boldsymbol{A}$进行$\boldsymbol{LU}$分解,其中$\boldsymbol{L}$为单位下三角矩阵,$\boldsymbol{U}$为上三角矩阵.
+$$\boldsymbol{A} =\boldsymbol{LU}=\begin{pmatrix}
+	1 & 0 & 0 & \cdots & 0 & 0 \\
+    \l_{2} & 1 & 0 & \cdots & 0 & 0 \\
+    0 & \l_{3} & 1 & \cdots & 0 & 0 \\
+    \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\
+    0 & 0 & 0 & \cdots & 1 & 0 \\
+    0 & 0 & 0 & \cdots & l_{N-1} & 1
+\end{pmatrix}
+\begin{pmatrix}
+	\alpha_{1} & 1 & 0 & \cdots & 0 & 0 \\
+	0 & \alpha_{2} & 1 & \cdots & 0 & 0 \\
+	0 & 0 & \alpha_{3} & \cdots & 0 & 0 \\
+	\vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\
+	0 & 0 & 0 & \cdots & \alpha_{N-2} & 1 \\
+	0 & 0 & 0 & \cdots & 0 & \alpha_{N-1}
+\end{pmatrix}.$$
+
+其中$\alpha_{1}=-2,l_{i}=\frac{1}{\alpha_{i-1}},\alpha_{i}=-2-l_{i},\quad i=2,3,\cdots,N-1$.
+
+因为$\boldsymbol{Au}=\boldsymbol{b}$的解等价于$\boldsymbol{Ly}=\boldsymbol{b}$和$\boldsymbol{Uu}=\boldsymbol{y}$,其中$\boldsymbol{y}=(y_{1},y_{2},\cdots,y_{N-1})^{\mathrm{T}}$,所以
+
+解方程组 $\boldsymbol{Ly = b}$：
+\[
+y_1 = b_{1}=1, y_{i}=b_{i}-l_{i}y_{i-1},\quad i=2,3,\cdots,N-1.
+\]
+
+解方程组 $\boldsymbol{Uu = y}$：
+\[
+u_{N-1} = \frac{y_{N-1}}{\alpha_{N-1}}, \quad u_i = \frac{b_i - y_{i + 1}}{\alpha_{i}},\quad i = 2, 3, \cdots, N-2.
+\]
+
+\section{数值结果}
+记误差为
+\[
+E = Ch^{p},
+\]
+对两边取对数
+\[
+\ln(E)=p\ln(h)+C.
+\]
+\(p\) 为上式的斜率,对函数区间 \([0,2\pi]\) 做等距剖分 \(N_1\) 和 \(N_2\),相应的步长分别为 \(\frac{2\pi}{N_1}\),\(\frac{2\pi}{N_2}\),则
+\[
+p = -\frac{\ln(E_1/E_2)}{\ln(N_1/N_2)}.
+\]
+计算 $N=4,8,16,32,64$时的$\|u-u^{*}\|_{\infty}$及误差阶的图表：
+	
+	\begin{table}[htbp]
+				\centering
+		\caption{\(\|u^* - u\|_{\infty}\) 与 \(p\) 关于 \(N\) 的图表.}
+		\label{tab:error_convergence}
+		\begin{tabular}{|c|c|c|}
+			\hline
+			\( N \) & \(\|u^* - u\|_{\infty}\) & \( p \) \\
+			\hline
+			4    & 2.337006e-001 &        \\
+			\hline
+			8    & 5.302929e-002 & 2.1398 \\
+			\hline
+			16   & 1.295075e-002 & 2.0337 \\
+			\hline
+			32   & 3.218964e-003 & 2.0083 \\
+			\hline
+			64   & 8.035777e-004 & 2.0012    \\
+			\hline
+		\end{tabular}
+	\end{table}
+%\section*{致谢} 
+%%% 附录;
+%\begin{appendix}
+%\end{appendix}
+
+%\cite{Parsons2012}
+%\bibliography{ref}
+%\bibliographystyle{unsrt}
+
+
+\end{CJK}
+\end{document}
+

@@ -1,0 +1,6 @@
+﻿  源.cpp
+C:\Users\admin\Desktop\visual studio 文件\第7题\第7题\源.cpp(14,47): warning C4244: “参数”: 从“double”转换到“size_t”，可能丢失数据
+C:\Users\admin\Desktop\visual studio 文件\第7题\第7题\源.cpp(15,48): warning C4244: “参数”: 从“double”转换到“size_t”，可能丢失数据
+C:\Users\admin\Desktop\visual studio 文件\第7题\第7题\源.cpp(25,43): warning C4244: “参数”: 从“double”转换到“int”，可能丢失数据
+C:\Users\admin\Desktop\visual studio 文件\第7题\第7题\源.cpp(45,12): warning C4477: “printf”: 格式字符串“%d”需要类型“int”的参数，但可变参数 4 拥有了类型“double”
+  第7题.vcxproj -> C:\Users\admin\Desktop\visual studio 文件\第7题\x64\Debug\第7题.exe

@@ -1,0 +1,466 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{NEB-GAD-SPM 方法求解鞍点问题}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{问题描述}
+		考虑二维势能函数：
+		\begin{equation}
+			V(x_1, x_2) = (1 - x_1^2 - x_2^2)^2 + \frac{x_1^2}{x_1^2 + x_2^2}
+		\end{equation}
+		该函数具有两个极小值点$M_1(0,-1)$和$M_2(0,1)$, 两个鞍点$S_1(1,0)$和$S_2(-1,0)$.最小能量路径满足$x_1^2 + x_2^2 = 1$, 而原点$(0,0)$为函数奇点.
+	\section{理论方法}
+
+\subsection{寻径法(NEB)}
+寻径法（NEB）方法通过离散化初始状态与最终状态之间的路径, 构建弹性带模型. 该方法的核心思想是寻找两个极小值点间的最短路径, 路径上的能量最大值点即为鞍点. 弹性带离散为$N$个节点$R_i=(x_i,y_i)$, 每个节点受地形梯度力和弹簧弹力的共同作用.
+计算鞍点$S_1$时选取的初始路径为
+\begin{equation}
+	\boldsymbol{R}_i = \left[ 0.1\cos\theta_i,\  \sin\theta_i \right]^T \quad i=1,2,\cdots,N
+	\label{eq:initial_path}
+\end{equation}
+其中 $\theta_i = -\dfrac{\pi}{2} + \dfrac{i-1}{N-1}\pi$（$\theta_i \in \left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$）, 离散为$N$个点. 边界条件固定两端节点
+\begin{equation}
+	\boldsymbol{R}_1 = [0, -1]^T, \quad \boldsymbol{R}_N = [0, 1]^T
+	\label{eq:boundary}
+\end{equation}
+两端点始终保持不变, 仅中间节点参与迭代更新.
+弹性带方向由相邻节点位置确定:
+\begin{equation}
+	\boldsymbol{\tau}_i = \frac{\boldsymbol{R}_{i+1} - \boldsymbol{R}_{i-1}}{\|\boldsymbol{R}_{i+1} - \boldsymbol{R}_{i-1}\|_2}
+	\label{eq:tau}
+\end{equation}
+节点受到的弹簧力来自前后相邻节点
+\begin{equation}
+	\boldsymbol{F}_{\text{spring}} = k\left[ (\boldsymbol{R}_{i+1} - \boldsymbol{R}_i) + (\boldsymbol{R}_{i-1} - \boldsymbol{R}_i) \right]
+	\label{eq:f_spring}
+\end{equation}
+其中$k$为弹性系数. 弹簧力沿弹性带方向的分量为
+\begin{equation}
+	\boldsymbol{F}_{\text{spring}}^{\parallel} = \left( \boldsymbol{F}_{\text{spring}} \cdot \boldsymbol{\tau}_i \right) \boldsymbol{\tau}_i
+	\label{eq:f_spring_parallel}
+\end{equation}
+梯度产生的真实力为
+\begin{equation}
+	\boldsymbol{F}_{\text{true}} = -\nabla V(x_1,x_2)
+	\label{eq:f_true}
+\end{equation}
+其沿弹性带方向的分量为
+\begin{equation}
+	\boldsymbol{F}_{\text{true}}^{\parallel} = \left( \boldsymbol{F}_{\text{true}} \cdot \boldsymbol{\tau}_i \right) \boldsymbol{\tau}_i
+	\label{eq:f_true_parallel}
+\end{equation}
+垂直方向分量为
+\begin{equation}
+	\boldsymbol{F}_{\text{true}}^{\perp} = \boldsymbol{F}_{\text{true}} - \boldsymbol{F}_{\text{true}}^{\parallel}
+	\label{eq:f_true_perp}
+\end{equation}
+节点总合力为
+\begin{equation}
+	\boldsymbol{F} = \boldsymbol{F}_{\text{spring}}^{\parallel} + \boldsymbol{F}_{\text{true}}^{\perp}
+	\label{eq:f_total}
+\end{equation}
+位置迭代更新公式为
+\begin{equation}
+	\boldsymbol{R}_i^{(k+1)} = \boldsymbol{R}_i^{(k)} + \alpha \boldsymbol{F}
+	\label{eq:update}
+\end{equation}
+其中 $\alpha$ 为迭代步长.
+收敛判据为节点受力范数小于设定容差 $\epsilon$
+\begin{equation}
+	\max_{i} \|\boldsymbol{F}_i\|_2 < \epsilon
+	\label{eq:convergence}
+\end{equation}
+收敛后, 利用三次样条插值求鞍点.计算路径上每个点的弧长参数 $s_i$ 和能量值 $E_i$
+\begin{align}
+	s_1 &= 0 \\
+	s_i &= s_{i-1} + \|R_i - R_{i-1}\|, \quad i = 2, \ldots, N \\
+	E_i &= V(R_i), \quad i = 1, \ldots, N
+\end{align}
+对每个相邻点对 $(i, i+1)$,计算端点处的能量导数
+\begin{align}
+	\left.\frac{dE}{ds}\right|_{s_i} &= \nabla V(R_i) \cdot \tau_i  \\
+	\left.\frac{dE}{ds}\right|_{s_{i+1}} &= \nabla V(R_{i+1}) \cdot \tau_{i+1} 
+\end{align}
+其中 $\tau_i$ 和 $\tau_{i+1}$ 分别是点 $i$ 和 $i+1$ 处的切线方向单位向量.构建三次样条函数
+\begin{align}
+	E(s) &= a(s-s_i)^3 + b(s-s_i)^2 + c(s-s_i) + d 
+\end{align}
+满足边界条件
+\begin{align}
+	E(s_i) &= E_i  \\
+	E(s_{i+1}) &= E_{i+1}  \\
+	E'(s_i) &= \left.\frac{dE}{ds}\right|_{s_i}  \\
+	E'(s_{i+1}) &= \left.\frac{dE}{ds}\right|_{s_{i+1}} 
+\end{align}
+求解系数 $a$, $b$, $c$, $d$
+\begin{align}
+	d &= E_i  \\
+	c &= \left.\frac{dE}{ds}\right|_{s_i}  \\
+	b &= \frac{3(E_{i+1}-E_i)}{h^2} - \frac{2\left.\frac{dE}{ds}\right|_{s_i} + \left.\frac{dE}{ds}\right|_{s_{i+1}}}{h}  \\
+	a &= \frac{\left.\frac{dE}{ds}\right|_{s_i} + \left.\frac{dE}{ds}\right|_{s_{i+1}}}{h^2} - \frac{2(E_{i+1}-E_i)}{h^3} 
+\end{align}
+其中 $h = s_{i+1} - s_i$.求解能量极大值点,求导数为零的点
+\begin{align}
+	E'(s) &= 3a(s-s_i)^2 + 2b(s-s_i) + c = 0 
+\end{align}
+解二次方程,得到候选点 $s^*$ 验证二阶导数
+\begin{align}
+	E''(s^*) &= 6a(s^*-s_i) + 2b < 0 
+\end{align}
+计算候选鞍点坐标,通过线性插值计算坐标
+\begin{align}
+	R^* &= R_i + \frac{s^*-s_i}{h}(R_{i+1}-R_i)  \\
+	E^* &= E(s^*) 
+\end{align}
+比较所有候选鞍点的能量值,选择能量最高的点作为最终鞍点
+\begin{align}
+	\text{saddle\_point} &= \arg\max E^* 
+\end{align}
+	\subsection{最缓上升动力学(GAD)}
+	最缓上升动力学（GAD）的核心思想是通过构造虚拟动力学系统, 将鞍点转化为该系统的稳定平衡点, 其理论框架依赖于 Hessian 矩阵的特征分解. 设 \( v(R) \) 为 Hessian 矩阵对应于最小特征值的特征向量（即最缓上升方向）, 则该向量满足特征方程
+	\begin{equation}
+		H(V(R))v(R) = \lambda v(R)
+	\end{equation}
+	其中 \( \lambda \) 为 Hessian 矩阵的最小特征值, \( R \) 表示系统的位置向量.\\
+	基于上述特征向量, 可构建位置更新方程, 梯度 \(\nabla V(R)\) 可分解为沿 \(v\) 方向的投影和垂直于 \(v\) 方向的分量
+	\begin{align}
+		\nabla V(R) &= \frac{(\nabla V(R) \cdot v)}{(v \cdot v)} v+ \left(\nabla V(R) - \frac{(\nabla V(R) \cdot v)}{(v \cdot v)} v\right)
+	\end{align}
+	沿 \(v\) 方向的运动为 \(- \nabla V(R)\) 的投影
+	\begin{align}
+		- \frac{(\nabla V(R) \cdot v)}{(v \cdot v)} v
+	\end{align}
+	这会导致沿 \(v\) 方向"下降"（与鞍点的不稳定方向冲突）。为了让轨迹沿 \(v\) 方向"上升"，需要将该分量反转，即改为
+	\begin{align}
+		+ \frac{(\nabla V(R) \cdot v)}{(v \cdot v)} v
+	\end{align}
+	垂直于 \(v\) 的分量仍保持"下降"特性，因此整体 \(\frac{dR}{dt}\) 为
+	\begin{align}
+		\frac{dR}{dt} &= - \left(\nabla V(R) - \frac{(\nabla V(R) \cdot v)}{(v \cdot v)} v\right) + \frac{(\nabla V(R) \cdot v)}{(v \cdot v)} v
+	\end{align}
+	化简后得到
+	\begin{align}
+		\frac{dR}{dt} &= - \nabla V(R) + 2 \cdot \frac{(\nabla V(R) \cdot v)}{(v \cdot v)}
+	\end{align}
+	$\frac{dR}{dt}$ 其物理意义是：在垂直于 \(v\) 的方向保持最速下降，在 \(v\) 方向反转运动方向（从下降变为上升）。
+	\begin{equation}
+		\frac{dR}{dt} = -\nabla V(R) + 2\frac{\langle v(R), \nabla V(R) \rangle}{\langle v(R), v(R) \rangle}v(R)
+	\end{equation}
+	为确保方向向量 \( v(R) \) 始终跟踪 Hessian 矩阵的最小特征方向, 需引入方向向量的动态演化方程, 通过该方程消除非最小特征方向的干扰
+	\begin{equation}
+		\frac{dv}{dt}\bigg|_{(R)} = -H(V(R))v(R) + \frac{\langle v(R), H(V(R))v(R) \rangle}{\langle v(R), v(R) \rangle}v(R)
+	\end{equation}
+	GAD的收敛需同时满足梯度与方向向量变化率的精度要求, 收敛条件定义为梯度范数与方向向量时间导数范数之和小于预设容差 \( \epsilon \)
+	\begin{equation}
+		\|\nabla V(R)\| + \left\|\frac{dv}{dt}\right\| < \epsilon
+	\end{equation}
+	在实际计算中, 容差 \( \epsilon \) 通常取 \( 10^{-4}  \), 以平衡计算精度与效率.\\
+	
+	
+	\subsection{弹簧对方法(SPM)}
+	弹簧对方法（SPM）通过模拟由弹簧连接的双质点系统在势能面上的协同运动, 将鞍点搜索转化为质点动力学问题, 其核心是通过弹簧系统实现对最小能量路径 MEP 的跟踪. 首先定义弹簧方向向量 \( v_s \) 与实际长度 \( d_s \) , \( R_1 \) 和 \( R_2 \) 分别为两个质点的位置向量.
+	\begin{equation}
+		v_s = R_2 - R_1, \quad d_s = \|R_2 - R_1\|_2
+	\end{equation}
+	弹簧力的作用是维持两质点间的路径张力, 避免搜索过程中路径断裂或重叠, 其表达式基于胡克定律.\( l_s \) 为弹簧的目标长度, 通常取初始路径长度的1.2-1.5倍, 以预留足够的拉伸空间;
+	\begin{equation}
+		F_s(R_1) = (d_s - l_s)\frac{v_s}{d_s}, \quad F_s(R_2) = (d_s - l_s)\frac{R_1 - R_2}{d_s}
+	\end{equation}
+	为实现对 MEP 的定向跟踪, 需将质点所受的负梯度力 \( F_{\text{true}} \)分解为平行于弹簧方向的分量 \( F_{\parallel} \) 与垂直于弹簧方向的分量 \( F_{\perp} \). 其中平行分量主导沿路径的能量爬升, 垂直分量主导向 MEP 的收敛, 平行分量的定义为
+	\begin{equation}
+		F_{\parallel}(R_i) = \left\langle F_{\text{true}}(R_i), \frac{v_s}{d_s} \right\rangle \frac{v_s}{d_s}
+	\end{equation}
+	垂直分量则通过负梯度力减去平行分量得到, 其表达式为
+	\begin{equation}
+		F_{\perp}(R_i) = F_{\text{true}}(R_i) - F_{\parallel}(R_i)
+	\end{equation}
+	SPM 的动力学过程分为漂流与攀爬两个阶段, 漂流阶段的核心是引导质点向MEP收敛, 并使弹簧方向与 MEP 切线对齐, 其位置更新方程为
+	\begin{equation}
+		\frac{dR_i}{dt} = \alpha_1 F_{\perp}(R_i) + \alpha_2 F_s(R_i)
+	\end{equation}
+	参数 \( \alpha_1 \) 控制垂直于弹簧方向的梯度下降步长, 参数 \( \alpha_2 \) 用于控制漂移过程中弹簧力的作用强度, 为确保弹簧力不会主导梯度力, 应将其设置为 \( \alpha_2 \leqslant \alpha_1 \).\\
+	设 \( R_i^{(n)} \)（\( i=1,2 \)）表示经过 \( n \) 次漂移迭代后弹簧对中粒子的位置. 取时间步长为 \( \Delta t \), 单次漂移更新公式为
+	\begin{equation}
+		R_i^{(n+1)} = R_i^{(n)} + \Delta t \left[ \alpha_1 F^\perp\left(R_i^{(n)}\right) + \alpha_2 F^s\left(R_i^{(n)}\right) \right]
+	\end{equation}
+	为简化计算, 我们将时间步长 \( \Delta t \) 设为1. 此时, 漂移过程的迭代格式可表示为
+	\begin{equation}
+		R_i^{(n+1)} = R_i^{(n)} + \alpha_1 F^\perp\left(R_i^{(n)}\right) + \alpha_2 F^s\left(R_i^{(n)}\right)
+	\end{equation}
+	漂移动力学过程的终止条件为: 弹簧对中两个粒子所受梯度垂直分量的绝对值最大值小于预设小正数 \( \epsilon_1 \), 或迭代次数达到最大漂移步数 \( n^{(d)} \), 即当 
+	\begin{equation}
+		\max\left\{ \left| F^\perp\left(R_1^{(n)}\right) \right|, \left| F^\perp\left(R_2^{(n)}\right) \right| \right\} < \epsilon_1 
+	\end{equation}	
+	当弹簧对收敛至 MEP 后, 系统进入攀爬阶段, 该阶段通过平行分量驱动质点沿 MEP 切线向鞍点演化, 攀爬阶段的位置更新方程为
+	\begin{equation}
+		\frac{dR_i}{dt} = -\alpha_3 F_{\parallel}(R_i)
+	\end{equation}
+	式中 \( \alpha_3 \) 控制沿弹簧方向的梯度上升步长.\\
+	设 \( R_i^{(*)} \)（\( i=1,2 \)）表示第 \( m \) 次漂移-爬升循环中漂移过程结束后弹簧对的粒子位置. 基于该位置, 单次爬升更新公式为
+	\begin{equation}
+		R_i^{(m)} = R_i^{(*)} - \alpha_3 F^\parallel\left(R_i^{(*)}\right)
+	\end{equation}
+	SPM 的收敛条件定义为两质点所受地形力范数的最小值小于预设容差 \( \epsilon_2 \):
+	\begin{equation}
+		\min\left\{|F_{\text{true}}(R_1)|, |F_{\text{true}}(R_2)|\right\} < \epsilon_2
+	\end{equation}
+	 当满足该条件时, 弹簧对收敛至鞍点, 且弹簧方向与鞍点处对应 Hessian 矩阵负特征值的特征向量对齐, 可通过沿该不稳定模式扰动并梯度下降, 进一步获取精确的 MEP.
+	
+	\section{伪代码}
+	\begin{algorithm}[H]
+		\caption{NEB方法}
+		\label{alg:neb}
+		\begin{algorithmic}[1]
+			\Require 势能函数 $V(x_1, x_2) = (1 - x_1^2 - x_2^2)^2 + \frac{x_1^2}{x_1^2 + x_2^2}$
+			\State 梯度函数 $dxV(x_1, x_2), dyV(x_1, x_2)$
+			\State 弹性系数 $k = 8.0$,学习率 $\alpha = 0.01$
+			\State 收敛阈值 $tol = 10^{-8}$,最大迭代 $N_{\max} = 5000$
+			\State 路径点数 $N = 32$
+			\Ensure 优化路径 $R_{\text{result}}$,鞍点坐标 $\text{saddle\_point}$
+			
+			\State 初始化上半圆路径 $R \gets \text{初始路径连接}(0,-1)$ 和 $(0,1)$
+			\For{$iter = 1$ \textbf{to} $N_{\max}$}
+			\State $max\_force \gets 0$
+			\For{$i = 2$ \textbf{to} $N-1$}
+			\State 计算切线方向 $\tau \gets \frac{R_{i+1} - R_{i-1}}{\|R_{i+1} - R_{i-1}\|}$
+			\State 计算势能梯度 $F_{\text{true}} \gets [dxV(R_i), dyV(R_i)]$
+			\State 分解力：$F_{\parallel} \gets (F_{\text{true}} \cdot \tau) \tau$,$F_\perp \gets F_{\text{true}} - F_{\parallel}$
+			\State 计算弹力 $F_{\text{spring}} \gets k (\|R_{i+1} - R_i\| - \|R_i - R_{i-1}\|) \tau$
+			\State 更新合力 $F_i \gets F_{\text{spring}} - F_\perp$
+			\State 记录最大垂向力 $max\_force \gets \max(max\_force, \|F_\perp\|)$
+			\EndFor
+			\If{$max\_force < tol$}
+			\State 退出循环
+			\EndIf
+			\State 更新路径：$R_i \gets R_i + \alpha F_i$（内部点）
+			\EndFor
+			
+			\State 计算路径点能量 $E_i \gets V(R_i)$
+			\State 计算弧长参数 $s$
+			\For{每个相邻点对 $(i, i+1)$}
+			\State 计算端点导数 $dE/ds$
+			\State 构建三次样条 $E(s) = as^3 + bs^2 + cs + d$
+			\State 求解 $dE/ds = 0$ 的根
+			\If{存在二阶导负值点}
+			\State 记录候选鞍点
+			\EndIf
+			\EndFor
+			\State 选取最高能量点作为鞍点 $\text{saddle\_point}$
+			
+		\end{algorithmic}
+	\end{algorithm}
+	
+	\begin{algorithm}
+		\caption{GAD 方法}
+		\label{alg:gad}
+		\begin{algorithmic}[1]
+			\Require
+			\State $n$: 最大迭代次数
+			\State $\tau$: 时间步长
+			\State $\text{tol}$: 收敛容差
+			\State $V$: 势能函数及其导数函数($dxV$, $dyV$, $dxxV$, $dyyV$, $dxyV$, $dyxV$)
+			\Ensure
+			\State $\text{x}$: 鞍点位置
+			\State $\text{M}$: 收敛路径
+			\State $\text{converged}$: 收敛标志
+			\Function{GAD}{$n$, $\tau$, $\text{tol}$}
+			\State 初始化位置 $\text{x} \gets$ 随机点($\|\text{x}\| \geq 0.1$)
+			\State 初始化方向向量 $\text{v} \gets$ 随机向量并归一化
+			\State 初始化轨迹集合 $\text{M} \gets \emptyset$
+			\State $\text{converged} \gets \text{false}$
+			\For{$i \gets 1$ \textbf{to} $n$}
+			\State 计算梯度 $\nabla V \gets [dxV(x_1, x_2); dyV(x_1, x_2)]$
+			\State 计算 $\alpha \gets (\nabla V^T \text{v}) / (\text{v}^T \text{v} + \epsilon)$ \Comment{避免除零}
+			\State 更新位置 $\text{x} \gets \text{x} + \tau (2\alpha \text{v} - \nabla V)$
+			\If{$\text{x}$ 无效（包含 NaN 或 Inf）}
+			\State 重置 $\text{x} \gets$ 新随机点($\|\text{x}\| \geq 0.1$)
+			\State 重置 $\text{v} \gets$ 随机向量并归一化
+			\State 记录轨迹 $\text{M} \gets \text{M} \cup \{\text{x}\}$
+			\State \textbf{continue}
+			\EndIf
+			\State 构造 Hessian 矩阵 $H \gets \begin{bmatrix} dxxV(x) & dxyV(x) \\ dyxV(x) & dyyV(x) \end{bmatrix}$
+			\State 计算 Hessian 方向量 $H\text{v} \gets H \text{v}$
+			\State 计算 $\beta \gets (\text{v}^T H\text{v}) / (\text{v}^T \text{v} + \epsilon)$
+			\State 更新方向 $\text{v} \gets \text{v} + \tau (\beta \text{v} - H\text{v})$
+			\State 归一化方向向量 $\text{v} \gets \text{v} / \|\text{v}\|$
+			\State 记录轨迹 $\text{M} \gets \text{M} \cup \{\text{x}\}$
+			\State 计算收敛判据 $\delta \gets \|\nabla V\| + \|\beta \text{v} - H\text{v}\|$
+			\If{$\delta < \text{tol}$}
+			\State $\text{converged} \gets \text{true}$
+			\State \textbf{break}
+			\EndIf
+			\If{$i \mod 1000 = 0$}
+			\State 输出迭代进度信息
+			\EndIf
+			\EndFor
+			\State \Return $(\text{x}, \text{M}, \text{converged})$
+			\EndFunction
+		\end{algorithmic}
+	\end{algorithm}
+\begin{algorithm}
+	\caption{SPM 方法}
+	\label{alg:spm}
+	\begin{algorithmic}[1]
+		\Require
+		\State $N, N_{\text{drift}}, \alpha_1, \alpha_2, \alpha_3, l_s, \epsilon_1, \epsilon_2, V, \nabla V$
+		\Ensure
+		\State $\text{saddle\_point}, \text{path}$
+		\Function{SPM}{}
+		\State 初始化端点 $X_1 \gets [0; -1]$, $X_2 \gets X_1 + r[\cos\theta; \sin\theta]$
+		\State $\text{path} \gets [X_1^T; X_2^T]$
+		\For{$i \gets 1$ \textbf{to} $N$}
+		\For{$j \gets 1$ \textbf{to} $N_{\text{drift}}$}
+		\State 计算弦方向 $v_s \gets X_2 - X_1$, $d_s \gets \|v_s\|$
+		\State $v_{s,\text{unit}} \gets v_s / d_s$ (若 $d_s > 0$)
+		\State 计算力 $F_1 \gets -\nabla V(X_1)$, $F_2 \gets -\nabla V(X_2)$
+		\State 分解力为平行和垂直分量
+		\State 计算弹簧力 $F_{\text{spring},1}, F_{\text{spring},2}$
+		\State 更新位置 $X_1, X_2$
+		\State $\text{path} \gets [\text{path}; X_1^T; X_2^T]$
+		\If{$\max(\|F_{1,\perp}\|, \|F_{2,\perp}\|) < \epsilon_1$} \textbf{break}
+		\EndIf
+		\EndFor
+		\State 重新计算弦方向
+		\State 计算力并分解为平行分量
+		\State 沿弦方向攀爬 $X_1, X_2$
+		\State $\text{path} \gets [\text{path}; X_1^T; X_2^T]$
+		\If{$\min(\|\nabla V(X_1)\|, \|\nabla V(X_2)\|) < \epsilon_2$} \textbf{break}
+		\EndIf
+		\EndFor
+		\State $\text{saddle\_point} \gets \arg\min(\|\nabla V(X_1)\|, \|\nabla V(X_2)\|)$
+		\State \Return $(\text{saddle\_point}, \text{path})$
+		\EndFunction
+	\end{algorithmic}
+\end{algorithm}
+	
+	\section{数值结果}
+	\subsection{NEB方法计算结果}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{../../Documents/MATLAB/xiangbian/NEB1}
+		\caption{势能面与NEB路径}
+		\label{fig:neb1}
+	\end{figure}
+设定容差 $\epsilon<1e-8$ , 鞍点 \( S_1 \) 计算结果如表 1 所示.
+	
+	\begin{table}[h]
+		\centering
+		\caption{鞍点 \( S_1 \) 计算结果}
+		\label{tab:saddle-point-results}
+		\begin{tabular}{ccccc}
+			\toprule
+			坐标 & \( \|\nabla V \|_2 \) & \( V(S_1) \) & \( \max_{i} \|\boldsymbol{F}_i\|_2 \) & 迭代次数 \\
+			\midrule
+			(0.998717, -0.050648) & 0.10117 & 0.997435 & 9.969345e-09 & 4123 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsection{GAD方法计算结果}
+	
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../Documents/MATLAB/xiangbian/GAD1}
+	\caption{鞍点 \( S_1 \) 计算结果}
+	\label{fig:gad1}
+\end{figure}
+
+	设定容差 $\epsilon<1e-10$ 和 $\tau=0.01$, 鞍点 \( S_1 \) 计算结果如表 1 所示.
+	
+	\begin{table}[h]
+		\centering
+		\caption{GAD计算结果}
+		\label{tab:GAD-results}
+		\begin{tabular}{cccccc}
+			\toprule
+			起始坐标 & 收敛坐标 & \( |S_1 - S_i^*| \)  & \( V(S_1) \) & \( \|\nabla V \|_2 \) & 迭代次数 \\
+			\midrule
+			 (0.27, 0.31) & (1.00,4.82e-11) & 4.84e-11 & 1 & 3.933825e-09 & 1182 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsection{SPM方法计算结果}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../../Documents/MATLAB/xiangbian/SPM1}
+		\caption{势能面与SPM路径}
+		\label{fig:spm1}
+	\end{figure}
+	
+	设定容差 $\epsilon<1e-6$ , 鞍点 \( S_1 \) 计算结果如表 1 所示.
+	
+	\begin{table}[h]
+		\centering
+		\caption{SPM计算结果}
+		\label{tab:SPM-results}
+		\begin{tabular}{ccc}
+			\toprule
+			 收敛坐标 & \( \|\nabla V \|_2 \)  & \( V(S_1) \)   \\
+			\midrule
+			 (1.00, 3.35e-7) & 6.71e-07 & 1  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	
+	
+	
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

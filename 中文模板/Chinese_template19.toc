@@ -1,0 +1,5 @@
+\contentsline {section}{\numberline {1}题目}{2}{section.1}%
+\contentsline {section}{\numberline {2}序参数的傅里叶表示与旋转变换}{2}{section.2}%
+\contentsline {section}{\numberline {3}有限差分格式}{4}{section.3}%
+\contentsline {section}{\numberline {4}数值实验}{6}{section.4}%
+\contentsline {section}{附录}{8}{figure.1}%

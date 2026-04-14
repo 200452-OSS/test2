@@ -1,0 +1,248 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%		  second version: Oct.26 2019               %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+\begin{CJK}{UTF8}{gkai}
+\abovedisplayskip=5.8pt plus 1pt minus 3pt
+\belowdisplayskip=5.8pt plus 1pt minus 3pt
+\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+
+\baselineskip 18pt
+
+
+\title{拟谱法求解一维抛物方程初值问题}
+
+\author{彭立涛}
+
+\date{\today}
+%\date{2019.10.26}
+
+\maketitle
+\footnotetext{湘潭大学数学与计算科学学院}
+
+%\tableofcontents
+%\newpage
+
+%\begin{abstract}
+%	这里是对文章的简介.
+%\end{abstract}
+
+%% Example about tables and figures;
+%\input{Example}
+\renewcommand{\contentsname}{目录} % 修改目录标题
+\tableofcontents
+\newpage
+	\section{问题描述}
+	求解
+	\begin{equation}
+	\begin{cases}
+		u_t = u_{xx}, & x \in [0, 2\pi),\\
+		u(x, 0) = \sin x.
+	\end{cases}
+	\tag{1.1}
+	\label{1.1}
+	\end{equation}
+	精确解为：\( u(x, t) = \sin x e^{-t} \).计算 \( u \) 在 \( t = 1 \) 的近似值,时间方向采用一阶向前差分格式,计算时间方向的误差阶.
+	
+\section{空间离散和傅里叶变换}
+
+将区间 \([0,2\pi)\) 划分为 \(N\) 个等距点,步长 \(\Delta x = \frac{2\pi}{N}\),网格点为 \(x_j = j \Delta x\),\(j = 0,1,\ldots,N-1\).\\
+将解 \(u(x,t)\) 表示为傅里叶级数
+	\begin{equation}
+	u(x_{j},t) = \sum_{k=-N/2}^{N/2-1} \hat{u}_k(t) e^{ikx_{j}}.
+	\tag{2.1}
+	\label{2.1}
+	\end{equation}
+	其中 \(\hat{u}_k(t)\) 是傅里叶系数
+	\begin{equation}
+			\hat{u}_k =\frac{1}{N}\sum_{j = 0}^{N - 1}u(x_{j},t)e^{-ikx_j} .
+			\tag{2.2} 
+			\label{2.2}
+	\end{equation}
+将式 \ref{2.1} 转化为矩阵形式
+\[
+\begin{pmatrix}
+	u(x_{0},t) \\
+	u(x_{1},t) \\
+	u(x_{2},t) \\
+	\vdots \\
+	u(x_{N-1},t)
+\end{pmatrix}
+= 
+\begin{pmatrix}
+	1 & 1 & 1 & \cdots & 1 \\
+	e^{-i\pi} & e^{i(\frac{2\pi}{N}-\pi)} & e^{i(\frac{4\pi}{N}-\pi)} & \cdots & e^{i(\pi - \frac{2\pi}{N})} \\
+	e^{-i2\pi} & e^{i(\frac{4\pi}{N}-2\pi)} & e^{i(\frac{8\pi}{N}-2\pi)} & \cdots & e^{i(2\pi - \frac{4\pi}{N})} \\
+	\vdots & \vdots & \vdots & \ddots & \vdots \\
+	e^{-i(N - 1)\pi} & e^{i((3 - N)\pi - \frac{2\pi}{N})} & e^{i((5 - N)\pi - \frac{4\pi}{N})} & \cdots & e^{i((N - 5)\pi + \frac{4\pi}{N})}
+\end{pmatrix}
+\begin{pmatrix}
+	\hat{u}_{-\frac{N}{2}}(t) \\
+	\hat{u}_{-\frac{N}{2}+1}(t) \\
+	\hat{u}_{-\frac{N}{2}+2}(t) \\
+	\vdots \\
+	\hat{u}_{\frac{N}{2}-1}(t)
+\end{pmatrix}.
+\]
+其中
+\[
+\boldsymbol{A} = 
+\begin{pmatrix}
+	1 & 1 & 1 & \cdots & 1 \\
+	e^{-i\pi} & e^{i(\frac{2\pi}{N}-\pi)} & e^{i(\frac{4\pi}{N}-\pi)} & \cdots & e^{i(\pi - \frac{2\pi}{N})} \\
+	e^{-i2\pi} & e^{i(\frac{4\pi}{N}-2\pi)} & e^{i(\frac{8\pi}{N}-2\pi)} & \cdots & e^{i(2\pi - \frac{4\pi}{N})} \\
+	\vdots & \vdots & \vdots & \ddots & \vdots \\
+	e^{-i(N - 1)\pi} & e^{i((3 - N)\pi - \frac{2\pi}{N})} & e^{i((5 - N)\pi - \frac{4\pi}{N})} & \cdots & e^{i((N - 5)\pi + \frac{4\pi}{N})}
+\end{pmatrix},
+\]
+\[
+\boldsymbol{U(t)}=\begin{pmatrix}u(x_{0},t) & u(x_{1},t) & u(x_{2},t) & \cdots & u(x_{N-1},t)\end{pmatrix}^T,
+\]
+\[
+\boldsymbol{\hat{U}(t)}=\begin{pmatrix}\hat{u}_{-\frac{N}{2}}(t) & \hat{u}_{-\frac{N}{2}+1}(t) & \hat{u}_{-\frac{N}{2}+2}(t) & \cdots & \hat{u}_{\frac{N}{2}-1}(t)\end{pmatrix}^T.
+\]
+就能够得到
+	\begin{equation}
+\boldsymbol{U(t)} =  \boldsymbol{A \hat{U}(t)}
+		\tag{2.3} 
+     \label{2.3}
+\end{equation}
+
+\section{处理空间导数}
+ 在傅里叶空间中,将 \ref{2.1} 代入热方程
+	\begin{equation}
+	\frac{\partial}{\partial t} \left( \sum_{k} \hat{u}_k(t) e^{ikx} \right) = \frac{\partial^2}{\partial x^2} \left( \sum_{k} \hat{u}_k(t) e^{ikx} \right).
+		\tag{3.1} 
+\label{3.1}
+\end{equation}
+对时间和空间导数分别计算
+	\begin{itemize}
+		\item 时间导数: \(\sum_{k} \frac{d\hat{u}_k}{dt} e^{ikx}\).
+		\item 空间二阶导数: \(\sum_{k} \hat{u}_k(t) (-k^2) e^{ikx}\).
+	\end{itemize}
+   因此 \ref{3.1} 式变为
+	\begin{equation}
+	\sum_{k} \frac{d\hat{u}_k}{dt} e^{ikx} = \sum_{k} (-k^2) \hat{u}_k(t) e^{ikx}.
+		\tag{3.2} 
+\label{3.2}
+\end{equation}
+由于傅里叶基函数 \(e^{ikx}\) 在 \([0, 2\pi]\) 上满足正交性
+	\begin{equation}
+	\int_{0}^{2\pi} e^{ikx} e^{-ilx} dx = 2\pi \delta_{kl}.
+		\tag{3.3} 
+\label{3.3}
+\end{equation}
+	其中
+	\[
+	\delta_{kl} = 
+	\begin{cases} 
+		1, & \text{如果 } k = l, \\
+		0, & \text{如果 } k \neq l.
+	\end{cases}
+	\]
+对上述方程两边乘以 \(e^{-ilx}\) 并积分
+	\begin{equation}
+	\int_{0}^{2\pi} \sum_{k} \frac{d\hat{u}_k}{dt} e^{i(k - l)x} dx = \int_{0}^{2\pi} \sum_{k} (-k^2) \hat{u}_k(t) e^{i(k - l)x} dx.
+		\tag{3.4} 
+\label{3.4}
+\end{equation}
+由正交性，只有 \(k = l\) 的项非零
+	\begin{equation}
+	\frac{d\hat{u}_k}{dt} = -k^2 \hat{u}_k(t),
+		\tag{3.5} 
+\label{3.5}
+\end{equation}
+推出
+	\[
+	\frac{d\hat{\boldsymbol{U}}(t)}{dt}=-\boldsymbol{K}\hat{\boldsymbol{U}}(t),
+	\]
+	其中
+	\[
+	\boldsymbol{K}=\begin{pmatrix}
+		\left(-\frac{N}{2}\right)^2 & 0 & 0 & \cdots & 0 \\
+		0 & \left(-\frac{N}{2}+1\right)^2 & 0 & \cdots & 0 \\
+		0 & 0 & \left(-\frac{N}{2}+2\right)^2 & \cdots & 0 \\
+		\vdots & \vdots & \vdots & \ddots & \vdots \\
+		0 & 0 & 0 & \cdots & \left(\frac{N}{2}-1\right)^2
+	\end{pmatrix}.
+	\]
+	
+\section{时间离散（一阶向前差分）}
+将时间导数离散为显式欧拉格式
+	\begin{equation}
+	\frac{u^{n+1}-u^n}{\tau} = u^n_{xx}.
+		\tag{4.1} 
+\label{4.1}
+\end{equation}
+	其中 \(u^n\) 表示 \(t_n = n\tau\) 时刻的解.\\
+结合 \ref{3.5} 式可得
+	\begin{equation}
+	\frac{\hat{u}_k^{n + 1}-\hat{u}_k^{n}}{\tau}=-k^{2}\hat{u}_k^{n}.
+		\tag{4.2} 
+\label{4.2}
+\end{equation}
+	\begin{equation}
+	\hat{u}_k^{n + 1}=\hat{u}_k^{n}-\tau k^{2}\hat{u}_k^{n}=(1 - \tau k^{2})\hat{u}_k^{n}.
+		\tag{4.3} 
+\label{4.3}
+\end{equation}
+将所有模态系数写成向量 \(\boldsymbol{\hat{U}^{n}}\),得到
+	\begin{equation}
+	\hat{\boldsymbol{U}}^{n + 1}=(\boldsymbol{I}-\tau\hat{\boldsymbol{K}})\hat{\boldsymbol{U}}^{n}.
+		\tag{4.4} 
+\label{4.4}
+\end{equation}
+	其中 $I$ 为单位矩阵
+	\[
+	\boldsymbol{\hat{U}^n} = \left(\hat{u}_{-\frac{N}{2}}^n, \hat{u}_{-\frac{N}{2}+1}^n, \hat{u}_{-\frac{N}{2}+2}^n, \cdots, \hat{u}_{\frac{N}{2}-1}^n\right)^T.
+	\]
+\section{数值结果}
+	记关于时间 \(t\) 的误差阶为 \(E = C\tau^{p}\),设两次计算误差为 \(E_1, E_2\)，则有误差阶公式
+	\[
+	p=\frac{\ln(E_1 / E_2)}{\ln(\tau_1 / \tau_2)}.
+	\]
+	使用一阶向前差分格式离散时间项,当 \(t = 1, N = 64\) 时,计算 \(\|u - u^{*}\|_{\infty}\) 及误差阶
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{FDF1 格式：\(\tau\) 取不同值时的 \(\|u - u^{*}\|_{\infty}\) 及误差阶}
+		\label{tab:fdf1}
+		\begin{tabular}{ccc}
+			\toprule
+			\(\tau\) & \(\|u - u^{*}\|_{\infty}\) & \(p\) \\
+			\midrule
+			0.001 & 1.84016400e-04 &  \\
+			0.0005 & 9.19890249e-05 & 1.00030070 \\
+			0.00025 & 4.59897197e-05 & 1.00015034 \\
+			0.000125 & 2.29936606e-05 & 1.00007524 \\
+			0.0000625 & 1.14965274e-05 & 1.00003801 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+%\section*{致谢} 
+
+%%% 附录;
+%\begin{appendix}
+%\end{appendix}
+
+%\cite{Parsons2012}
+%\bibliography{ref}
+%\bibliographystyle{unsrt}
+
+
+\end{CJK}
+\end{document}
+

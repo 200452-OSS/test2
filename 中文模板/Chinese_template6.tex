@@ -1,0 +1,272 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{五点差分法和拟谱法求解二维Poisson方程边值问题}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{题目}
+		求解
+		\[
+		\begin{cases} 
+			-\Delta u = 2\pi^2 \sin(\pi x) \sin(\pi y), & (x, y) \in \Omega = [0, 2)^2, \\
+			u|_{\partial\Omega} = 0.
+		\end{cases} 
+		\label{1.1}
+		\tag{1.1}
+		\]
+		精确解为: \( u(x, y) = \sin(\pi x) \sin(\pi y) \). 要求分别用拟谱法和五点差分法求解, 并改变离散 \( N \) 对比计算时间和精度.
+\section{二维离散傅里叶展开}	
+设二维周期函数 \( f(x,y) \), 在 \( x \) 方向周期为 \( L_x \), 在 \( y \) 方向周期为 \( L_y \), 对变量进行离散化, 取离散间隔
+\begin{equation}
+	\Delta x = \frac{L_x}{N}, \quad \Delta y = \frac{L_y}{N}
+\end{equation}
+在 \( x \) 方向取 \( N \) 个点, \( y \) 方向取 \( N \) 个点, 对应的坐标为
+\begin{equation}
+	x_i = i \cdot \Delta x \quad (i = 0,1,\cdots,N - 1), \quad y_j = j \cdot \Delta y \quad (j = 0,1,\cdots,N - 1)
+\end{equation}
+定义离散频率
+\begin{equation}
+	u_k = \frac{k}{L_x}, \quad v_l = \frac{l}{L_y} \quad (k = 0,1,\cdots,N - 1; \, l = 0,1,\cdots,N - 1)
+\end{equation}
+基函数
+\begin{equation}
+	e^{i2\pi\left(\frac{ki}{N}+\frac{lj}{N}\right)}
+\end{equation}
+离散内积定义
+\begin{equation}
+	\langle f, g \rangle = \frac{1}{N^2} \sum_{i = 0}^{N - 1} \sum_{j = 0}^{N - 1} f(x_i, y_j) \cdot \overline{g(x_i, y_j)},
+\end{equation}
+其中 $\overline{g(x_i, y_j)}$ 是 $g(x_i, y_j)$ 的共轭函数, 对 \( f(x_{i},y_{j}) \) 作离散傅里叶级数展开
+\begin{equation}
+	f[i,j] = f(x_{i},y_{j}) = \sum_{k = 0}^{N - 1} \sum_{l = 0}^{M - 1} \hat{f}(k,l) \cdot e^{i2\pi\left(\frac{kx}{N}+\frac{ly}{N}\right)},
+	\label{2.6}
+\end{equation}
+对展开式两边与 \( e^{-i2\pi\left(\frac{k'x}{N}+\frac{l'y}{N}\right)} \) 做内积,  计算
+\begin{align}
+	&\left\langle f[i,j], e^{-i2\pi\left(\frac{k'i}{N}+\frac{l'j}{N}\right)} \right\rangle \nonumber \\
+	&= \frac{1}{N^2} \sum_{i = 0}^{N - 1} \sum_{j = 0}^{N - 1} \left( \sum_{k = 0}^{N - 1} \sum_{l = 0}^{N - 1} \hat{f}(k,l) \cdot e^{i2\pi\left(\frac{ki}{N}+\frac{lj}{N}\right)} \right) \cdot e^{-i2\pi\left(\frac{k'i}{N}+\frac{l'j}{N}\right)} \nonumber \\
+	&= \frac{1}{N^2} \sum_{k = 0}^{N - 1} \sum_{l = 0}^{N - 1} \hat{f}(k,l) \cdot \sum_{i = 0}^{N - 1} e^{i2\pi\frac{(k-k')i}{N}} \cdot \sum_{j = 0}^{N - 1} e^{i2\pi\frac{(l-l')j}{N}},
+\end{align}
+由于基函数的正交性, 当 \( k \neq k' \) 时, \( \sum_{i = 0}^{N - 1} e^{i2\pi\frac{(k-k')i}{N}} = 0 \); 同理 \( l \neq l' \) 时, \( \sum_{j = 0}^{N - 1} e^{i2\pi\frac{(l-l')j}{N}} = 0 \). 仅 \( k = k' \) 且 \( l = l' \) 时非零, 最终得离散傅里叶变换形式
+\begin{equation}
+	\hat{f}(k',l') = \frac{1}{N^2} \sum_{i = 0}^{N - 1} \sum_{j = 0}^{N - 1} f(i, j) \cdot e^{-i2\pi\left(\frac{k'i}{N}+\frac{l'j}{N}\right)},
+	\label{2.8}
+\end{equation}
+将 $\ref{2.8}$ 代入 $\ref{2.6}$ 得
+\begin{align}
+	&f[i,j] = \sum_{k = 0}^{N-1} \sum_{l = 0}^{N-1}\left(\frac{1}{N^2} \sum_{i' = 0}^{N-1} \sum_{j' = 0}^{N-1} f[i',j'] \cdot e^{-i2\pi\left(\frac{ki'}{N}\frac{lj'}{N}\right)}\right) \cdot e^{-i2\pi\left(\frac{ki}{N}+\frac{lj}{N}\right)} \nonumber \\
+	&=\frac{1}{N^2} \sum_{i'=0}^{N-1}\sum_{j'=0}^{M-1}f[i',j']\sum_{k=0}^{N-1}\sum_{l=0}^{N-1} e^{-i2\pi\left(\frac{k(i-i')}{N}+\frac{l(j-j')}{N}\right)} \nonumber \\
+	&=f[i',j'].
+\end{align}
+总结可得二维离散傅里叶变换
+\begin{equation}
+	\hat{f}(k,l) = \frac{1}{N^2} \sum_{i = 0}^{N - 1} \sum_{j = 0}^{N - 1} f(i, j) \cdot e^{-i2\pi\left(\frac{ki}{N}+\frac{lj}{N}\right)},
+\end{equation}
+逆变换为
+\begin{equation}
+	f[i,j] = f(x_{i},y_{j}) = \sum_{k = 0}^{N - 1} \sum_{l = 0}^{N - 1} \hat{f}(k,l) \cdot e^{i2\pi\left(\frac{kx}{N}+\frac{ly}{N}\right)}.
+\end{equation}
+
+\section{拟谱法}
+对 \( u(x,y) \) 进行傅里叶级数展开
+\begin{equation}
+	u(x,y)=\sum_{k_{1}=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_{2}=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{u}(k_{1},k_{2})e^{i2\pi(k_{1}x + k_{2}y)}, \label{3.1}
+\end{equation}
+因为对 \( f(x,y)=2\pi^2\sin(\pi x)\sin(\pi y) \), 将其进行傅里叶展开
+\begin{equation}
+	f(x,y)=\sum_{k_{1}=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_{2}=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{f}(k_{1},k_{2})e^{i2\pi(k_{1}x + k_{2}y)}, \label{3.2}
+\end{equation}
+又因为 \( \Delta u = u_{xx} + u_{yy} \), 所以对 \( u(x,y) \) 分别对 \( x,y \) 求二阶偏导
+\begin{equation}
+	u_{xx}=\sum_{k_{1}=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_{2}=-\frac{N}{2}}^{\frac{N}{2}-1}(-k_{1}^{2})\hat{u}(k_{1},k_{2})e^{i2\pi(k_{1}x + k_{2}y)}, \label{3.3}
+\end{equation}
+\begin{equation}
+	u_{yy}=\sum_{k_{1}=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_{2}=-\frac{N}{2}}^{\frac{N}{2}-1}(-k_{2}^{2})\hat{u}(k_{1},k_{2})e^{i2\pi(k_{1}x + k_{2}y)}, \label{3.4}
+\end{equation}
+得 
+\begin{equation}
+	-\Delta u = \pi^{2}\sum_{k_{1}=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_{2}=-\frac{N}{2}}^{\frac{N}{2}-1}(k_{1}^{2} + k_{2}^{2})\hat{u}(k_{1},k_{2})e^{i2\pi(k_{1}x + k_{2}y)}, \label{3.5}
+\end{equation}		
+取区域 \( [0,L]^{2} \) 离散化, 分别在 \( x \) 轴和 \( y \) 轴方向均匀地取 \( N \) 个点, 即 \( x_{i}=\frac{2}{N}i \), \( y_{j}=\frac{2}{N}j \), \( i,j = 0,1,\cdots,N - 1 \)		
+将 $\ref{3.1}$ 和 $\ref{3.2}$ 代入 $\ref{1.1}$ 得
+
+\begin{equation}
+	\pi^{2}\sum_{k_{1} k_{2}}(k_{1}^{2} + k_{2}^{2})\hat{u}(k_{1},k_{2})e^{i2\pi(k_{1}x_{i} + k_{2}y_{j})}=\sum_{k_{1} k_{2}}\hat{f}(k_{1},k_{2})e^{i2\pi(k_{1}x_{i} + k_{2}y_{j})} ,
+	\label{3.6}
+\end{equation}
+将 $\ref{3.6}$ 与基函数 $e^{i2\pi(l_{1}x + l_{2}y)}$ 做内积, 再结合正交性可得
+\begin{equation}
+	\hat{u}(k_{1},k_{2}) = \frac{\hat{f}(k_{1},k_{2})}{\pi^2(k_{1}^2+k_{2}^2)},
+	\label{3.7}
+\end{equation}
+其中$k_{1},k_{2}=-\frac{N}{2},\cdots,\frac{N}{2}-1$, 且$k_{1},k_{2}$不同时为$0$, 由题目可得
+\begin{equation}
+u(0,0)=\sum_{k_{1}=-\frac{N}{2}}^{\frac{N}{2}-1}\sum_{k_{2}=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{u}(k_{1},k_{2})e^{i\pi(0 + 0)} = 0, 
+\label{3.8}
+\end{equation}
+故可得周期边值条件
+\begin{equation}
+\hat{u}(0,0)=-\left(\sum_{\substack{k_{1}=-\frac{N}{2}\\k_{1}\neq 0}}^{\frac{N}{2}-1}\sum_{\substack{k_{2}=-\frac{N}{2}\\k_{2}\neq 0}}^{\frac{N}{2}-1}\hat{u}(k_{1},k_{2})+\sum_{\substack{k_{1}\neq 0\\k_{1}=-\frac{N}{2}}}^{\frac{N}{2}-1}\hat{u}(k_{1},0)+\sum_{\substack{k_{2}\neq 0\\k_{2}=-\frac{N}{2}}}^{\frac{N}{2}-1}\hat{u}(0,k_{2})\right).
+\label{3.9}
+\end{equation}
+\section{五点差分法}
+ 在 \( x \) 和 \( y \) 方向均采用等距网格,设网格点数为 \( N+1 \) (\( N \) 为每方向分段数),步长 \( h = \frac{2-0}{N} = \frac{2}{N} \),网格点坐标
+\[
+x_i = i \cdot h, \quad i = 0,1,\dots,N,
+\]  
+\[
+y_j = j \cdot h, \quad j = 0,1,\dots,N.
+\]  
+ 边界点：\( i = 0, N \) 或 \( j = 0, N \)，满足 \( u_{ij} = 0 \).  \\
+ 内部点：\( i = 1,2,\dots,N-1 \)；\( j = 1,2,\dots,N-1 \),$u_{ij}$. \\
+ 中心差分公式在内部点 \( (x_i, y_j) \) 处,根据泰勒公式可知离散 Laplace 算子
+	\begin{equation}
+\Delta u \approx \frac{u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1} - 4u_{i,j}}{h^2},
+		\label{4.1}
+\tag{4.1}
+\end{equation}
+ 泊松方程离散形式代入泊松方程 \( -\Delta u = f \), 得
+	\begin{equation}
+-\frac{u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1} - 4u_{i,j}}{h^2} = f_{ij},
+		\label{4.2}
+\tag{4.2}
+\end{equation}
+其中 \( f_{ij} = 2\pi^2 \sin(\pi x_i) \sin(\pi y_j) \).
+ 将 $\ref{4.2}$ 整理得离散代数方程
+	\begin{equation}
+4u_{ij} - u_{i-1,j} - u_{i+1,j} - u_{i,j-1} - u_{i,j+1} = h^2 f_{ij},
+		\label{4.3}
+\tag{4.3}
+\end{equation}  
+对每个内部点 \( (i,j) \) 都成立,将边界点和内部点带入离散代数方程,可建立矩阵方程 $\boldsymbol{Au} = \boldsymbol{b}$ 
+将未知量按行优先排序
+\[
+\boldsymbol{u} = \left[ u_{11}, u_{12}, \dots, u_{1,N-1}, u_{21}, \dots, u_{N-1,N-1} \right]^T,
+\]
+矩阵 $\boldsymbol{A}$ 可表示为块三对角形式
+\[
+\boldsymbol{A} = \begin{bmatrix} 
+	\boldsymbol{D} & \boldsymbol{-I} &   &   \\ 
+	\boldsymbol{-I} & \boldsymbol{D} & \boldsymbol{-I} &   \\ 
+	& \ddots & \ddots & \ddots \\ 
+	&   & \boldsymbol{-I} & \boldsymbol{D} 
+\end{bmatrix}.
+\]  
+其中 
+$\boldsymbol{D}$ 为 \( (N-1) \times (N-1) \) 三对角矩阵 
+\[
+\boldsymbol{D} = \begin{bmatrix} 
+	4 & -1 &   &   \\ 
+	-1 & 4 & -1 &   \\ 
+	& \ddots & \ddots & \ddots \\ 
+	&   & -1 & 4 
+\end{bmatrix}.
+\]  
+$\boldsymbol{I}$ 为 \( (N-1) \times (N-1) \) 单位矩阵,右端向量 \( \mathbf{b} \) 按行优先排列,每个分量对应内部点的 \( h^2 f_{ij} \) 
+\[
+\boldsymbol{b} = \left[ h^2 f_{11}, h^2 f_{12}, \dots, h^2 f_{1,N-1}, h^2 f_{21}, \dots, h^2 f_{N-1,N-1} \right]^T,
+\]
+对于线性方程组 $\boldsymbol{A}\mathbf{u} = \mathbf{b}$,高斯赛德尔迭代公式为
+	\begin{equation}
+u_i^{(k+1)} = \frac{1}{a_{ii}} \left( b_i - \sum_{j=1}^{i-1} a_{ij} u_j^{(k+1)} - \sum_{j=i+1}^n a_{ij} u_j^{(k)} \right),
+		\label{4.4}
+\tag{4.4}
+\end{equation}  
+对于五点差分格式,在内部点 $(i,j)$ 处,迭代公式简化为  
+	\begin{equation}
+u_{ij}^{(k+1)} = \frac{1}{4} \left( u_{i-1,j}^{(k+1)} + u_{i+1,j}^{(k)} + u_{i,j-1}^{(k+1)} + u_{i,j+1}^{(k)} + h^2 f_{ij} \right).
+		\label{4.5}
+\tag{4.5}
+\end{equation}   
+\section{数值实验}
+	选取网格密度分别为 \( N = 4, 8, 16, 32, 64 \),通过采用拟谱法求解的无穷范数和计算时间如表 \ref{tab:pseudospectral}.
+	\begin{table}[htbp]
+		\centering
+		\caption{拟谱法计算不同 \( N \) 下的 \( \| u - u^* \|_\infty \) 及时间}
+		\label{tab:pseudospectral}
+		\begin{tabular}{ccc}
+			\toprule
+			\( N \) & \( \| u - u^* \|_\infty \) & \( t/\text{s} \) \\
+			\midrule
+			4  & 1.22465e-17 & 0.00005 \\
+			8  & 1.11022e-16 & 0.00006 \\
+			16 & 3.88578e-16 & 0.00008 \\
+			32 & 4.99654e-16 & 0.00017 \\
+			64 & 5.55112e-16 & 0.00052 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\newpage
+	选取网格密度分别为 \( N = 4, 8, 16, 32, 64 \),迭代次数为 $30000$ 次,通过采用五点差分法求解的无穷范数,误差阶和计算时间如表 \ref{tab:fivediff}.
+	\begin{table}[htbp]
+		\centering
+		\caption{五点差分法计算不同 \( N \) 下的 \( \| u - u^* \|_\infty \) ,误差阶及时间}
+		\label{tab:fivediff}
+		\begin{tabular}{cccc}
+			\toprule
+			\( N \) & \( \| u - u^* \|_\infty \) & \( p \) & \( t/\text{s} \) \\
+			\midrule
+			4  & 2.1216e-01 &  & 0.00002 \\
+			8  & 5.3029e-02 & 2.133 & 0.00007 \\
+			16 & 1.2963e-02 & 2.032 & 0.00017 \\
+			32 & 3.2190e-03 & 2.008 & 0.01467 \\
+			64 & 8.0358e-04 & 2.002 & 0.14986 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+%\section*{致谢} 
+
+%%% 附录;
+%\begin{appendix}
+%\end{appendix}
+
+%\cite{Parsons2012}
+%\bibliography{ref}
+%\bibliographystyle{unsrt}
+
+
+\end{CJK}
+\end{document}
+

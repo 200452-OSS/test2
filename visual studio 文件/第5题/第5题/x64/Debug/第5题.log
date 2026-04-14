@@ -1,0 +1,4 @@
+﻿  源.cpp
+C:\Users\admin\Desktop\visual studio 文件\第5题\第5题\源.cpp(28,12): warning C4101: “k”: 未引用的局部变量
+C:\Users\admin\Desktop\visual studio 文件\第5题\第5题\源.cpp(30,9): warning C4101: “h”: 未引用的局部变量
+  第5题.vcxproj -> C:\Users\admin\Desktop\visual studio 文件\第5题\x64\Debug\第5题.exe

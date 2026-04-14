@@ -1,0 +1,429 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%		  second version: Oct.26 2019               %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+
+
+\begin{document}
+\begin{CJK}{UTF8}{gkai}
+\abovedisplayskip=5.8pt plus 1pt minus 3pt
+\belowdisplayskip=5.8pt plus 1pt minus 3pt
+\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+
+\baselineskip 18pt
+
+
+\title{五点差分法求解二维泊松方程的边值问题}
+
+\author{彭立涛 }
+
+\date{\today}
+%\date{2019.10.26}
+
+\maketitle
+\footnotetext{湘潭大学数学与计算科学学院}
+
+%\tableofcontents
+%\newpage
+
+%\begin{abstract}
+%	这里是对文章的简介.
+%\end{abstract}
+
+%% Example about tables and figures;
+%\input{Example}
+\renewcommand{\contentsname}{目录} % 修改目录标题
+\tableofcontents
+\newpage
+\section*{问题描述}
+
+求解二维泊松方程的边值问题
+
+\begin{equation}
+\begin{cases}
+	-\Delta u = \cos 3x \sin \pi y, & (x,y) \in \Omega = (0,\pi) \times (0,1), \\
+	u(x,0) = u(x,1) = 0, & 0 \leq x \leq \pi, \\
+	u_x(0,y) = u_x(\pi,y) = 0, & 0 \leq y \leq 1.
+\end{cases}
+\tag{1.1}
+\label{eq,problem}
+\end{equation}
+
+其中精确解为 $u^* = (9 + \pi^2)^{-1} \cos 3x \sin \pi y$.
+
+(a)
+依次取 \( N = 4,8,16,32,64 \),以步长 \( h_1 = \frac{\pi}{N} \) 和 \( h_2 = \frac{1}{N} \) 作矩形剖分,计算 \( N = 4,8,16,32,64 \) 时的 \(\|u - u^*\|_\infty\),并算出误差阶，其中 \( u \) 是数值解.
+
+(b)
+用 Jacobi 或 Gauss-Seidel 迭代求解.
+
+(c)
+第二类边界条件分别使用一阶格式和二阶格式离散,并计算相应的误差阶.
+
+\section{求解过程}
+
+\subsection{区域离散化}
+将计算域 \( [0, \pi] \times [0, 1] \) 进行矩形剖分
+\begin{itemize}
+	\item \( x \) 方向: 节点 \( x_i = i h_1 \),\( i = 0, 1, \dots, N \),步长 \( h_1 = \dfrac{\pi}{N} \).
+	\item \( y \) 方向: 节点 \( y_j = j h_2 \),\( j = 0, 1, \dots, N \),步长 \( h_2 = \dfrac{1}{N} \).
+\end{itemize}
+
+\subsection{微分方程离散化}
+
+    在 $x$ 方向上,在点 \((x_i, y_j)\) 处,对 \(u(x + h_1, y)\) 和 \(u(x - h_1, y)\) 分别进行泰勒展开
+    \begin{equation}
+	u_{i + 1,j} = u_{i,j} + h_1 \frac{\partial u}{\partial x}\Bigg|_{i,j} + \frac{h_1^2}{2} \frac{\partial^2 u}{\partial x^2}\Bigg|_{i,j} + \frac{h_1^3}{6} \frac{\partial^3 u}{\partial x^3}\Bigg|_{i,j} + \mathcal{O}(h_1^4), 
+	\tag{1.2}
+	\label{eq,ui+1}
+	\end{equation}
+	\begin{equation}
+	u_{i - 1,j} = u_{i,j} - h_1 \frac{\partial u}{\partial x}\Bigg|_{i,j} + \frac{h_1^2}{2} \frac{\partial^2 u}{\partial x^2}\Bigg|_{i,j} - \frac{h_1^3}{6} \frac{\partial^3 u}{\partial x^3}\Bigg|_{i,j} + \mathcal{O}(h_1^4).
+    \tag{1.3}
+    \label{eq,ui-1}
+    \end{equation}
+合并 $\ref{eq,ui+1}$ 和 $\ref{eq,ui-1}$ 消去低阶项 
+将两式相加,一阶导数项 \(\frac{\partial u}{\partial x}\) 和奇数阶高阶项相消
+\[
+u_{i + 1,j} + u_{i - 1,j} = 2u_{i,j} + h_1^2 \frac{\partial^2 u}{\partial x^2}\Bigg|_{i,j} + \mathcal{O}(h_1^4).
+\]
+解出二阶导数并整理得到二阶导数的中心差分近似
+\[
+\frac{\partial^2 u}{\partial x^2}\Bigg|_{i,j} = \frac{u_{i + 1,j} - 2u_{i,j} + u_{i - 1,j}}{h_1^2} + \mathcal{O}(h_1^2).
+\]
+截断误差为 \(\mathcal{O}(h_1^2)\)，即二阶精度.忽略截断误差得到
+\begin{equation}
+\frac{\partial^2 u}{\partial x^2}\Bigg|_{i,j} \approx \frac{u_{i + 1,j} - 2u_{i,j} + u_{i - 1,j}}{h_1^2}.
+\tag{1.4}
+\label{eq,uxx}
+\end{equation}
+同理可得到 $y$ 方向上的中心差分
+\begin{equation}
+\frac{\partial^2 u}{\partial y^2}\Bigg|_{i,j} \approx \frac{u_{i,j + 1} - 2u_{i,j} + u_{i,j - 1}}{h_2^2}.
+\tag{1.5}
+\label{eq,uyy}
+\end{equation}
+由 $\ref{eq,uxx}$ 和 $\ref{eq,uyy}$ 利用五点差分格式离散拉普拉斯算子
+\[
+-\Delta u \approx -\left( \frac{u_{i+1,j} - 2u_{i,j} + u_{i-1,j}}{h_1^2} + \frac{u_{i,j+1} - 2u_{i,j} + u_{i,j-1}}{h_2^2} \right) = f(x_i, y_j).
+\]
+其中 \( f(x_i, y_j) = \cos 3x_i \sin \pi y_j \).
+
+\subsubsection{边界条件处理}
+\begin{itemize}
+	\item \textbf{Dirichlet 边界} (\( y=0,1 \)): 直接取 \( u_{i,0} = u_{i,N} = 0 \)
+\begin{equation}
+		x = 0: \quad -\frac{2(u_{1,j}-u_{0,j})}{h_1^2}-\frac{u_{0,j + 1}-2u_{0,j}+u_{0,j - 1}}{h_2^2}=\cos(0)\sin(\pi y_j),
+		\tag{1.6}
+		\label{eq,uyy}
+		\end{equation}
+		\begin{equation}
+		x = \pi: \quad -\frac{2(u_{N - 1,j}-u_{N,j})}{h_1^2}-\frac{u_{N,j + 1}-2u_{N,j}+u_{N,j - 1}}{h_2^2}=\cos(3\pi)\sin(\pi y_j).
+\tag{1.7}
+\label{eq,uyy}
+\end{equation}
+\end{itemize}
+    \begin{itemize}
+	\item \textbf{一阶Neumann 边界} (\( x=0,\pi \))
+    \end{itemize}
+    
+		将 \(u(x_{i + 1}, y_j)\) 在 \(u(x_i, y_j)\) 处泰勒展开能够得到
+		\begin{equation}
+			u(x_{i+1}, y_j)=u(x_i, y_j)+h_1 u_x(x_i, y_j)+O(h_1^2).
+			\tag{1.8}
+			\label{eq,1.0neumann}
+		\end{equation}
+		因此，由式 $\ref{eq,1.0neumann}$ 能够得到
+		\begin{equation}
+			u_x(x_i, y_j)=\frac{u(x_{i + 1}, y_j)-u(x_i, y_j)}{h_1}+O(h_x).
+			\tag{1.9}
+			\label{eq,1.1neumann}
+			\end{equation}
+		忽略掉式 $\ref{eq,1.1neumann}$ 的高阶无穷小量能够得
+		\begin{equation}
+			u_x(x_i, y_j)\approx\frac{u(x_{i + 1}, y_j)-u(x_i, y_j)}{h_1}.
+			\tag{1.10}
+			\label{eq,1.2neumann}
+			\end{equation}
+		由式 $\ref{eq,1.2neumann}$ 能够得到向前欧拉格式为
+		\begin{equation}
+			\frac{u_{i+1,j}-u_{i,j}}{h_1}=u_x(x_i, y_j).
+			\tag{1.11}
+			\label{eq,1.3neumann}
+			\end{equation}
+		同理，将 \(u(x_{i - 1}, y_j)\) 在 \(u(x_i, y_j)\) 处泰勒展开能够得到向后欧拉格式
+		\begin{equation}
+			\frac{u_{i,j}-u_{i - 1,j}}{h_1}=u_x(x_i, y_j).
+			\tag{1.12}
+			\label{eq,1.4neumann}
+			\end{equation}
+		因此，在 \(x = 0\) 和 \(x = \pi\) 即 \(i = 0\) 和 \(i = N\) 时可得
+		\begin{equation}
+			\frac{u_{1,j}-u_{0,j}}{h_1}=0,
+			\tag{1.13}
+			\label{eq,1.5neumann}
+		\end{equation}
+\begin{equation}
+	\frac{u_{N,j}-u_{N - 1,j}}{h_1}=0.
+	\tag{1.14}
+	\label{eq,1.6neumann}
+\end{equation}
+	\begin{itemize}
+	\item \textbf{二阶Neumann 边界} (\( x=0,\pi \)): 引入虚拟点并利用中心差分
+    \end{itemize}
+    	\begin{equation}
+		x=0:  \quad \frac{u_{1,j} - u_{-1,j}}{2h_1} = 0 \Rightarrow u_{-1,j} = u_{1,j},
+		\tag{1.15}
+		\label{eq,2.0neumann}
+		\end{equation}
+		\begin{equation}
+		x=\pi:  \quad \frac{u_{N+1,j} - u_{N-1,j}}{2h_1} = 0 \Rightarrow u_{N+1,j} = u_{N-1,j}.
+\tag{1.16}
+\label{eq,2.1neumann}
+\end{equation}
+	将虚拟点代入离散方程, 得到边界点方程:
+	\begin{equation}
+		x = 0: \quad -\frac{2(u_{1,j}-u_{0,j})}{h_1^2}-\frac{u_{0,j + 1}-2u_{0,j}+u_{0,j - 1}}{h_2^2}=\cos(0)\sin(\pi y_j),
+		\tag{1.17}
+		\label{eq,2.2neumann}
+	\end{equation}
+	\begin{equation}
+		x=\pi: \quad -\frac{2(u_{N - 1,j}-u_{N,j})}{h_1^2}-\frac{u_{N,j + 1}-2u_{N,j}+u_{N,j - 1}}{h_2^2}=\cos(3\pi)\sin(\pi y_i).
+		\tag{1.17}
+		\label{eq,2.3neumann}
+	\end{equation}
+\section{离散方程组的矩阵形式}
+\begin{itemize}
+\item \textbf{一阶Neumann 边界处理}
+\end{itemize}
+
+内部点  $(i,j) \in \{2,\dots,N - 2\}$
+\begin{equation}
+	-\frac{u_{i + 1,j} - 2u_{i,j} + u_{i - 1,j}}{h_1^2} - \frac{u_{i,j + 1} - 2u_{i,j} + u_{i,j - 1}}{h_2^2} = f_{i,j}.
+	\tag{2.1}
+	\label{eq,1neineumann}
+\end{equation}
+对应矩阵行
+\begin{equation}
+	\left(\frac{2}{h_1^2} + \frac{2}{h_2^2}\right)u_{i,j} - \frac{1}{h_1^2}(u_{i + 1,j} + u_{i - 1,j}) - \frac{1}{h_2^2}(u_{i,j + 1} + u_{i,j - 1}) = f_{i,j}.
+	\tag{2.2}
+	\label{eq,1.1neineumann}
+\end{equation}
+左边界 $(i = 1)$
+\begin{equation}
+	\left(\frac{1}{h_1^2} + \frac{2}{h_2^2}\right)u_{1,j} - \frac{1}{h_1^2}u_{2,j} - \frac{1}{h_2^2}(u_{1,j + 1} + u_{1,j - 1}) = f_{1,j}.
+	\tag{2.3}
+	\label{eq,zuoneumann}
+\end{equation}
+右边界 $(i = N - 1)$
+\begin{equation}
+	\left(\frac{1}{h_1^2} + \frac{2}{h_2^2}\right)u_{N - 1,j} - \frac{1}{h_1^2}u_{N - 2,j} - \frac{1}{h_2^2}(u_{N - 1,j + 1} + u_{N - 1,j - 1}) = f_{N - 1,j}.
+	\tag{2.4}
+	\label{eq,youneumann}
+\end{equation}
+下边界 $(j = 1)$
+\begin{equation}
+	\left(\frac{2}{h_1^2} + \frac{1}{h_2^2}\right)u_{i,1} - \frac{1}{h_1^2}(u_{i + 1,1} + u_{i - 1,1}) - \frac{1}{h_2^2}u_{i,2} = f_{i,1}.
+	\tag{2.5}
+	\label{eq,xianeumann}
+\end{equation}
+上边界 $(j = N - 1)$
+\begin{equation}
+	\left(\frac{2}{h_1^2} + \frac{1}{h_2^2}\right)u_{i,N - 1} - \frac{1}{h_1^2}(u_{i + 1,N - 1} + u_{i - 1,N - 1}) - \frac{1}{h_2^2}u_{i,N - 2} = f_{i,N - 1}.
+	\tag{2.6}
+	\label{eq,shangneumann}
+\end{equation}
+由上面 $\ref{eq,1.1neineumann},\ref{eq,zuoneumann},\ref{eq,youneumann},\ref{eq,xianeumann}$ 和 $\ref{eq,shangneumann}$ 可得
+\begin{equation}
+\boldsymbol{Au = b},
+\tag{2.7}
+\label{eq,au=b}
+\end{equation}
+\[
+	\boldsymbol{u} = (u_{1,1},u_{1,2},\cdots,u_{1,N-1},\cdots\cdots,u_{N - 1,1},u_{N - 1,2},\cdots,u_{N - 1,N - 1})^{\mathrm{T}},
+\]
+\[
+	\boldsymbol{b} = (f_{1,1},f_{1,2},\cdots,f_{1,N - 1},\cdots\cdots,f_{N - 1,1},f_{N - 1,2},\cdots,f_{N - 1,N - 1})^{\mathrm{T}}.
+\]
+其中
+\[
+\boldsymbol{A} = 
+\begin{pmatrix}
+	\boldsymbol{C} & \boldsymbol{B} & & & \\
+	\boldsymbol{B} & \boldsymbol{C} & \boldsymbol{B} & & \\
+	& \ddots & \ddots & \ddots & \\
+	& & \boldsymbol{B} & \boldsymbol{C} & \boldsymbol{B} \\
+	& & & \boldsymbol{B} & \boldsymbol{C}
+\end{pmatrix}_{(N - 1)^2\times(N - 1)^2},
+\]
+\[
+\boldsymbol{C} = 
+\begin{pmatrix}
+	\frac{1}{h_1^2}+\frac{2}{h_2^2}\ & -\frac{1}{h_1^2} & 0 & \cdots & 0 & 0 & 0 \\
+	-\frac{1}{h_1^2} & 2\left(\frac{1}{h_1^2}+\frac{1}{h_2^2}\right) & -\frac{1}{h_1^2} & \cdots & 0 & 0 & 0 \\
+	\vdots & \vdots & \vdots & \ddots & \vdots & \vdots & \vdots \\
+	0 & 0 & 0 & \cdots & -\frac{1}{h_1^2} & 2\left(\frac{1}{h_1^2}+\frac{1}{h_2^2}\right) & -\frac{1}{h_1^2} \\
+	0 & 0 & 0 & \cdots & 0 & -\frac{1}{h_1^2} & \frac{1}{h_1^2}+\frac{2}{h_2^2}
+\end{pmatrix}_{(N - 1)\times(N - 1)},
+\]
+\[
+	\boldsymbol{B} = 
+	\begin{pmatrix}
+		-\frac{1}{h_2^2} & & & & \\
+		& -\frac{1}{h_2^2} & & & \\
+		& & \ddots & & \\
+		& & & -\frac{1}{h_2^2} & \\
+		& & & & -\frac{1}{h_2^2}
+	\end{pmatrix}_{(N - 1)\times(N - 1)}.
+\]
+\begin{itemize}
+	\item \textbf{二阶Neumann 边界处理}
+\end{itemize}
+
+内部点 \( i=1,\dots,N-1 \), \( j=2,\dots,N-2 \)
+\begin{equation}
+-\frac{u_{i+1,j} - 2u_{i,j} + u_{i-1,j}}{h_1^2} - \frac{u_{i,j+1} - 2u_{i,j} + u_{i,j-1}}{h_2^2} = \cos 3x_i \sin \pi y_j,
+\tag{2.8}
+\label{eq,2neineumann}
+\end{equation}
+对应矩阵行
+\begin{equation}
+\left(\frac{2}{h_1^2} + \frac{2}{h_2^2}\right)u_{i,j} - \frac{1}{h_1^2}(u_{i+1,j} + u_{i-1,j}) - \frac{1}{h_2^2}(u_{i,j+1} + u_{i,j-1}) = f_{i,j}.
+\tag{2.9}
+\label{eq,2.0neineumann}
+\end{equation}
+下边界 \( j=1 \)
+\begin{equation}
+\left(\frac{2}{h_1^2} + \frac{2}{h_2^2}\right)u_{i,1} - \frac{1}{h_1^2}(u_{i+1,1} + u_{i-1,1}) - \frac{1}{h_2^2}u_{i,2} = f_{i,1}.
+\tag{2.10}
+\label{eq,2xianeumann}
+\end{equation}
+上边界 \( j=N-1 \)
+\begin{equation}
+\left(\frac{2}{h_1^2} + \frac{2}{h_2^2}\right)u_{i,N-1} - \frac{1}{h_1^2}(u_{i+1,N-1} + u_{i-1,N-1}) - \frac{1}{h_2^2}u_{i,N-2} = f_{i,N-1}.
+\tag{2.11}
+\label{eq,2shangneumann}
+\end{equation}
+左边界 \( i=0 \)
+\begin{equation}
+\left(\frac{2}{h_1^2} + \frac{2}{h_2^2}\right)u_{0,j} - \frac{2}{h_1^2}u_{1,j} - \frac{1}{h_2^2}(u_{0,j+1} + u_{0,j-1}) = f_{0,j}.
+\tag{2.12}
+\label{eq,2zuoneumann}
+\end{equation}
+右边界 \( i=N \)
+\begin{equation}
+\left(\frac{2}{h_1^2} + \frac{2}{h_2^2}\right)u_{N,j} - \frac{2}{h_1^2}u_{N-1,j} - \frac{1}{h_2^2}(u_{N,j+1} + u_{N,j-1}) = f_{N,j}.
+\tag{2.13}
+\label{eq,2youneumann}
+\end{equation}
+由上面 $\ref{eq,2.0neineumann},\ref{eq,2xianeumann},\ref{eq,2shangneumann},\ref{eq,2zuoneumann}$ 和 $\ref{eq,2youneumann}$ 可得
+\begin{equation}
+	\boldsymbol{Au = b}, \tag{2.14}
+\end{equation}
+\[
+	\boldsymbol{u} = (u_{1,0},u_{1,1},\cdots,u_{1,N},\cdots\cdots,u_{N - 1,0},u_{N - 1,1},\cdots,u_{N - 1,N})^{\mathrm{T}},
+\]
+\[
+	\boldsymbol{b} = (f_{1,0},f_{1,1},\cdots,f_{1,N - 1},f_{1,N},\cdots\cdots,f_{N - 1,0},f_{N - 1,1},\cdots,f_{N - 1,N - 1},f_{N - 1,N})^{\mathrm{T}}, 
+\]
+\[
+	\boldsymbol{A} = 
+	\begin{pmatrix}
+		\boldsymbol{C} & \boldsymbol{B} & & & \\
+		\boldsymbol{B} & \boldsymbol{C} & \boldsymbol{B} & & \\
+		& \ddots & \ddots & \ddots & \\
+		& & \boldsymbol{B} & \boldsymbol{C} & \boldsymbol{B} \\
+		& & & \boldsymbol{B} & \boldsymbol{C}
+	\end{pmatrix}_{(N^2 - 1)\times(N^2 - 1)},
+\]
+\[
+	\boldsymbol{C} = 
+	\begin{pmatrix}
+		2\left(\frac{1}{h_1^2}+\frac{1}{h_2^2}\right) & -\frac{2}{h_1^2} & 0 & \cdots & 0 & 0 & 0 \\
+		-\frac{1}{h_1^2} & 2\left(\frac{1}{h_1^2}+\frac{1}{h_2^2}\right) & -\frac{1}{h_1^2} & \cdots & 0 & 0 & 0 \\
+		\vdots & \vdots & \vdots & \ddots & \vdots & \vdots & \vdots \\
+		0 & 0 & 0 & \cdots & -\frac{1}{h_1^2} & 2\left(\frac{1}{h_1^2}+\frac{1}{h_2^2}\right) & -\frac{1}{h_1^2} \\
+		0 & 0 & 0 & \cdots & 0 & -\frac{2}{h_1^2} & 2\left(\frac{1}{h_1^2}+\frac{1}{h_2^2}\right)
+	\end{pmatrix}_{(N + 1)\times(N + 1)},
+\]
+\[
+	\boldsymbol{B} = 
+	\begin{pmatrix}
+		-\frac{1}{h_2^2} & & & & \\
+		& -\frac{1}{h_2^2} & & & \\
+		& & \ddots & & \\
+		& & & -\frac{1}{h_2^2} & \\
+		& & & & -\frac{1}{h_2^2}
+	\end{pmatrix}_{(N + 1)\times(N + 1)}.
+\]
+\section{迭代格式}
+$\quad\quad$雅可比迭代法,在每一步迭代中,所有未知数的更新,完全基于上一轮迭代的值,即使某些分量在当前轮次中已被计算出来.  
+\[
+u_i^{(k+1)} = \frac{1}{a_{ii}} \left( b_i - \sum_{j \neq i} a_{ij} u_j^{(k)} \right).
+\]
+缺点：  
+信息传递滞后,收敛速度较慢,因为新计算的值无法立即被同轮迭代的其他方程利用.
+高斯-塞德尔迭代法,每个未知数的更新立即使用当前轮次已计算的最新值.
+\[
+u_i^{(k+1)} = \frac{1}{a_{ii}} \left( b_i - \sum_{j < i} a_{ij} u_j^{(k+1)} - \sum_{j > i} a_{ij} u_j^{(k)} \right).
+\]
+
+采用 $Gauss-Seidel$ 迭代法,逐点更新公式为
+\[
+u_{i,j}^{(k+1)} = \frac{1}{2(h_1^{-2} + h_2^{-2})} \left[ \frac{u_{i+1,j}^{(k)} + u_{i-1,j}^{(k + 1)}}{h_1^2} + \frac{u_{i,j+1}^{(k)} + u_{i,j-1}^{(k + 1)}}{h_2^2} + f_{i,j} \right].
+\]
+边界点按修正后的离散方程更新. 设置收敛条件 \( \max|u^{(k+1)} - u^{(k)}| < 10^{-6} \).
+
+\section{数值结果}
+
+本文选取网格密度为 $N = 4, 8, 16, 32, 64$.进行数值实验得到的结果
+	\begin{table}[h]
+		\caption{一阶格式 $\|u - u^*\|_\infty$ 误差和收敛阶}
+		\begin{tabular}{ccc}
+			\hline
+			$N$ & $\|u - u^*\|_\infty$ & 收敛阶 \\
+			\hline
+			4 & 1.173e-01 & --  \\
+			8 & 4.730e-02 & 1.31  \\
+			16 & 1.912e-02 & 1.31  \\
+			32 & 8.457e-03 & 1.18  \\
+			64 & 3.970e-03 & 1.09  \\
+			\hline
+		\end{tabular}
+		\centering
+		\caption{二阶差分格式中不同$N$下的$\|u - u^{*}\|_{\infty}$及误差阶}
+		\begin{tabular}{ccc}
+			\hline
+			$N$ & $\|u - u^{*}\|_{\infty}$ & 收敛阶 \\
+			\hline
+			4 & 1.409e - 02 &  \\
+			8 & 3.344e - 03 & 2.07 \\
+			16 & 8.242e - 04 & 2.02 \\
+			32 & 2.057e - 04 & 2.01 \\
+			64 & 5.095e - 05 & 2.00 \\
+			\hline
+		\end{tabular}
+	\end{table}
+
+%\section*{致谢} 
+
+%%% 附录;
+%\begin{appendix}
+%\end{appendix}
+
+%\cite{Parsons2012}
+%\bibliography{ref}
+%\bibliographystyle{unsrt}
+
+
+\end{CJK}
+\end{document}
+

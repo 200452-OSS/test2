@@ -1,0 +1,302 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{几何多重网格求解线性方程组}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{问题}
+		考虑一维泊松方程：
+		\begin{equation}
+			u''(x) = f(x), \quad x \in (0,1), \quad u(0) = u(1) = 0
+		\end{equation}
+		其中源项 \( f(x) = 12 \sin(\pi x) + \sin(16\pi x) \)
+		
+		
+		\section{理论分析}
+\subsection{有限差分格式}
+将区间划分为 \( N \) 等份, 步长 \( h = 1/N \). 离散点 \( x_i = ih \) (\( i = 0,1,\dots,N \)). 在内部点应用中心差分格式
+\begin{equation}
+	\frac{u_{i-1} - 2u_i + u_{i+1}}{h^2} = f(x_i), \quad i = 1,2,\dots,N-1
+	\label{eq:1}
+\end{equation}
+令解向量 \( \mathbf{u}_h = [u_1,u_2,\dots,u_{N-1}]^T \) 和右端向量 \( \mathbf{f}_h = [f(x_1),f(x_2),\dots,f(x_{N-1})]^T \), 得到矩阵方程
+\begin{equation}
+	A_h \mathbf{u}_h = \mathbf{f}_h
+	\label{eq:2}
+\end{equation}
+其中离散算子 \( A_h \) 为对称三对角矩阵
+\begin{equation}
+	A_h = \frac{1}{h^2}
+	\begin{pmatrix}
+		-2 & 1      &        &        & \\
+		1 & -2     & 1      &        & \\
+		& \ddots & \ddots & \ddots & \\
+		&        & 1      & -2     & 1 \\
+		&        &        & 1      & -2
+	\end{pmatrix}_{(N-1)\times(N-1)}
+	\label{eq:3}
+\end{equation}
+
+\subsection{迭代求解}
+预平滑, 采用高斯-赛德尔迭代进行 \( \nu_1 \) 次预平滑. 设当前近似解为 \( \mathbf{u}_h^{(k)} \), 更新公式为
+\begin{equation}
+	u_i^{(k+1)} = \frac{1}{2} \left( u_{i-1}^{(k+1)} + u_{i+1}^{(k)} - h^2 f(x_i) \right)
+	\label{eq:4}
+\end{equation}
+边界值 \( u_0 = u_N = 0 \) 保持不变. 迭代后得到预平滑解 \( \mathbf{u}_h^{\text{pre}} \).
+残差计算, 计算当前近似解的残差
+\begin{equation}
+	\mathbf{r}_h = \mathbf{f}_h - A_h \mathbf{u}_h^{\text{pre}}
+	\label{eq:5}
+\end{equation}
+残差反映了当前解的误差分布特征.
+
+\subsection{粗网格校正}
+限制算子（全权转换）, 将残差从细网格转移到粗网格, 步长 \( H=2h \). 全权转换算子定义为
+\begin{equation}
+	\mathbf{r}_H = I_h^H \mathbf{r}_h
+	\label{eq:6}
+\end{equation}
+其中限制矩阵 \( I_h^H \) 的元素为
+\begin{equation}
+	[I_h^H]_{ji} = 
+	\begin{cases}
+		\frac{1}{4} & i=2j-1 \\
+		\frac{1}{2} & i=2j \\
+		\frac{1}{4} & i=2j+1 \\
+		0 & \text{其他}
+	\end{cases}
+	\label{eq:7}
+\end{equation}
+矩阵维度为 \( (\frac{N}{2}-1)\times(N-1) \). 物理意义为粗网格残差是相邻细网格残差的加权平均.
+粗网格求解, 在粗网格上求解误差方程
+\begin{equation}
+	A_H \mathbf{e}_H = \mathbf{r}_H
+	\label{eq:8}
+\end{equation}
+其中粗网格算子 \( A_H \) 为
+\begin{equation}
+	A_H = \frac{1}{H^2}
+	\begin{pmatrix}
+		-2 & 1      &        &        & \\
+		1 & -2     & 1      &        & \\
+		& \ddots & \ddots & \ddots & \\
+		&        & 1      & -2     & 1 \\
+		&        &        & 1      & -2
+	\end{pmatrix} = \frac{1}{4h^2}
+	\begin{pmatrix}
+		-2 & 1      &        &        & \\
+		1 & -2     & 1      &        & \\
+		& \ddots & \ddots & \ddots & \\
+		&        & 1      & -2     & 1 \\
+		&        &        & 1      & -2
+	\end{pmatrix}_{(\frac{N}{2}-1)\times(\frac{N}{2}-1)}
+	\label{eq:9}
+\end{equation}
+给初值 $e_0=\boldsymbol{0}$, 采用Gauss-seidel求解.
+		
+		\subsection{延拓到细网格}
+		延拓算子（线性插值）, 将粗网格解延拓回细网格
+		\begin{equation}
+			\mathbf{e}_h = I_H^h \mathbf{e}_H
+		\end{equation}
+		插值算子 \( I_H^h \) 定义为
+		\begin{gather}
+			\text{偶点 } (i=2j): \quad e_h(i) = e_H(j) \\
+			\text{奇点 } (i=2j-1): \quad e_h(i) = \frac{1}{2} \left(e_H(j-1) + e_H(j)\right)
+		\end{gather}
+		边界处理：当 \( j=1 \) 时 \( e_H(0)=0 \), 当 \( j=\frac{N}{2} \) 时 \( e_H(\frac{N}{2})=0 \). 其矩阵表示为
+		\begin{equation}
+			\boldsymbol{I_H}^h = \begin{pmatrix}
+				\frac{1}{2} & 0           & 0           & \cdots & 0 \\
+				1           & 0           & 0           & \cdots & 0 \\
+				\frac{1}{2} & \frac{1}{2} & 0           & \cdots & 0 \\
+				0           & 1           & 0           & \cdots & 0 \\
+				0           & \frac{1}{2} & \frac{1}{2} & \cdots & 0 \\
+				\vdots      & \vdots      & \vdots      & \ddots & \vdots \\
+				0           & \cdots      & 0           & 1      & 0 \\
+				0           & \cdots      & 0           & \frac{1}{2} & \frac{1}{2} \\
+				0           & \cdots      & 0           & 0      & 1 \\
+				0           & \cdots      & 0           & 0      & \frac{1}{2}
+			\end{pmatrix}_{(N-1) \times \left(\frac{N}{2}-1\right)}
+		\end{equation}
+		将校正值添加到预平滑解
+		\begin{equation}
+			\mathbf{u}_h^{\text{new}} = \mathbf{u}_h^{\text{pre}} + \mathbf{e}_h
+		\end{equation}
+		此步骤显著改善了低频误差分量.
+		进行 \( \nu_2 \) 次高斯-赛德尔后平滑
+		\begin{equation}
+			u_i^{(k+1)} = \frac{1}{2} \left( u_{i-1}^{(k+1)} + u_{i+1}^{(k)} - h^2 f(x_i) \right)
+		\end{equation}
+		进一步消除高频误差, 得到最终迭代解.
+		
+		\subsection{算法流程}
+		
+		两层网格算法的完整迭代流程如下
+		\begin{enumerate}
+			\item \textbf{输入}: 离散参数 \( N \), 初始猜测 \( \mathbf{u}_h^{(0)} \), 平滑次数 \( \nu_1 \)
+			\item \textbf{预平滑}: 执行 \( \nu_1 \) 次 Gauss-Seidel 迭代得 \( \mathbf{u}_h^{\text{pre}} \)
+			\item \textbf{计算残差}: \( \mathbf{r}_h = \mathbf{f}_h - A_h \mathbf{u}_h^{\text{pre}} \)
+			\item \textbf{限制}: \( \mathbf{r}_H = I_h^H \mathbf{r}_h \)（全权转换）
+			\item \textbf{粗网格求解}: 解 \( A_H \mathbf{e}_H = \mathbf{r}_H \) 得 \( \mathbf{e}_H \)
+			\item \textbf{延拓}: \( \mathbf{e}_h = I_H^h \mathbf{e}_H \)（线性插值）
+			\item \textbf{校正}: \( \mathbf{u}_h^{\text{new}} = \mathbf{u}_h^{\text{pre}} + \mathbf{e}_h \)
+			\item \textbf{后平滑}: 执行 \( \nu_1 \) 次 Gauss-Seidel 迭代得最终解
+			\item \textbf{输出}: \( \mathbf{u}_h \)
+		\end{enumerate}
+		
+		\section{伪代码}
+	\begin{algorithm}[H]
+		\caption{两层网格法求解一维泊松方程}
+		\begin{algorithmic}[1]
+			\Require $N=128, \epsilon=10^{-6}, I_{max}=10000,\nu_1=4$
+			\Ensure $u_h, \{ \|r_h\|_\infty \}_{history}$
+			
+			\State 初始化细网格：
+			\Statex \quad $h \gets 1/N,\  x_h \gets [0:h:1]$
+			\Statex \quad $f_h \gets 12 \sin(\pi x_h) + \sin(16\pi x_h)$
+			\Statex \quad $A_h \gets h^{-2} \cdot \text{tridiag}(1, -2, 1)$
+			\Statex \quad $u_h \gets \mathbf{0},\  iter \gets 0$
+			
+			\While{$iter < I_{max}$}
+			\State \textbf{预平滑}: $\nu_1$ 次 GS 迭代
+			\For{$i=2$ \textbf{to} $N$}
+			\State $u_h(i) \gets A_{ii}^{-1} \big[ f_i - \sum_{j \ne i} A_{ij} u_h(j) \big]$
+			\EndFor
+			
+			\State 计算残差: $r_h \gets f_h - A_h u_h$
+			\State 记录 $\|r_h\|_\infty$
+			\If{$\|r_h\|_\infty < \tau$} \textbf{break} \EndIf
+			
+			\State \textbf{限制}: $r_H \gets \mathcal{I}_h^{2h}(r_h)$ 
+			\Statex \quad $r_H(j) \gets 0.25r_h(2j-1) + 0.5r_h(2j) + 0.25r_h(2j+1)$
+			
+			\State \textbf{粗网格求解}: $e_H \gets \text{GS}(A_H, r_H)\quad$ \Statex \quad $A_H=(2h)^{-2}\text{tridiag}(1,-2,1)$
+			
+			\State \textbf{插值}: $e_h \gets \mathcal{I}_{2h}^h(e_H)$ 
+			\Statex \quad $e_h(2j) \gets e_H(j)$
+			\Statex \quad $e_h(2j+1) \gets 0.5[e_H(j) + e_H(j+1)]$
+			
+			\State \textbf{更新}: $u_h \gets u_h + e_h$
+			
+			\State \textbf{后平滑}: $\nu_1$ 次 GS 迭代
+			\State $iter \gets iter + 1$
+			\EndWhile
+			
+			\State 输出残差历史和结果
+		\end{algorithmic}
+	\end{algorithm}
+	
+		\section{数值结果}
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.9\linewidth]{../../Downloads/liangcengwangge}
+			\caption{粗细网格划分}
+			\label{fig:liangcengwangge}
+		\end{figure}
+	取 $\epsilon=10^{-6}$.当网格数 $N=128$ 时, 使用两层网格法, 不同磨光次数计算结果如表 \ref{tab:smoothing_results} 所示.
+		\begin{table}[H]
+			\centering
+			\caption{N = 128 时不同磨光次数计算结果}
+			\label{tab:smoothing_results}
+			\begin{tabular}{cccc}
+				\toprule
+				磨光次数 & 迭代次数 & 时间(s) & $\|u_{h}^{*}-u_{h}\|_{\infty}$ \\
+				\midrule
+				4 & 1934 & 6.6202 & 9.9869e-07 \\
+				6 & 1692 & 7.4482 & 9.9953e-07 \\
+				8 & 1354 & 7.6482 & 9.9562e-07 \\
+				10 & 1129 & 7.8058 & 9.8703e-07 \\
+				12 & 968 & 8.1388 & 9.8329e-07 \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		当 $N=128$ 时, 磨光次数为4时, 迭代次数分别为 0、10、100、$iter$, 相应残量 $\tilde{r}^{h}$ 如图 \ref{fig:canliangfenbu} 所示.
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.7\linewidth]{../../Documents/MATLAB/15/canliangfenbu}
+			\caption{N = 128 时不同迭代次数的残量分布}
+			\label{fig:canliangfenbu}
+		\end{figure}
+		当 $N=128$ 时, 磨光次数为4时, 随着迭代次数的增加相应残量取对数如图 \ref{fig:canliangshoulian} 所示.
+			\begin{figure}[H]
+				\centering
+				\includegraphics[width=0.7\linewidth]{../../Documents/MATLAB/15/canliangshoulian}
+				\caption{N = 128 时不同迭代次数的残量收敛}
+				\label{fig:canliangshoulian}
+			\end{figure}
+	当磨光次数 $\nu_1=4$ 时, 使用两层网格法, 不同步长计算结果如表 \ref{tab:butongbuchang} 所示.
+		\begin{table}[H]
+			\centering
+			\caption{磨光次数为4时不同步长计算结果}
+			\label{tab:butongbuchang}
+			\begin{tabular}{cccc}
+				\toprule
+				步长 & 迭代次数 & 时间(s) & $\|u_{h}^{*}-u_{h}\|_{\infty}$ \\
+				\midrule
+		    	32 & 142 & 0.1226 & 9.7250e-07 \\
+				64 & 565 & 0.8325 & 9.8823e-07 \\
+				128 & 1934 & 6.6202	& 9.9869e-07 \\
+				256 & 9021 & 76.1255 & 9.9944e-07 \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+	
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

@@ -1,0 +1,11 @@
+\contentsline {section}{\numberline {1}问题}{2}{section.1}%
+\contentsline {section}{\numberline {2}Arnoldi 算法}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}核心思想}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}算法推导}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Galerkin 条件}{3}{subsection.2.3}%
+\contentsline {section}{\numberline {3}GMRES迭代}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}核心思想}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}算法推导}{4}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}最小二乘问题的QR分解解法}{5}{subsection.3.3}%
+\contentsline {section}{\numberline {4}伪代码}{6}{section.4}%
+\contentsline {section}{\numberline {5}数值结果}{7}{section.5}%

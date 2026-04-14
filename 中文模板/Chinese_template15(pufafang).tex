@@ -1,0 +1,563 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{谱方法求解非线性Possion方程}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+\section{问题}
+使用傅里叶谱方法求解
+
+\[
+\left\{
+\begin{aligned}
+	&-u'' + u^2 = f(x), && x \in (0,2\pi), \\
+	&u(0) = u(2\pi) = 1,
+	\label{timu}
+\end{aligned}
+\right.
+\tag{1.1}
+\]
+其中 $f(x) = e^{\sin x}(\sin x - \cos^2 x + e^{\sin x})$, 精确解为：$u_e(x) = e^{\sin x}$.
+\section{理论背景}
+\subsection{谱方法的基本概念}
+谱方法（Spectral Method）是一类基于全局基函数逼近微分方程解的数值方法, 其核心思想是利用一组光滑的、定义在整个求解域上的基函数的线性组合近似待解函数, 通过满足方程的"全局积分条件"确定基函数的系数.
+
+在周期问题中, 傅里叶基函数是最常用的全局基函数. 对于定义在周期区间\([0, 2\pi]\)上的周期函数\(u(x)\), 傅里叶基函数为
+\begin{equation}
+	\phi_k(x) = e^{ikx} \quad (k = 0, \pm1, \pm2, \dots)
+	\label{eq:fourier_basis}
+\end{equation}
+定义内积
+\begin{equation}
+	\langle f, g\rangle=\frac{1}{2\pi}\int_0^{2\pi} f\left(x\right)\bar{g}\left(x\right) dx 
+	\label{eq:cont_inner_product}
+\end{equation}
+则傅里叶基 \( e^{ikx} \) 和 \( e^{ilx} \)做内积, 满足正交性  
+\begin{equation}
+	\frac{1}{2\pi}\int_0^{2\pi} e^{ikx} \cdot e^{-ilx} dx =  \begin{cases} 
+		1, & k = l  \\
+		0, & k \not= l 
+	\end{cases}.
+	\label{eq:orthogonality}
+\end{equation}
+函数\(u(x)\)的傅里叶展开式为
+\begin{equation}
+	u(x) = \sum_{k=-\infty}^{\infty} \hat{u}_k e^{ikx}
+	\label{eq:fourier_expansion}
+\end{equation}
+其中\(\hat{u}_k\)称为傅里叶系数.
+根据傅里叶基函数的正交性, 傅里叶系数的表达式为
+\begin{equation}
+	\hat{u}_k = \frac{1}{2\pi} \int_{0}^{2\pi} u(x) e^{-ikx} \, dx
+	\label{eq:fourier_coeff}
+\end{equation}
+该系数通过对函数\(u(x)\)与基函数\(e^{-ikx}\)的内积运算精确求得, 反映了函数\(u(x)\)在傅里叶基\(e^{ikx}\)上的投影分量.
+
+\subsection{拟谱法的基本概念}
+拟谱法(Pseudospectral Method)是一种基于全局基函数逼近解的数值方法, 属于谱方法的重要分支. 其核心思想是利用一组光滑的全局基函数（如傅里叶基、切比雪夫基等）的线性组合来近似待求解函数, 通过配置法在特定离散点上满足控制方程, 而非传统谱方法中采用的内积正交条件. 拟谱法既保留了谱方法对光滑函数的指数收敛, 又通过配置点和快速变换算法（如快速傅里叶变换FFT）简化了非线性项的处理, 计算效率显著高于传统谱方法, 尤其适用于周期问题或光滑解的数值模拟.
+
+在周期问题中, 傅里叶基函数是最常用的全局基函数. 如问题定义在周期函数\(u(x)\), 则傅里叶基函数可表示为
+\begin{equation}
+	\phi_k(x) = e^{ikx}, \quad k = 0, \pm1, \pm2, \dots
+	\label{eq:ps_basis}
+\end{equation}
+对\(u(x)\)进行展开, 通过离散节点上的函数值来近似计算系数.
+设选取\(N\)个离散节点\(x_j = \frac{2\pi j}{N}\)（\(j=0, 1, \cdots, N-1\)）, 函数\(u(x)\)在这些节点上的取值为\(u(x_j)\). 拟谱法中函数的傅里叶展开式为
+\begin{equation}
+	u(x) = \sum_{k=-N/2}^{N/2 - 1} \hat{u}_k e^{ikx}
+	\label{eq:ps_expansion}
+\end{equation}
+\(\hat{u}_k\)为离散傅里叶系数.
+离散傅里叶系数通过离散节点上的函数值计算得到, 其表达式为
+\begin{equation}
+	\hat{u}_k = \frac{1}{N} \sum_{j=0}^{N-1} u(x_j) e^{-ikx_j}
+	\label{eq:ps_coeff}
+\end{equation}
+定义内积
+\begin{equation}
+	\langle f, g\rangle=\frac{1}{N}\sum_{j=0}^{N-1} f\left(x_j\right)\bar{g}\left(x_j\right).
+	\label{eq:discrete_inner_product}
+\end{equation}
+则离散傅里叶基 \( e^{ikx_j} \) 和 \( e^{ilx_j} \)做内积, 满足正交性  
+\begin{equation}
+	\frac{1}{N} \sum_{j=0}^{N-1} e^{ikx_j} \overline{e^{ilx_j}} = 
+	\begin{cases} 
+		1, & k = l  \\
+		0, & k \not= l 
+	\end{cases}.
+	\label{eq:discrete_orthogonality}
+\end{equation}
+该系数可通过快速傅里叶变换（FFT）高效计算, 是连续傅里叶系数\(\hat{u}_k\)的数值逼近.
+
+\section{理论计算}
+\subsection{谱方法求解周期非线性方程}
+\subsubsection{迭代格式求解}
+考虑周期边界条件下的非线性微分方程
+\begin{equation}
+	-u''(x) + u(x)^2 = f(x), \quad x \in [0, 2\pi]
+	\label{eq:pde}
+\end{equation}
+其中\(f(x) = e^{\sin x}(\sin x - \cos^2 x + e^{\sin x})\).
+设\(u(x)\)的近似解为有限项傅里叶级数, 其中\(\hat{u}_k\)为傅里叶系数（待求）.
+\begin{equation}
+	u(x) = \sum_{k=-N/2}^{N/2} \hat{u}_k e^{ikx}
+	\label{eq:truncated_expansion}
+\end{equation}
+对于方程中的线性项\(-u''(x)\), 利用傅里叶基函数的导数性质, 对\(u(x)\)求二阶导数可得
+\begin{equation}
+	u''(x) = \sum_{k=-N/2}^{N/2} \hat{u}_k \cdot (ik)^2 e^{ikx} = \sum_{k=-N/2}^{N/2} \hat{u}_k \cdot (-k^2) e^{ikx}
+	\label{eq:second_deriv}
+\end{equation}
+因此, 线性项\(-u''(x)\)可表示为, 即线性项的傅里叶系数为\(k^2 \hat{u}_k\).
+\begin{equation}
+	-u''(x) = \sum_{k=-N/2}^{N/2} \left( k^2 \hat{u}_k \right) e^{ikx}
+	\label{eq:linear_term}
+\end{equation}
+右端项\(f(x)\), 其傅里叶系数定义为
+\begin{equation}
+	\hat{f}_l = \frac{1}{2\pi} \int_0^{2\pi} f(x) e^{-ilx} dx
+	\label{eq:f_coeff}
+\end{equation}
+非线性项\(u(x)^2\)的处理是谱方法的核心难点.
+先展开其表达式
+\begin{equation}
+	u(x)^2 = \left( \sum_{k=-N/2}^{N/2} \hat{u}_k e^{ikx} \right) \left( \sum_{m=-N/2}^{N/2} \hat{u}_m e^{imx} \right) = \sum_{k,m} \hat{u}_k \hat{u}_m e^{i(k+m)x}
+	\label{eq:nonlinear_expansion}
+\end{equation}
+两边与\(e^{ilx}\)做内积, 利用正交性可得
+\begin{equation}
+	\frac{1}{2\pi}\int_0^{2\pi} u_N(x)^2 e^{-ilx} dx = \sum_{k=-N/2}^{N/2} \hat{u}_k \hat{u}_{l-k}
+	\label{eq:nonlinear_coeff}
+\end{equation}
+根据谱方法的伽辽金原理: 将近似解\(u(x)\)代入方程, 两边与每个基函数\(e^{ilx}\) 在 \([0,2\pi]\) 上做内积, 并令其等于0
+\begin{equation}
+	\int_0^{2\pi} \left[ -u''(x) + u(x)^2 - f(x) \right] e^{-ilx} dx = 0 \quad \forall l
+	\label{eq:galerkin}
+\end{equation}
+将上述结果代入伽辽金条件 \ref{eq:galerkin}, 两边乘以\(2\pi\)后整理得
+\begin{equation}
+	k^2 \hat{u}_k + \sum_{m=-N/2}^{N/2} \hat{u}_m \hat{u}_{k-m} = \hat{f}_k \quad \forall k = -N/2, \dots, N/2
+	\label{eq:nonlinear_system}
+\end{equation}
+这是关于傅里叶系数\(\{\hat{u}_k\}\)的非线性代数方程组（因含\(\hat{u}_m \hat{u}_{k-m}\)的卷积项）.
+方程（\ref{eq:nonlinear_system}）为非线性方程组, 可以用迭代法求解, 如牛顿迭代法, 梯度下降法和不动点迭代.
+\subsubsection{牛顿迭代法}
+接下来我们采用牛顿迭代法求解此非线性方程组, 定义未知量向量 $\boldmath{y}$ 由所有傅里叶系数构成
+\begin{equation}
+	\boldmath{y} = \begin{bmatrix}
+		\hat{u}_{-N/2} \\
+		\hat{u}_{-N/2+1} \\
+		\vdots \\
+		\hat{u}_{N/2}
+	\end{bmatrix},
+\end{equation}
+%\begin{equation}
+%	\boldmath{\hat{f}} = \begin{bmatrix}
+%		\hat{f}_{-N/2} \\
+%		\hat{f}_{-N/2+1} \\
+%		\vdots \\
+%		\hat{f}_{N/2}
+%	\end{bmatrix},
+%\end{equation}
+则方程组可表示为 $\boldmath{F}(\boldmath{y}) = 0$, 其中每个分量对应固定 $k$
+\begin{equation}
+	F_k(\boldmath{y}) = k^2 \hat{u}_k + \sum_{m=-N/2}^{N/2} \hat{u}_m \hat{u}_{k-m} - \hat{f}_k.
+\end{equation}
+牛顿迭代法的关键在于构造雅可比矩阵 $\boldmath{J}(\boldmath{y})$, 其元素定义为
+\begin{equation}
+	J_{ij} = \frac{\partial F_i}{\partial \hat{u}_j}, \quad i,j = -N/2, \dots, N/2.
+\end{equation}
+当 $i = j$ 时对角线元素需考虑两项
+\begin{equation}
+	J_{ii} = i^2 + \frac{\partial}{\partial \hat{u}_i} \left( \sum_{m=-N/2}^{N/2} \hat{u}_m \hat{u}_{i-m} \right).
+\end{equation}
+因为非线性项求导时, 仅当 $m = i$ 或 $m = 0$ 时出现 $\hat{u}_i$
+\begin{gather}
+	m = i:\ \hat{u}_i \hat{u}_0 \quad \longrightarrow \quad \frac{\partial}{\partial \hat{u}_i} = \hat{u}_0 \\
+	m = 0:\ \hat{u}_0 \hat{u}_i \quad \longrightarrow \quad \frac{\partial}{\partial \hat{u}_i} = \hat{u}_0
+\end{gather}
+所以对角元素化简为
+\begin{equation}
+	J_{ii} = i^2 + \hat{u}_0 + \hat{u}_0 = i^2 + 2\hat{u}_0.
+\end{equation}
+当 $i \neq j$ 时非对角元素仅考虑非线性项
+\begin{equation}
+	J_{ij} = \frac{\partial}{\partial \hat{u}_j} \left( \sum_{m=-N/2}^{N/2} \hat{u}_m \hat{u}_{i-m} \right).
+\end{equation}
+求导非零的条件发生在求和下标 $m$ 或 $i-m$ 等于 $j$ 时
+\begin{align}
+	m &= j:\ \hat{u}_j \hat{u}_{i-j} \quad \longrightarrow \quad \frac{\partial}{\partial \hat{u}_j} = \hat{u}_{i-j} \\
+	i - m &= j:\ \hat{u}_{i-j} \hat{u}_j \quad \longrightarrow \quad \frac{\partial}{\partial \hat{u}_j} = \hat{u}_{i-j}
+\end{align}
+合并得非对角元素的紧凑形式
+\begin{equation}
+	J_{ij} = \hat{u}_{i-j}
+\end{equation}
+雅可比矩阵的整体结构为
+\begin{equation}
+	\boldmath{J} = \begin{bmatrix}
+		(-N/2)^2 + 2\hat{u}_0 & \hat{u}_{-1} & \cdots & \hat{u}_{-N} \\
+		\hat{u}_{1} & \cdots & \ddots & \vdots \\
+		\vdots & \ddots & \ddots & \hat{u}_{-1} \\
+		\hat{u}_{-1} & \cdots & \hat{u}_{N} & (N/2)^2 + 2\hat{u}_0
+	\end{bmatrix}
+\end{equation}
+牛顿迭代格式如下：给定初值 $\boldmath{y}^{(0)}$, 迭代格式为
+\begin{equation}
+	\boldmath{J}^{(n)} \Delta \boldmath{y}^{(n)} = -\boldmath{F}(\boldmath{y}^{(n)})
+\end{equation}
+解出增量后更新解向量
+\begin{equation}
+	\boldmath{y}^{(n+1)} = \boldmath{y}^{(n)} + \Delta \boldmath{y}^{(n)}
+\end{equation}
+当 $\|\Delta \boldmath{y}^{(n)}\| < \varepsilon$ 或 $\|\boldmath{F}(\boldmath{y}^{(n)})\| < \varepsilon$ 时迭代终止, 输出收敛解 $\boldmath{y}^*$.
+\subsubsection{梯度下降法求解}
+接下来我们采用梯度下降法求解此非线性方程组, 因为 \ref{eq:nonlinear_system} 的非线性项无法处理，所以需要用迭代格法去处理非线性项, 定义泛函梯度 $\nabla E(k)$ 为
+\begin{equation}
+	\nabla E(k)=k^2 \hat{u}_k + \sum_{m=-N/2}^{N/2} \hat{u}_m \hat{u}_{k-m} - \hat{f}_k \quad \forall k = -N/2, \dots, N/2
+\end{equation}
+从而构造动力学方程
+\begin{equation}
+	\frac{\partial\hat{u}(k)}{\partial t}=-\nabla E(k)=-k^2 \hat{u}_k - \sum_{m=-N/2}^{N/2} \hat{u}_m \hat{u}_{k-m} + \hat{f}_k \quad \forall k = -N/2, \dots, N/2
+	\label{eq:2.19}
+\end{equation}
+利用半隐格式能够得到
+\begin{equation}
+	\frac{\hat{u}^{n+1}(k)-\hat{u}^{n}(k)}{\tau}=-k^{2}\hat{u}^{n+1}(k)-\sum_{m=-N/2}^{N/2} \hat{u}^{n}_m \hat{u}^{n}_{k-m}+\hat{f}(k),\quad \forall k = -N/2, \dots, N/2.
+	\label{eq:2.20}
+\end{equation}
+则能够得到最终的迭代格式
+\begin{equation}
+	\hat{u}^{n+1}(k)=\frac{\hat{u}^{n}(k)-\tau\left[\sum_{m=-N/2}^{N/2} \hat{u}^{n}_m \hat{u}^{n}_{k-m}-\hat{f}(k)\right]}{1+\tau k^{2}},\quad \forall k = -N/2, \dots, N/2.
+	\label{eq:2.21}
+\end{equation}
+由于$x=0$时$u(0)=1$, 因此有$u_{0}=1$, 可得
+\begin{equation}
+	\sum_{k=-\frac{N}{2}}^{\frac{N}{2}}\hat{u}_{k} = 1
+	\label{eq:2.31}
+\end{equation}
+可推导出
+\begin{equation}
+	\hat{u}_{0} = 1-\sum_{\substack{k=-\frac{N}{2} \\ k\neq 0}}^{\frac{N}{2}}\hat{u}_{k}
+	\label{eq:2.32}
+\end{equation}
+故在迭代过程中每一步需对$\hat{u}_{0}$项进行修正.
+\subsection{拟谱法求解周期问题}
+\subsubsection{迭代格式求解}
+考虑周期边界条件下的非线性微分方程
+\begin{equation}
+	-u''(x) + u(x)^2 = f(x), \quad x \in [0, 2\pi]
+	\label{eq:ps_pde}
+\end{equation}
+其中\(f(x) = e^{\sin x}(\sin x - \cos^2 x + e^{\sin x})\).
+设\(u(x)\)的近似解为有限项傅里叶级数, 其中\(\hat{u}_k\)为傅里叶系数（待求）
+\begin{equation}
+	u(x) = \sum_{k=-N/2}^{N/2 - 1} \hat{u}_k e^{ikx}
+	\label{eq:ps_truncated}
+\end{equation}
+对于方程中的线性项\(-u''\), 利用傅里叶基函数的导数性质进行处理.
+\begin{equation}
+	u''(x) = \sum \hat{u}_k (ik)^2 e^{ikx} = \sum \hat{u}_k (-k^2) e^{ikx}
+	\label{eq:ps_second_deriv}
+\end{equation}
+对于非线性项\(u^2\), 拟谱法通过配置点简化计算. 首先选择傅里叶节点
+\begin{equation}
+	x_j = \frac{2\pi j}{N}, \quad j = 0, 1, \dots, N-1
+	\label{eq:collocation_points}
+\end{equation}
+这些点在区间\([0, 2\pi]\)上均匀分布, 且满足周期对称性. 由\(u(x)\)的展开式, 在\(x_j\)处的离散值
+\begin{equation}
+	u(x_j) = \sum_{k=-N/2}^{N/2 - 1} \hat{u}_k e^{ikx_j}
+	\label{eq:nodal_values}
+\end{equation}
+这一步可通过逆快速傅里叶变换（IFFT）高效计算, 从系数\(\hat{u}_k\)到离散值\(u_N(x_j)\).
+在配置点上直接计算非线性项的离散值
+\begin{equation}
+     u^2(x_j) = \left[ u(x_j) \right]^2
+	\label{eq:nonlinear_discrete}
+\end{equation}
+再对离散值\(u^2(x_j)\)做快速傅里叶变换（FFT）, 得到其傅里叶系数\(\widehat{u^2}_k\).
+对于右端项\(f(x)\), 在配置点\(x_j\)处采样得\(f(x_j)\), 通过FFT计算其傅里叶系数\(\hat{f}_k\). 即对每个波数\(k\)有
+\begin{equation}
+	k^2 \hat{u}_k + \widehat{(u^2)}_k = \hat{f}_k
+	\label{eq:ps_nonlinear_system}
+\end{equation}
+这是一个关于\(\hat{u}_k\)的非线性方程组, 可通过迭代法求解, 如牛顿迭代法, 梯度下降法和不动点迭代法.
+\subsubsection{梯度下降求解}
+接下来我们采用梯度下降法求解此非线性方程组, 定义泛函梯度 $\nabla E(k)$ 为
+\begin{equation}
+	\nabla E(k)=	k^2 \hat{u}_k + \widehat{(u^2)}_k - \hat{f}_k, \quad k=-\frac{N}{2},\dots,\frac{N}{2}
+\end{equation}
+设$\hat{u}_{k}^{n}$, 为第$n$步迭代的结果, 那么梯度下降法的迭代格式为
+\begin{equation}
+	\hat{u}_{k}^{n+1} = \hat{u}_{k}^{n} - \beta\left(k^{2}\hat{u}_{k}^{n+1} + \widehat{(u^2)}_k  - \hat{f}_{k}\right), \quad k=-\frac{N}{2},\dots,\frac{N}{2}
+	\label{eq:2.33}
+\end{equation}
+整理后得到
+\begin{equation}
+	\hat{u}_{k}^{n+1} = \frac{\hat{u}_{k}^{n} - \beta\widehat{(u^2)}_k  + \beta\hat{f}_{k}}{1 + \beta k^{2}}, \quad k=-\frac{N}{2},\dots,\frac{N}{2}
+	\label{eq:2.34}
+\end{equation}
+由于$x=0$时$u(0)=1$, 因此有$u_{0}=1$, 代入式 \ref{eq:nodal_values} 可得
+\begin{equation}
+	\sum_{k=-\frac{N}{2}}^{\frac{N}{2}}\hat{u}_{k} = 1
+	\label{eq:2.31}
+\end{equation}
+由式\eqref{eq:2.31}可推导出
+\begin{equation}
+	\hat{u}_{0} = 1-\sum_{\substack{k=-\frac{N}{2} \\ k\neq 0}}^{\frac{N}{2}}\hat{u}_{k}
+	\label{eq:2.32}
+\end{equation}
+故在迭代过程中每一步需对$\hat{u}_{0}$项进行修正.
+
+
+\section{数值结果}
+
+设置收敛容差 $\|\hat{u}^{n+1}-\hat{u}^n\|_\infty < 1e-15$ 取 $N = 32$, 计算得到的结果与精确解图像对比如图 \ref{fig:niudundiedai1} 所示
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../matlab/pufangfa/niudundiedai1}
+	\caption{牛顿迭代法计算结果误差变化图}
+	\label{fig:niudundiedai1}
+\end{figure}
+最终得到随着N的增大误差变化图如图 \ref{fig:niudundiedai} 所示
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../matlab/pufangfa/niudundiedai}
+	\caption{牛顿迭代法计算结果误差变化图}
+	\label{fig:niudundiedai}
+\end{figure}
+对于牛顿迭代法, 当 $N = 4, 8, 16, 32, 64$ 时,无穷范数的值分别为表 \ref{tab:results} 所示.
+\begin{table}[H]
+	\centering
+	\caption{不同空间步长计算结果}
+	\label{tab:results}
+	\begin{tabular}{c  c c }
+		\hline
+		$N$ & 迭代次数  & 无穷范数\\
+		\hline
+		4 & 28  &4.750057e-02\\
+		8 & 28  &2.778318e-04\\
+		16 & 28 &2.295680e-09 \\
+		32 & 28 &1.378850e-15\\
+		64 & 28&2.826090e-15\\
+		\hline
+	\end{tabular}
+\end{table}
+设置收敛容差 $\|\hat{u}^{n+1}-\hat{u}^n\|_\infty < 1e-15$ 取 $N = 32, \tau = 0.1$ 计算得到的结果与精确解图像对比如图 \ref{fig:tiduxiajiang1} 所示
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../matlab/pufangfa/tiduxiajiang1}
+	\caption{梯度下降法计算结果}
+	\label{fig:tiduxiajiang1}
+\end{figure}
+最终得到随着N的增大误差变化图如图 \ref{fig:tiduxiajiang} 所示
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../matlab/pufangfa/tiduxiajiang}
+	\caption{梯度下降法计算结果误差变化图}
+	\label{fig:tiduxiajiang}
+\end{figure}
+对于梯度下降法, 取步长 $\tau = 0.1$, 当 $N = 4, 8, 16, 32, 64$ 时,误差的值分别为表 \ref{tab:results2} 所示.
+
+\begin{table}[H]
+	\centering
+	\caption{不同空间步长计算结果}
+	\label{tab:results2}
+	\begin{tabular}{c c c }
+		\hline
+		$N$ & 迭代次数  & 无穷范数\\
+		\hline
+		4 & 259  & 1.4868e-01\\
+		8 & 241  &2.9757e-03\\
+		16 & 241 & 1.0729e-07\\
+		32 & 238 & 1.5543e-15\\
+		64 & 238 &1.5543e-15\\
+		\hline
+	\end{tabular}
+\end{table}
+设置收敛容差 $\|\hat{u}^{n+1}-\hat{u}^n\|_\infty < 1e-15$ 取 $N = 32, \tau = 0.1$ 计算得到的结果与精确解图像对比如图 \ref{fig:nipufa1} 所示
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../matlab/pufangfa/nipufa1}
+	\caption{拟谱法——梯度下降法计算结果误差变化图}
+	\label{fig:nipufa1}
+\end{figure}
+最终得到随着N的增大误差变化图如图 \ref{fig:nipufa} 所示
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../../matlab/pufangfa/nipufa}
+	\caption{拟谱法——梯度下降法计算结果}
+	\label{fig:nipufa}
+\end{figure}
+
+
+对于拟谱法的梯度下降法, 取步长 $\tau = 0.1$,当 $N = 4, 8, 16, 32, 64$ 时,误差的值分别为表 \ref{tab:results3} 所示.
+
+\begin{table}[H]
+	\centering
+	\caption{不同空间步长计算结果}
+	\label{tab:results3}
+	\begin{tabular}{c  c c }
+		\hline
+		$N$ & 迭代次数  & 无穷范数\\
+		\hline
+		4 & 138 & 1.551611e-01 \\
+		8 & 118  & 8.107600e-04\\
+		16 & 120 & 7.736424e-09\\
+		32 & 120 & 4.218847e-15\\
+		64 & 120 & 3.330669e-15\\
+		\hline
+	\end{tabular}
+\end{table}
+总结:牛顿迭代法在迭代点靠近解且雅可比矩阵非奇异、满足 Lipschitz 条件的情况下, 具有二次收敛性, 这意味着当迭代接近解时, 误差会以平方级速度减小, 只需少数几步迭代即可达到高精度. 而梯度下降法通常仅具有线性收敛性即使接近解, 收敛速度也较慢, 需要更多迭代步数才能达到相同精度.
+
+牛顿法的缺点是需要计算和存储雅可比矩阵并求逆, 且对初始点依赖性较强, 需靠近解才能保证收敛;而梯度下降法的优势在于实现简单、计算成本低, 但收敛效率远不及牛顿法.
+\section{伪代码}
+\begin{algorithm}[H]
+	\caption{谱方法——牛顿迭代法求解非线性方程}
+	\label{alg:newton_spectral}
+	\begin{algorithmic}[1]
+		\Require $N, tol\_step, tol\_res, max\_iter$
+		\Ensure $u\_hat, max\_error$
+		\State 初始化：$k \gets [0:N/2-1,\ -N/2:-1]^T$
+		\For{$i \gets 1$ \textbf{to} $N$}
+		\State $f\_hat[i] \gets \frac{1}{2\pi} \int_0^{2\pi} f(x)e^{-i k[i] x} dx$ \Comment{计算傅里叶系数}
+		\EndFor
+		\State $u\_hat \gets \text{initial guess}$ \Comment{基于线性解初始化}
+		\While{$iter < max\_iter$ \textbf{and not} $converged$}
+		\For{$i \gets 1$ \textbf{to} $N$} \Comment{计算非线性卷积}
+		\For{$m \gets 1$ \textbf{to} $N$}
+		\For{$n \gets 1$ \textbf{to} $N$}
+		\If{$k[m] + k[n] \approx k[i]$}
+		\State $uu[i] \gets uu[i] + u\_hat[m] u\_hat[n]$
+		\EndIf
+		\EndFor
+		\EndFor
+		\EndFor
+		\State $F \gets k^2 u\_hat + uu - f\_hat$ \Comment{残差计算}
+		\State $J \gets \text{diag}(k^2)$ \Comment{构造雅可比矩阵}
+		\For{$i \gets 1$ \textbf{to} $N$}
+		\For{$j \gets 1$ \textbf{to} $N$}
+		\State $J[i,j] \gets J[i,j] + 2u\_hat[k \approx k[i]-k[j]]$
+		\EndFor
+		\EndFor
+		\State $\delta u \gets -(J + \lambda I)^{-1}F$ \Comment{求解线性系统}
+		\State $u\_hat \gets u\_hat + \delta u$ \Comment{更新解}
+		\State 检查收敛条件
+		\EndWhile
+		\State $max\_error \gets \max|\text{逆傅里叶变换}(u\_hat) - u_{exact}|$
+		\State \Return $u\_hat, max\_error$
+	\end{algorithmic}
+\end{algorithm}
+\begin{algorithm}[H]
+	\caption{谱方法——梯度下降法求解非线性方程}
+	\label{alg:pseudospectral}
+	\begin{algorithmic}[1]
+		\Require $N, dt, tol, N_{\max}$
+		\Ensure $u, max\_error$
+		\Procedure{PseudoSpectral}{}
+		\State $k \gets [0:N/2-1,\ -N/2:-1]^T$ \Comment{波数初始化}
+		\State 计算 $f\_hat$：源项的傅里叶系数
+		\State $u\_hat \gets 0, iter \gets 1$ \Comment{初始化}
+		\While{$err > tol$ \textbf{and} $iter < N_{\max}$}
+		\For{$i \gets 1$ \textbf{to} $N$}
+		\State $uu[i] \gets \sum_{m,n} u\_hat[m] \cdot u\_hat[n] \cdot \delta(k[m] + k[n] - k[i])$ \Comment{非线性卷积}
+		\EndFor
+		\State $u\_hat\_new \gets (u\_hat - dt \cdot (uu - f\_hat)) \oslash (1 + dt \cdot k.^2)$ \Comment{更新解}
+		\State $err \gets \|u\_hat\_new - u\_hat\|$
+		\State $u\_hat \gets u\_hat\_new, iter \gets iter+1$
+		\EndWhile
+		\State $u \gets \text{逆傅里叶变换}(u\_hat)$ \Comment{恢复时域解}
+		\State $max\_error \gets \max|u - u_{exact}|$ \Comment{计算误差}
+		\State \Return $u, max\_error$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+\begin{algorithm}[H]
+	\caption{拟谱法——梯度下降法求解非线性方程}
+	\label{alg:pseudospectral}
+	\begin{algorithmic}[1]
+		\Require $N, a, \text{TOL}, \text{MAX\_ITER}$
+		\Ensure $u, iter, norm$
+		\Procedure{PseudoSpectral}{}
+		\State $u \gets 0$ \Comment{初始化}
+		\State $f \gets f(i \cdot dx)$ \Comment{右端项离散化}
+		\State 创建 FFTW 计划 $\mathcal{P}$
+		\For{$iter \gets 1$ \textbf{to} $\text{MAX\_ITER}$}
+		\State $v \gets u^2$ \Comment{计算非线性项}
+		\State $v_{hat} \gets \mathcal{F}(v)/N$ \Comment{FFT及归一化}
+		\State $u_{hat} \gets \mathcal{F}(u)/N, f_{hat} \gets \mathcal{F}(f)/N$
+		\For{$i \gets 0$ \textbf{to} $N-1$}
+		\State $k \gets i < N/2 ? i : i-N$ \Comment{波数校正}
+		\State $\zeta \gets 1 + a \cdot k^2$
+		\State $u_{hat}^{new}[i] \gets [u_{hat}[i] - a(v_{hat}[i] - f_{hat}[i])]/\zeta$
+		\EndFor
+		\State $u_{phys} \gets \mathcal{F}^{-1}(u_{hat}^{new})$
+		\State $error \gets \max|u_{phys} - u|$
+		\If{$error < \text{TOL}$} \textbf{break} \EndIf
+		\State $u \gets u_{phys}$ \Comment{更新解}
+		\EndFor
+		\State $norm \gets \max|exf - u|$ \Comment{精确解误差}
+		\State \Return $u, iter, norm$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

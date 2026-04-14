@@ -1,0 +1,20 @@
+﻿  源.cpp
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(35,18): error C2296: “*=”: 无效，因为左操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(53,36): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(58,40): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(63,36): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(68,40): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(73,36): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(78,34): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(83,36): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(88,40): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(88,54): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(109,26): error C2440: “初始化”: 无法从“int”转换为“fftw_complex”
+      C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(109,26):
+      没有转换为数组类型，但有转换为数组的引用或指针
+  
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(111,29): error C2297: “*”: 无效，因为右操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(113,38): error C2296: “/”: 无效，因为左操作数的类型为“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(152,65): error C3863: 不可指定数组类型“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(169,61): error C3863: 不可指定数组类型“fftw_complex”
+C:\Users\admin\Desktop\visual studio 文件\Project11\Project11\源.cpp(171,50): error C3863: 不可指定数组类型“fftw_complex”

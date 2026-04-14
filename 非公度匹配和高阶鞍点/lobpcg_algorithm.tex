@@ -1,0 +1,116 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{ctex}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+
+\geometry{a4paper,scale=0.8}
+
+\title{LOBPCG算法}
+\author{谢爱倍}
+\date{2023年10月20日}
+
+\begin{document}
+
+\maketitle
+
+\section{LOBPCG算法简介}
+
+LOBPCG (Locally Optimal Block Preconditioned Conjugate Gradient) 算法是一种用于求解大规模对称正定矩阵特征值问题的迭代方法。它结合了预条件技术和共轭梯度方法的优点，特别适用于求解前几个最小或最大特征值及其对应的特征向量。
+
+\section{算法原理}
+
+设矩阵 $A \in \mathbb{R}^{n \times n}$ 为对称正定矩阵，我们需要求解广义特征值问题：
+$$Ax = \lambda x$$
+
+LOBPCG算法的基本思想是：
+\begin{enumerate}
+    \item 从初始猜测向量 $v^{(0)}$ 开始
+    \item 在每一步迭代中，构造搜索空间 $\mathcal{S} = \text{span}\{v^{(n)}, w^{(n)}, v^{(n-1)}\}$
+    \item 其中 $w^{(n)} = T r^{(n)}$ 是预条件残差，$r^{(n)} = A v^{(n)} - \lambda^{(n)} v^{(n)}$
+    \item 在搜索空间中求解局部最优特征向量近似
+\end{enumerate}
+
+\section{算法步骤}
+
+\subsection{预处理共轭梯度法 (PCG)}
+
+预处理共轭梯度法用于求解线性系统，其步骤如下：
+\begin{enumerate}
+    \item 初始化：$v^{(0)}$，$r^{(0)} = b - A v^{(0)}$，$w^{(0)} = T r^{(0)}$，$p^{(0)} = w^{(0)}$
+    \item 对于 $n = 0, 1, 2, \ldots$ 直到收敛：
+    \begin{align}
+        \alpha_n &= \frac{\langle r^{(n)}, w^{(n)} \rangle}{\langle A p^{(n)}, p^{(n)} \rangle} \\
+        v^{(n+1)} &= v^{(n)} + \alpha_n p^{(n)} \\
+        r^{(n+1)} &= r^{(n)} - \alpha_n A p^{(n)} \\
+        w^{(n+1)} &= T r^{(n+1)} \\
+        \beta_n &= \frac{\langle r^{(n+1)}, w^{(n+1)} \rangle}{\langle r^{(n)}, w^{(n)} \rangle} \\
+        p^{(n+1)} &= w^{(n+1)} + \beta_n p^{(n)}
+    \end{align}
+\end{enumerate}
+
+\subsection{LOBPCG算法具体步骤}
+
+\begin{enumerate}
+    \item 初始化：选择初始向量 $v^{(0)}$，设置收敛阈值 $\varepsilon$
+    \item 计算残差：$r^{(0)} = A v^{(0)} - \langle v^{(0)}, A v^{(0)} \rangle v^{(0)}$
+    \item 预条件处理：$w^{(0)} = T r^{(0)}$
+    \item 正交化：$w^{(0)} = w^{(0)} - \langle w^{(0)}, v^{(0)} \rangle v^{(0)}$
+    \item 迭代过程 ($n = 0, 1, 2, \ldots$)：
+    \begin{itemize}
+        \item 构造搜索空间：$\mathcal{S} = \text{span}\{v^{(n)}, w^{(n)}, v^{(n-1)}\}$ (对于$n=0$，忽略$v^{(n-1)}$项)
+        \item 在搜索空间中求解投影特征值问题：$U_{CG}^T A U_{CG} c = \lambda U_{CG}^T U_{CG} c$
+        \item 更新近似解：$v^{(n+1)} = U_{CG} c$
+        \item 检查收敛性：若 $\|r^{(n)}\| > \varepsilon$，继续迭代；否则停止
+    \end{itemize}
+\end{enumerate}
+
+\section{数值实验}
+
+\subsection{实验设置}
+
+取 $\varepsilon = 1.0 \times 10^{-12}$，使用不同的预条件子 $T_1$ 和 $T_2$ 对同一矩阵 $A$ 进行对比数值实验，再改变 $\varepsilon$ 做同样的数值实验。
+
+预条件子设置：
+\begin{itemize}
+    \item $T_1 = A^{-1}$
+    \item $T_2 = \text{diag}(1/\lambda_i)$
+    \item $T_3 = I$
+\end{itemize}
+
+\subsection{实验结果}
+
+前十個特徵值為：0.2538, 7.0000, 6.0000, 3.9960, 2.9611, 1.7893, 4.9998, 8.0000, 9.0000, 10.0000
+
+\begin{table}[H]
+\centering
+\caption{不同 $\varepsilon$ 条件下，预处理子的迭代次数}
+\begin{tabular}{cccc}
+\toprule
+预处理子 & $\varepsilon = 1.0 \times 10^{-6}$ & $\varepsilon = 1.0 \times 10^{-8}$ & $\varepsilon = 1.0 \times 10^{-10}$ \\
+\midrule
+$T_1$ & 21 & 29 & 34 \\
+$T_2$ & 22 & 31 & 36 \\
+$T_3$ & 178 & 225 & 254 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+测试矩阵 $A$ 为：
+$$A = \begin{pmatrix}
+499 & 1 & 1 &  &  \\
+1 & 500 & 1 &  &  \\
+1 & 1 & 500 &  &  \\
+ &  &  & \ddots &  \\
+ &  &  &  & 500
+\end{pmatrix}_{500 \times 500}$$
+
+\subsection{结果分析}
+
+LOBPCG算法在不同预处理子的收敛速度是不同的，因为不同的预处理子 $T$ 会导致 $TA$ 的条件数不同，$TA$ 的条件数越小，收敛速度越快。从Table1可以看出，对于对角占优矩阵 $A$，取预处理子 $T_2 = \text{diag}(1/\lambda_i)$ 已经使收敛速度非常接近取最理想的预处理子 $T_1 = A^{-1}$ 的收敛速度了。
+
+\end{document}

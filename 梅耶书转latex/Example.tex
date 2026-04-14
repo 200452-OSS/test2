@@ -1,0 +1,77 @@
+
+%%% Example;
+
+\newpage
+\section{示例}
+\label{sec.example}
+
+文章引用\,\cite{Parsons2012,}.
+
+\subsection{方程}
+\label{subsec.equations}
+\begin{itemize}
+	\item[$\bullet$] 示例 1
+	\begin{equation}
+		\begin{aligned}
+			a = b,
+			\\
+			b = c.
+		\end{aligned}
+		\label{eq.1}
+	\end{equation}
+	\item[$\bullet$] 示例 2
+	\begin{equation}
+		\left\{
+		\begin{aligned}
+			a = b,
+			\\
+			b = c.
+		\end{aligned}
+		\right.
+		\label{eq.2}
+	\end{equation}
+\end{itemize}
+
+
+\subsection{表格}
+\label{subsec.table}
+%% A, a, I, i, 1
+%% \Alph, \alph, \Roman, \roman, \arabic
+\begin{enumerate}[(I)]
+	\item 示例 1
+	\begin{table}[htbp]
+		\centering
+		\caption{表格示例}
+		\label{tab.1}
+		%% set the width of each column;
+		\begin{tabular}{p{3.5cm}|p{2cm}|p{5cm}<{\centering}}
+			\hline
+			a &b &c\\
+			\hline
+		\end{tabular}
+	\end{table}
+\end{enumerate}
+
+
+\subsection{图像}
+\label{subsec.figure}
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.2\linewidth}
+%        \centerline{\includegraphics[scale=0.4]{figure/figure1.png}}
+        \footnotesize{\centerline{(a)}}
+    \end{minipage}
+    \hspace{0.2\linewidth}
+    \begin{minipage}[t]{0.2\linewidth}
+%        \centerline{\includegraphics[scale=0.4]{figure/figure2.png}}
+        \footnotesize{\centerline{(b)}}
+    \end{minipage}
+    \caption{图像示例}
+	\label{fig.1}
+\end{figure}
+
+\subsection{代码}
+\begin{lstlisting}[language=Matlab]
+fprintf('Hello World!!\n\n');
+\end{lstlisting}
+

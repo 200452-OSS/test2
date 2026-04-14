@@ -1,0 +1,534 @@
+////向前差分不同N
+// #include <stdio.h>
+// #include <math.h>
+// #include <stdlib.h>
+// #include <fftw3.h>
+
+// #define M_PI 3.14159265358979323846
+// #define exf(x, t) sin(M_PI*x) * exp(-t)
+
+// void numerical_solution(int N);
+
+// int main()
+// {
+//     int N, n;
+//     N = 5;
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         n = pow(2, i + 2);
+//         numerical_solution(n);
+//     }
+
+//     return 0;
+// }
+
+// void numerical_solution(int N)
+// {
+//     double tau = 0.001;
+//     double det = 0.0;
+//     const double t = 2;
+//     const double L = 2.0;
+//     double dx = L / N;
+//     int i, j;
+//     double error = 0.0;
+
+//     fftw_complex *u_fft = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));  // 傅里叶空间的解
+//     fftw_complex *u_phys = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex)); // 物理空间的解
+//     fftw_complex *u_fft_new = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));
+//     double *k = (double *)malloc(N * sizeof(double));
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         k[i] = (i < N / 2) ? i : i - N;
+//     }
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         u_fft[i][0] = 0.0;
+//         u_fft[i][1] = 0.0;
+//         u_phys[i][0] = sin(i*dx*M_PI);
+//         u_phys[i][1] = 0.0;
+//         u_fft_new[i][0] = 0.0;
+//         u_fft_new[i][1] = 0.0;
+//     }
+
+//     fftw_plan plan_forward_u = fftw_plan_dft_1d(N, u_phys, u_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+//     fftw_plan plan_backward = fftw_plan_dft_1d(N, u_fft_new, u_phys, FFTW_BACKWARD, FFTW_ESTIMATE);
+
+//      while (det < t ) 
+//      {  
+
+//         fftw_execute(plan_forward_u);
+        
+//         for ( j = 0; j < N; j++) {
+//             u_fft[j][0] /= N;
+//             u_fft[j][1] /= N;
+//         }
+
+//         for ( i = 0; i < N; i++) {
+//             double k2 = k[i] * k[i];
+//             u_fft_new[i][0] = (1.0 - tau * k2) * u_fft[i][0];
+//             u_fft_new[i][1] = (1.0 - tau * k2) * u_fft[i][1];
+//         }
+
+//         fftw_execute(plan_backward);
+        
+//         det += tau;
+        
+//         if (fabs(det - t) < 1e-8) {
+//             for (int i = 0; i < N; i++) {
+//                 double exact = exf(i * dx, t);
+//                 double current_error = fabs(exact - u_phys[i][0]);
+//                 if (current_error > error) {
+//                     error = current_error;
+//                 }
+//             }
+//         }
+//     }
+//      printf("%.6f\t%.4e\n", tau, error);
+
+//     fftw_destroy_plan(plan_forward_u);
+//     fftw_destroy_plan(plan_backward);
+//     fftw_free(u_phys);
+//     fftw_free(u_fft);
+//     fftw_free(u_fft_new);
+//     free(k);
+// }
+
+
+// //向前差分不同tau
+// #include <stdio.h>
+// #include <math.h>
+// #include <stdlib.h>
+// #include <fftw3.h>
+
+// #define M_PI 3.14159265358979323846
+// #define exf(x, t) sin(M_PI*x) * exp(-t)
+
+// typedef struct {
+//     double tau;
+//     double error;
+// } Result;
+
+// void numerical_solution(double tau, double* error);
+
+// int main() {
+//     int K = 5;  
+//     Result results[K];
+
+//     for(int i = 0; i < K; i++) {
+//         results[i].tau = 0.001 * pow(0.5, i);
+//         numerical_solution(results[i].tau, &results[i].error);
+//     }
+
+//     printf("Table 2: 相同步长和终止时间的情况下不同时间步长的||u-u*||∞误差和收敛阶\n");
+//     printf("τ\t\t||u-u*||∞\t\t收敛阶\n");
+
+//     for(int i = 0; i < K; i++) {
+//         if(i == 0) {
+//             printf("%.6f\t%.4e\t\t-\n", results[i].tau, results[i].error);
+//         } else {
+//             double order = log(results[i-1].error / results[i].error) / log(2.0);
+//             printf("%.6f\t%.4e\t%.6f\n", results[i].tau, results[i].error, order);
+//         }
+//     }
+    
+//     return 0;
+// }
+
+// void numerical_solution(double tau,double* error)
+// {
+//     int N = 64;
+//     double det = 0.0;
+//     const double t = 2;
+//     const double L = 2.0;
+//     double dx = L / N;
+//     int i, j;
+//     double max_error = 0.0;
+
+//     fftw_complex *u_fft = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));  // 傅里叶空间的解
+//     fftw_complex *u_phys = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex)); // 物理空间的解
+//     fftw_complex *u_fft_new = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));
+//     double *k = (double *)malloc(N * sizeof(double));
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         k[i] = (i < N / 2) ? i : i - N;
+//     }
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         u_fft[i][0] = 0.0;
+//         u_fft[i][1] = 0.0;
+//         u_phys[i][0] = sin(i*dx*M_PI);
+//         u_phys[i][1] = 0.0;
+//         u_fft_new[i][0] = 0.0;
+//         u_fft_new[i][1] = 0.0;
+//     }
+
+//     fftw_plan plan_forward_u = fftw_plan_dft_1d(N, u_phys, u_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+//     fftw_plan plan_backward = fftw_plan_dft_1d(N, u_fft_new, u_phys, FFTW_BACKWARD, FFTW_ESTIMATE);
+
+//      while (det < t ) 
+//      {  
+
+//         fftw_execute(plan_forward_u);
+        
+//         for ( j = 0; j < N; j++) {
+//             u_fft[j][0] /= N;
+//             u_fft[j][1] /= N;
+//         }
+
+//         for ( i = 0; i < N; i++) {
+//             double k2 = k[i] * k[i];
+//             u_fft_new[i][0] = (1.0 - tau * k2) * u_fft[i][0];
+//             u_fft_new[i][1] = (1.0 - tau * k2) * u_fft[i][1];
+//         }
+
+//         fftw_execute(plan_backward);
+        
+//         det += tau;
+        
+//          double current_error = 0.0;
+//         for (int i = 0; i < N; i++) {
+//             double exact = exf(i * dx, det);
+//             double diff = fabs(exact - u_phys[i][0]);
+//             if (diff > current_error) {
+//                 current_error = diff;
+//             }
+//         }
+        
+//         if (current_error > max_error) {
+//             max_error = current_error;
+//         }
+//     }
+    
+//     *error = max_error;
+
+//     fftw_destroy_plan(plan_forward_u);
+//     fftw_destroy_plan(plan_backward);
+//     fftw_free(u_phys);
+//     fftw_free(u_fft);
+//     fftw_free(u_fft_new);
+//     free(k);
+// }
+
+
+//四阶龙格库塔不同N
+// #include <stdio.h>
+// #include <math.h>
+// #include <stdlib.h>
+// #include <fftw3.h>
+
+// #define M_PI 3.14159265358979323846
+// #define exf(x, t) sin(M_PI *x) * exp(-t)
+
+// void numerical_solution(int N);
+
+// int main()
+// {
+//     int N, n;
+//     N = 5;
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         n = pow(2, i + 2);
+//         numerical_solution(n);
+//     }
+
+//     return 0;
+// }
+
+// void numerical_solution(int N)
+// {
+//     double tau = 0.001;
+//     double det = 0.0;
+//     double t = 2;
+//     const double L = 2.0;
+//     double dx = L / N, k1, k2, k3, k4;
+//     int i, j;
+//     double error = 0.0;
+
+//     fftw_complex *u_fft = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));  
+//     fftw_complex *u_phys = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex)); 
+//     double *k = (double *)malloc(N * sizeof(double));
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         k[i] = (i < N / 2) ? i : i - N;
+//     }
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         u_phys[i][0] = sin(i*dx*M_PI);
+//         u_phys[i][1] = 0.0;
+//     }
+
+//     fftw_plan plan_forward_u = fftw_plan_dft_1d(N, u_phys, u_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+//     fftw_plan plan_backward = fftw_plan_dft_1d(N, u_fft, u_phys, FFTW_BACKWARD, FFTW_ESTIMATE);
+
+//     fftw_execute(plan_forward_u);
+
+//     for (j = 0; j < N; j++)
+//     {
+//         u_fft[j][0] /= N;
+//         u_fft[j][1] /= N;
+//     }
+
+//     while (det < t)
+//     {
+//         double dt = (det + tau > t) ? (t - det) : tau;
+
+//         for (i = 0; i < N; i++)
+//         {
+//             double k_2 = k[i] * k[i];
+//             k1 = u_fft[i][0] * (-dt * k_2);
+//             k2 = (u_fft[i][0] + k1 / 2.0) * (-dt * k_2);
+//             k3 = (u_fft[i][0] + k2 / 2.0) * (-dt * k_2);
+//             k4 = (u_fft[i][0] + k3) * (-dt * k_2);
+//             u_fft[i][0] = u_fft[i][0] + (1.0 / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4);
+//             k1 = u_fft[i][1] * (-dt * k_2);
+//             k2 = (u_fft[i][1] + k1 / 2.0) * (-dt * k_2);
+//             k3 = (u_fft[i][1] + k2 / 2.0) * (-dt * k_2);
+//             k4 = (u_fft[i][1] + k3) * (-dt * k_2);
+//             u_fft[i][1] = u_fft[i][1] + (1.0 / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+//         }
+
+//         det += dt;
+//     }
+
+//     fftw_execute(plan_backward);
+
+//     for (i = 0; i < N; i++)
+//     {
+//         if (error < fabs(u_phys[i][0] - exf(i * dx, t)))
+//             error = fabs(u_phys[i][0] - exf(i * dx, t));
+//     }
+
+//     printf("%.6f\t%.4e\n", tau, error);
+
+//     fftw_destroy_plan(plan_forward_u);
+//     fftw_destroy_plan(plan_backward);
+//     fftw_free(u_phys);
+//     fftw_free(u_fft);
+//     free(k);
+// }
+
+
+// //四阶龙格库塔不同tau
+// #include <stdio.h>
+// #include <math.h>
+// #include <stdlib.h>
+// #include <fftw3.h>
+
+// #define M_PI 3.14159265358979323846
+// #define exf(x, t) sin(M_PI*x) * exp(-t)
+
+// typedef struct {
+//     double tau;
+//     double error;
+// } Result;
+
+// void numerical_solution(double tau, double* error);
+
+// int main() {
+//     int K = 5;  
+//     Result results[K];
+
+//     for(int i = 0; i < K; i++) {
+//         results[i].tau = 0.1 * pow(0.5, i);
+//         numerical_solution(results[i].tau, &results[i].error);
+//     }
+
+//     printf("Table 2: 相同步长和终止时间的情况下不同时间步长的||u-u*||∞误差和收敛阶\n");
+//     printf("τ\t\t||u-u*||∞\t\t收敛阶\n");
+
+//     for(int i = 0; i < K; i++) {
+//         if(i == 0) {
+//             printf("%.6f\t%.4e\t\t-\n", results[i].tau, results[i].error);
+//         } else {
+//             double order = log(results[i-1].error / results[i].error) / log(2.0);
+//             printf("%.6f\t%.4e\t%.6f\n", results[i].tau, results[i].error, order);
+//         }
+//     }
+    
+//     return 0;
+// }
+
+// void numerical_solution(double tau,double* error)
+// {
+//     int N = 4;
+//     double det = 0.0;
+//     const double t = 1;
+//     const double L = 2.0;
+//     double dx = L / N,k1,k2,k3,k4;
+//     int i, j;
+
+//     fftw_complex *u_fft = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));  // 傅里叶空间的解
+//     fftw_complex *u_phys = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex)); // 物理空间的解
+//     double *k = (double *)malloc(N * sizeof(double));
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         k[i] = (i < N / 2) ? i : i - N;
+//     }
+
+//     for (int i = 0; i < N; i++)
+//     {
+//         u_phys[i][0] = sin(i*dx*M_PI);
+//         u_phys[i][1] = 0.0;
+//     }
+
+//     fftw_plan plan_forward_u = fftw_plan_dft_1d(N, u_phys, u_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+//     fftw_plan plan_backward = fftw_plan_dft_1d(N, u_fft, u_phys, FFTW_BACKWARD, FFTW_ESTIMATE);
+
+//     fftw_execute(plan_forward_u);
+
+//     for (j = 0; j < N; j++)
+//     {
+//         u_fft[j][0] /= N;
+//         u_fft[j][1] /= N;
+//     }
+
+//     while (det < t)
+//     {
+//         double dt = (det + tau > t) ? (t - det) : tau;
+
+//         for (i = 0; i < N; i++)
+//         {
+//             double k_2 = k[i] * k[i];
+//             k1 = u_fft[i][0] * (-dt * k_2);
+//             k2 = (u_fft[i][0] + k1 / 2.0) * (-dt * k_2);
+//             k3 = (u_fft[i][0] + k2 / 2.0) * (-dt * k_2);
+//             k4 = (u_fft[i][0] + k3) * (-dt * k_2);
+//             u_fft[i][0] = u_fft[i][0] + (1.0 / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+//             k1 = u_fft[i][1] * (-dt * k_2);
+//             k2 = (u_fft[i][1] + k1 / 2.0) * (-dt * k_2);
+//             k3 = (u_fft[i][1] + k2 / 2.0) * (-dt * k_2);
+//             k4 = (u_fft[i][1] + k3) * (-dt * k_2);
+//             u_fft[i][1] = u_fft[i][1] + (1.0 / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+//         }
+
+//         det += dt;
+//     }
+
+//     fftw_execute(plan_backward);
+
+//         double max_error = 0.0;
+//     for (int i = 0; i < N; i++) {
+//         double exact = exf(i * dx, t);
+//         double error = fabs(u_phys[i][0] - exact);
+//         if (error > max_error) max_error = error;
+//     }
+//     *error = max_error;
+
+//     fftw_destroy_plan(plan_forward_u);
+//     fftw_destroy_plan(plan_backward);
+//     fftw_free(u_phys);
+//     fftw_free(u_fft);
+//     free(k);
+// }
+
+#include <stdio.h>
+#include"stdlib.h"
+#include "fftw3.h"  
+#include <math.h>
+#define PI 3.14159265358979323846
+double simBDF(int N,int T) {
+    int i,j;
+    double dx=2.0/N,tau=1.0/T,exact[N][2],BDF[5][2],erros,k,k1,k2,k3,k4;
+    fftw_complex *in, *out;
+    fftw_plan p,q;
+    in = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    out = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+
+    for (int i = 0; i < N; i++) {
+        in[i][0] = sin(i*PI*dx);  // 实部
+        in[i][1] = 0;//sin(i*dx);  // 虚部
+        exact[i][0]=sin(i*PI*dx)*exp(-1);
+        exact[i][1]=0;
+    }
+    p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
+    q = fftw_plan_dft_1d(N, out, in, FFTW_BACKWARD, FFTW_ESTIMATE);
+
+    fftw_execute(p);
+        for (i = 0; i < N; i++) {
+    out[i][0]=out[i][0]/N;
+    out[i][1]=out[i][1]/N;
+        }
+
+    printf("\ndx=%f  dt=%f\n",dx,tau);
+
+    for (i = 0; i < N; i++) {
+        if (i < N / 2) k = i;
+        else k = i - N;
+        k=k*PI;
+        for(j=0;j<4;j++){
+            k1=out[i][0]*(-tau*k*k);
+            k2=(out[i][0]+k1/2.0)*(-tau*k*k);
+            k3=(out[i][0]+k2/2.0)*(-tau*k*k);
+            k4=(out[i][0]+k3)*(-tau*k*k);
+            out[i][0]=out[i][0]+(1.0/6.0)*(k1+2*k2+2*k3+k4);
+            k1=out[i][1]*(-tau*k*k);
+            k2=(out[i][1]+k1/2.0)*(-tau*k*k);
+            k3=(out[i][1]+k2/2.0)*(-tau*k*k);
+            k4=(out[i][1]+k3)*(-tau*k*k);
+            out[i][1]=out[i][1]+(1.0/6.0)*(k1+2.0*k2+2.0*k3+k4);
+
+           BDF[j][0]=out[i][0],BDF[j][1]=out[i][1];
+        }
+        for(j;j<T;j++){
+            BDF[4][0]=(48*BDF[3][0]-36*BDF[2][0]+16*BDF[1][0]-3*BDF[0][0])
+            /(25.0+12.0*tau*k*k);
+            BDF[4][1]=(48*BDF[3][1]-36*BDF[2][1]+16*BDF[1][1]-3*BDF[0][1])
+            /(25.0+12.0*tau*k*k);
+
+            out[i][0]=BDF[4][0]; out[i][1]=BDF[4][1];
+
+            for(int ii=0;ii<4;ii++){
+                BDF[ii][0]=BDF[ii+1][0];
+                BDF[ii][1]=BDF[ii+1][1];
+            }
+        }
+
+    }
+
+    fftw_execute(q);
+
+    erros=0.0;
+    for(i=0;i<N;i++){
+    in[i][0]=in[i][0]/N;
+    in[i][1]=in[i][1]/N;
+
+    if(erros<fabs(in[i][0]-exact[i][0]))    erros=fabs(in[i][0]-exact[i][0]);
+
+    printf("in[%2d] = %f + %f * i   exact[%2d] = %f + %f * i  out[%2d] = %f + %f * i\n"
+        ,j, in[i][0], in[i][1],j,exact[i][0],exact[i][1],j, out[i][0], out[i][1]);
+    }
+     printf("\nN= %d, tau= %f, erros=%e",N,tau,erros);
+    fftw_destroy_plan(p);fftw_destroy_plan(q);
+    fftw_free(in); 
+    fftw_free(out);
+    return erros;
+}
+int main(){
+ int i, N = 16,T=10,count=10;
+ double erros[count][2];
+ for(i=0;i<count;i++){
+    erros[i][0]=simRK(N,T);
+        printf("\n********HERE********\n");
+    erros[i][0]=simBDF(N,T);
+    T=T*2;
+ }
+ for(i=1;i<count;i++){
+    erros[i][1]=log2(erros[i][0]/erros[i-1][0])/log2(1.0/2.0);
+ }
+erros[0][1]=0.0;
+
+ for(i=0;i<count;i++){
+    printf("BDF4:  N= %d, erros=%e, p= %f \n",N,erros[i][0],erros[i][1]);
+
+ }
+
+}

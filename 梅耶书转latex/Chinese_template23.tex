@@ -1,0 +1,834 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+\usepackage{appendix} 
+\usepackage{listings} 
+\renewcommand{\appendixname}{附录}
+\renewcommand{\appendixtocname}{附录}
+\renewcommand{\appendixpagename}{附录}
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+\newcommand{\R}{\mathbb{R}} % 实数集
+\newcommand{\Z}{\mathbb{Z}} % 整数集
+\newcommand{\Q}{\mathbb{Q}} % 有理数集
+\newcommand{\T}{\mathbb{T}} % 环面
+\newcommand{\C}{\mathbb{C}} % 复数集
+\newcommand{\norm}[1]{\left\| #1 \right\|} % 范数
+\newcommand{\norminf}[1]{\left\| #1 \right\|_\infty} % 无穷范数
+\newcommand{\abs}[1]{\left| #1 \right|} % 绝对值
+\newcommand{\vecx}{\boldsymbol{x}} % 向量x
+\newcommand{\vecy}{\boldsymbol{y}} % 向量y
+\newcommand{\vect}{\boldsymbol{t}} % 向量t
+\newcommand{\vecalpha}{\boldsymbol{\alpha}} % 向量α
+\newcommand{\vecbeta}{\boldsymbol{\beta}} % 向量β
+\newcommand{\vecepsilon}{\boldsymbol{\varepsilon}} % 向量ε
+\newcommand{\diag}{\mathrm{diag}} % 对角矩阵
+\newcommand{\Jac}{\mathrm{Jac}} % 雅可比行列式
+\newcommand{\dvol}{\mathrm{d}\vecx\,\mathrm{d}\vecy} % 体积元
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{代数和调和分析}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\setcounter{section}{1}
+\section{$n$维逼近问题}
+
+对任意$\varepsilon>0$,找到最小的$q(\varepsilon)$,使得$\left\|\begin{pmatrix}q\vec{\alpha}_1\\\vdots\\q\vec{\alpha}_n\end{pmatrix}\right\|\leq\varepsilon$或满足$q_1(\varepsilon)\leq q(\varepsilon)\leq q_2(\varepsilon)$.
+
+
+\subsection{$q_2(\varepsilon)$方向}
+\begin{proposition}
+	$q_2(\varepsilon) \leq \dfrac{1}{\varepsilon^n}$,即存在正整数 $q$ 满足 $1 \leq q \leq \dfrac{1}{\varepsilon^n}$,使得
+	\[
+	\norm{\begin{pmatrix} q\vecalpha_1 \\ \vdots \\ q\vecalpha_n \end{pmatrix}} \leq \varepsilon.
+	\]
+\end{proposition}
+
+\begin{proof}
+	取 $N = \lfloor 1/\varepsilon \rfloor$,则 $N \leq 1/\varepsilon < N+1$.将环面 $\mathbb{T}^n = \mathbb{R}^n / \mathbb{Z}^n$ 视为单位立方体 $[0,1)^n$,并将其划分为 $N^n$ 个边长为 $1/N$ 的小立方体.
+	
+	考虑点集
+	\[
+	\left\{ \left( \{q\vecalpha_1\}, \{q\vecalpha_2\}, \dots, \{q\vecalpha_n\} \right) \in \mathbb{T}^n : q = 0, 1, 2, \dots, N^n \right\},
+	\]
+	其中 $\{x\} = x - \lfloor x \rfloor$ 表示 $x$ 的小数部分.该点集共有 $N^n + 1$ 个点.
+	
+	由鸽巢原理,将 $N^n + 1$ 个点放入 $N^n$ 个小立方体中,必有两个点落在同一个小立方体内.设这两个点对应的 $q$ 为 $q_1$ 和 $q_2$,且 $0 \leq q_1 < q_2 \leq N^n$.
+	
+	对于每个分量 $i = 1, \dots, n$,有
+	\[
+	|\{q_2\vecalpha_i\} - \{q_1\vecalpha_i\}| \leq \frac{1}{N} \leq \varepsilon.
+	\]
+	注意到：
+	\[
+	\{q_2\vecalpha_i\} - \{q_1\vecalpha_i\} = (q_2 - q_1)\vecalpha_i - p_i,
+	\]
+	其中 $p_i = \lfloor q_2\vecalpha_i \rfloor - \lfloor q_1\vecalpha_i \rfloor \in \mathbb{Z}$.
+	
+	令 $q = q_2 - q_1$,则 $1 \leq q \leq N^n$,且
+	\[
+	\norm{\begin{pmatrix} q\vecalpha_1 \\ \vdots \\ q\vecalpha_n \end{pmatrix}} 
+	= \max_i |(q\vecalpha_i - p_i)| \leq \varepsilon.
+	\]
+	由于 $N = \lfloor 1/\varepsilon \rfloor \leq 1/\varepsilon$,有 $N^n \leq 1/\varepsilon^n$,因此 $q \leq 1/\varepsilon^n$.
+\end{proof}
+
+\begin{remark}
+	Dirichlet 定理不要求 $\vecalpha_1, \dots, \vecalpha_n$ 在 $\mathbb{Q}$ 上线性无关.
+\end{remark}
+
+\subsection{$q_1(\varepsilon)$方向}
+\begin{proposition}
+对于任意函数 $C: (0,1] \to (0,\infty)$ 满足 $\lim_{\varepsilon \to 0} C(\varepsilon) = +\infty$,存在向量
+\[
+\vecalpha = \begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} \in \R^n,
+\]
+使得对应的逼近函数 $q(\varepsilon) = q(\varepsilon; \vecalpha)$ 满足
+\[
+\lim_{\varepsilon \to 0} \frac{q(\varepsilon)}{C(\varepsilon)} = 0,
+\]
+即 $q(\varepsilon) = o(C(\varepsilon))$（当 $\varepsilon \to 0$ 时）.
+\end{proposition}
+
+\begin{proof}
+	考虑一维情形.根据数论中的经典结论:对于任意给定的增长函数 $C(\varepsilon)$（满足当 $\varepsilon \to 0$ 时 $C(\varepsilon) \to +\infty$）,存在无理数 $\alpha_1$,使得相应的逼近函数 $q^{(1)}(\varepsilon)$ 满足 $q^{(1)}(\varepsilon) = o(C(\varepsilon))$.这里 $q^{(1)}(\varepsilon)$ 是满足 $|q\alpha_1 - p| \le \varepsilon$ 的最小正整数 $q$.
+	
+	现取 $n$ 维向量 $\vecalpha = (\alpha_1, 0, \dots, 0)^\top$.则对任意 $\varepsilon > 0$,
+	\[
+	\norm{\begin{pmatrix} q\vecalpha_1 \\ \vdots \\ q\vecalpha_n \end{pmatrix}} 
+	= \max \{ |q\alpha_1 - p|, |q \cdot 0|, \dots, |q \cdot 0| \} 
+	= |q\alpha_1 - p|.
+	\]
+	因此,对于该向量 $\vecalpha$,其逼近函数 $q(\varepsilon)$ 与一维情形下的 $q^{(1)}(\varepsilon)$ 相同.于是由一维结论,有 $q(\varepsilon) = o(C(\varepsilon))$.
+\end{proof}
+
+\begin{remark}
+	此命题是一维情形的直接推论.一维情形的构造通常依赖于 Liouville 数或类似技巧,使得逼近速度可以任意慢.
+\end{remark}
+
+\begin{theorem}[Schmidt 子空间定理]
+	设 $\vecalpha_1, \dots, \vecalpha_n$ 为代数数,且 $1, \vecalpha_1, \dots, \vecalpha_n$ 在 $\Q$ 上线性无关.则对任意 $\delta > 0$,存在常数 $C = C(\delta, \vecalpha) > 0$,使得对任意充分小的 $\varepsilon > 0$,有
+	\[
+	q(\varepsilon) \ge C \left( \frac{1}{\varepsilon} \right)^{n - \delta}.
+	\]
+	换言之,$q(\varepsilon)$ 的增长至少是 $(1/\varepsilon)^{n-\delta}$ 阶的.
+\end{theorem}
+
+\begin{proof}
+	假设结论不成立,即存在某个 $\delta > 0$,使得对任意常数 $C$,都存在任意小的 $\varepsilon$ 满足 $q(\varepsilon) < C (1/\varepsilon)^{n-\delta}$.特别地,取 $C = 1$,则存在一列 $\varepsilon_k \to 0$ 以及对应的正整数 $q_k = q(\varepsilon_k)$,使得
+	\[
+	q_k < \left( \frac{1}{\varepsilon_k} \right)^{n - \delta}, \quad \text{且} \quad 
+	\norm{\begin{pmatrix} q_k \vecalpha_1 \\ \vdots \\ q_k \vecalpha_n \end{pmatrix}} \le \varepsilon_k.
+	\]
+	由第一个不等式可得 $\varepsilon_k < q_k^{-1/(n-\delta)}$,代入第二个不等式得
+	\[
+	\norm{\begin{pmatrix} q_k \vecalpha_1 \\ \vdots \\ q_k \vecalpha_n \end{pmatrix}} < q_k^{-1/(n-\delta)}.
+	\]
+	令 $\eta = 1/(n-\delta)$,则 $\eta > 1/n$.于是存在无穷多个 $q_k$ 使得
+	\[
+	\norm{\begin{pmatrix} q_k \vecalpha_1 \\ \vdots \\ q_k \vecalpha_n \end{pmatrix}} < q_k^{-\eta}.
+	\]
+	但根据 Schmidt 子空间定理的推论,由于 $\vecalpha_1, \dots, \vecalpha_n$ 是代数数且 $1, \vecalpha_1, \dots, \vecalpha_n$ 在 $\Q$ 上线性无关,对任意 $\epsilon' > 0$,存在常数 $c > 0$ 使得对所有充分大的正整数 $q$,有
+	\[
+	\norm{\begin{pmatrix} q \vecalpha_1 \\ \vdots \\ q \vecalpha_n \end{pmatrix}} \ge c \, q^{-1/n - \epsilon'}.
+	\]
+	取 $\epsilon'$ 满足 $1/n + \epsilon' < \eta$,则当 $q_k$ 充分大时,
+	\[
+	c \, q_k^{-1/n - \epsilon'} > q_k^{-\eta},
+	\]
+	这与上式矛盾.故假设不成立,原命题得证.
+\end{proof}
+
+\begin{remark}
+	该定理有更强的版本,例如可考虑更一般的逼近函数或应用到更广的代数数集合.
+\end{remark}
+
+\subsection{等价性问题}
+\begin{itemize}
+	\item \textbf{$q_1(\varepsilon)$方向：}
+	$q(\varepsilon)\geq C\left(\dfrac{1}{\varepsilon}\right)^\delta$ $\iff$
+	$\norm{\begin{pmatrix} \vecalpha_1 \\ \vdots\\ \vecalpha_n \end{pmatrix}} \geq \frac{C^{\frac{1}{\delta}}}{q^{\frac{1}{\delta}}} \iff \begin{cases} \norm{\begin{pmatrix} \vecalpha_1 \\ \vdots\\ \vecalpha_n \end{pmatrix}} < \frac{1}{q^{\frac{1}{\delta}}}, \\ \left|\vecalpha_i - \frac{p_i}{q}\right| < \frac{1}{q^{1+\delta}},\ i=1,\dots,n. \end{cases}$只有有限个解.
+	
+	\item \textbf{$q_2(\varepsilon)$方向：}
+	命题：$q(\varepsilon)\leq C\left(\dfrac{1}{\varepsilon}\right)^\delta$ $\Longrightarrow$ 存在无穷多$q\in\mathbb{Z}$使得$\norm{\begin{pmatrix}q\vec{\alpha}_1\\ \vdots\\ q\vec{\alpha}_n\end{pmatrix}}\leq \dfrac{C^{1/\delta}}{q^{1/\delta}}$.
+	
+\end{itemize}
+
+\subsection{常数问题}
+见第3节.
+
+\section{$n\times m$矩阵的逼近问题}
+
+给定 $n\times m$ 矩阵 $A = (a_{ij})_{\substack{1\leq i\leq n\\ 1\leq j\leq m}}$,考虑逼近问题
+对任意 $\varepsilon > 0$,定义 $q(\varepsilon)$ 为最小的正整数,使得存在非零整数向量 
+$\mathbf{q} = (q_1, \dots, q_m)^\top \in \Z^m \setminus \{0\}$ 满足
+\[
+\|A\mathbf{q}\| \leq \varepsilon \quad \text{且} \quad \|\mathbf{q}\|_\infty \leq q(\varepsilon).
+\]
+这里 $\|\cdot\|$ 表示 $\R^n$ 中的上确界范数（无穷范数）,即对 $\mathbf{x} = (x_1, \dots, x_n)^\top$,
+$\|\mathbf{x}\| = \max_{1\leq i\leq n} |x_i|$.
+
+\subsection{$q_2(\varepsilon)$方向}
+\begin{proposition}
+	设 $A$ 为 $n \times m$ 实矩阵.则存在常数 $\varepsilon_0 = \varepsilon_0(n) > 0$,使得对任意 $0 < \varepsilon \leq \varepsilon_0$,存在非零整数向量 $\mathbf{q} \in \mathbb{Z}^m$ 满足
+	\[
+	\|A\mathbf{q}\| \leq \varepsilon, \qquad \|\mathbf{q}\|_{\infty} \leq \varepsilon^{-n/m}.
+	\]
+	特别地,对充分小的 $\varepsilon > 0$,有 $q_2(\varepsilon) \leq \varepsilon^{-n/m}$.
+\end{proposition}
+
+\begin{proof}
+	给定 $\varepsilon > 0$,取
+	\[
+	N = \bigl\lfloor \varepsilon^{-n/m} \bigr\rfloor,
+	\]
+	则 $N \leq \varepsilon^{-n/m} < N+1$.考虑所有整数向量
+	\[
+	\mathbf{q} = (q_1, \dots, q_m)^\top, \quad 0 \leq q_j \leq N \ (j=1,\dots,m).
+	\]
+	这样的向量共有 $(N+1)^m$ 个.
+	
+	对每个这样的 $\mathbf{q}$,计算 $A\mathbf{q}$ 的小数部分向量
+	\[
+	\{A\mathbf{q}\} = \bigl(\{(A\mathbf{q})_1\}, \dots, \{(A\mathbf{q})_n\}\bigr)^\top \in [0,1)^n,
+	\]
+	其中 $\{x\} = x - \lfloor x \rfloor$ 表示 $x$ 的小数部分.
+	
+	将单位立方体 $[0,1)^n$ 划分为若干个小立方体,每个小立方体的边长为 $\varepsilon$.沿每个坐标轴方向划分的段数为 $\lceil 1/\varepsilon \rceil$,因此小立方体的总数为
+	\[
+	M := \bigl(\lceil 1/\varepsilon \rceil\bigr)^n.
+	\]
+	
+	下面比较点的个数 $(N+1)^m$ 与小立方体的个数 $M$.由 $N$ 的选取,有
+	\[
+	N+1 > \varepsilon^{-n/m},
+	\]
+	从而
+	\[
+	(N+1)^m > \varepsilon^{-n}.
+	\]
+	另一方面,
+	\[
+	M = \bigl(\lceil 1/\varepsilon \rceil\bigr)^n \leq \bigl(1/\varepsilon + 1\bigr)^n.
+	\]
+	若 $\varepsilon$ 满足
+	\[
+	\varepsilon^{-n} \geq \bigl(1/\varepsilon + 1\bigr)^n,
+	\]
+	即
+	\[
+	1 \geq (1+\varepsilon)^n,
+	\]
+	则 $(N+1)^m > \varepsilon^{-n} \geq M$.不等式 $1 \geq (1+\varepsilon)^n$ 等价于 $\varepsilon \leq 2^{1/n} - 1$.令 $\varepsilon_0 = 2^{1/n} - 1$（注意到 $2^{1/n} - 1 > 0$）.则当 $0 < \varepsilon \leq \varepsilon_0$ 时,有 $(N+1)^m > M$.
+	
+	由鸽巢原理,存在两个不同的向量 $\mathbf{q}^{(1)}$ 和 $\mathbf{q}^{(2)}$（均满足 $0 \leq q_j \leq N$）,使得它们对应的像 $\{A\mathbf{q}^{(1)}\}$ 和 $\{A\mathbf{q}^{(2)}\}$ 落在同一个小立方体内.于是,对每个坐标分量 $i = 1, \dots, n$,
+	\[
+	\bigl| \{(A\mathbf{q}^{(1)})_i\} - \{(A\mathbf{q}^{(2)})_i\} \bigr| \leq \varepsilon.
+	\]
+	
+	令 $\mathbf{q} = \mathbf{q}^{(1)} - \mathbf{q}^{(2)} \in \mathbb{Z}^m \setminus \{0\}$.则对每个 $i$,
+	\[
+	(A\mathbf{q})_i = (A\mathbf{q}^{(1)})_i - (A\mathbf{q}^{(2)})_i = p_i + \delta_i,
+	\]
+	其中 $p_i = \lfloor (A\mathbf{q}^{(1)})_i \rfloor - \lfloor (A\mathbf{q}^{(2)})_i \rfloor \in \mathbb{Z}$,且
+	\[
+	|\delta_i| = \bigl| \{(A\mathbf{q}^{(1)})_i\} - \{(A\mathbf{q}^{(2)})_i\} \bigr| \leq \varepsilon.
+	\]
+	因此,
+	\[
+	\|A\mathbf{q}\| = \max_{1 \leq i \leq n} |(A\mathbf{q})_i - p_i| = \max_i |\delta_i| \leq \varepsilon.
+	\]
+	同时,$\mathbf{q}$ 的每个分量满足 $|q_j| \leq N \leq \varepsilon^{-n/m}$,即 $\|\mathbf{q}\|_{\infty} \leq \varepsilon^{-n/m}$.
+	
+	综上所述,当 $0 < \varepsilon \leq \varepsilon_0$ 时,存在非零整数向量 $\mathbf{q}$ 使得 $\|A\mathbf{q}\| \leq \varepsilon$ 且 $\|\mathbf{q}\|_{\infty} \leq \varepsilon^{-n/m}$,从而 $q_2(\varepsilon) \leq \varepsilon^{-n/m}$.
+\end{proof}
+
+\begin{remark}
+	上述证明要求 $\varepsilon \leq 2^{1/n} - 1$.当 $\varepsilon$ 较大时,结论可能不成立,但此时可通过调整常数得到类似上界.在逼近论中,通常关注 $\varepsilon \to 0$ 的情形,故这一限制是自然的.
+\end{remark}
+
+\subsection{$q_1(\varepsilon)$方向}
+
+在本小节中固定 $m,n\ge 1$.对 $A\in M_{n\times m}(\R)$ 与 $\varepsilon>0$ 定义
+\[
+q_1(\varepsilon;A)
+:=\min\Bigl\{\|\mathbf{q}\|_\infty:\ \mathbf{q}\in\Z^m\setminus\{\mathbf{0}\},\ \|A\mathbf{q}\|_\infty\le \varepsilon\Bigr\},
+\]
+其中对 $\R^k$ 取无穷范数 $\|\mathbf{x}\|_\infty=\max_i|x_i|$.
+
+\begin{proposition}[$q_1(\varepsilon)$ 的两类现象]\label{prop:q1-two-sides}
+	
+\begin{enumerate}
+		\item （可以任意慢）存在矩阵 $A$ 使得对任意 $\varepsilon>0$ 都有
+		\[
+		q_1(\varepsilon;A)=1.
+		\]
+		因而对任意满足 $\lim_{\varepsilon\to 0}C(\varepsilon)=+\infty$ 的正函数 $C(\varepsilon)$,
+		都有 $q_1(\varepsilon;A)=o(C(\varepsilon))\ (\varepsilon\to 0)$.
+		
+		\item （Schmidt 给出的典型下界）设 $A$ 的行向量 $\mathbf{a}_1,\dots,\mathbf{a}_n\in\R^m$ 在 $\Q$ 上线性无关.
+		则对任意 $\delta>0$,存在常数 $C=C(\delta,A)>0$ 与 $\varepsilon_0=\varepsilon_0(\delta,A)>0$,
+		使得对一切 $0<\varepsilon<\varepsilon_0$ 有
+		\[
+		q_1(\varepsilon;A)\ \ge\ C\left(\frac{1}{\varepsilon}\right)^{\frac{n}{m}-\delta}.
+		\]
+	\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+	(1) 取 $A=\mathbf{0}\in M_{n\times m}(\R)$.则对任意非零 $\mathbf{q}\in\Z^m$,
+	有 $\|A\mathbf{q}\|_\infty=0\le \varepsilon$,而 $\|\mathbf{q}\|_\infty\ge 1$.
+	取 $\mathbf{q}=(1,0,\dots,0)^\top$ 便知 $q_1(\varepsilon;A)=1$.
+	从而
+	\[
+	\frac{q_1(\varepsilon;A)}{C(\varepsilon)}=\frac{1}{C(\varepsilon)}\longrightarrow 0\qquad(\varepsilon\to 0),
+	\]
+	即 $q_1(\varepsilon;A)=o(C(\varepsilon))$.
+	
+	(2) 记线性型
+	\[
+	L_i(\mathbf{x})=\langle \mathbf{a}_i,\mathbf{x}\rangle,\qquad i=1,\dots,n.
+	\]
+	由假设,$L_1,\dots,L_n$ 在 $\Q$ 意义下无退化关系（等价于 $\mathbf{a}_1,\dots,\mathbf{a}_n$ 在 $\Q$ 上线性无关）.
+	Schmidt 子空间定理的一个标准推论表明：对任意 $\eta>0$,存在常数 $c=c(\eta,A)>0$,
+	使得对所有 $\mathbf{q}\in\Z^m\setminus\{\mathbf{0}\}$ 且除去有限多个位于若干真子空间中的例外点之外,
+	恒有
+	\begin{equation}\label{eq:SST-product}
+		\prod_{i=1}^n |L_i(\mathbf{q})|\ \ge\ c\,\|\mathbf{q}\|_\infty^{-(m+\eta)}.
+	\end{equation}
+	将这些例外点吸收到常数中（或等价地：对充分小的 $\varepsilon$,达到 $q_1(\varepsilon;A)$ 的极小点不落入例外集合）,
+	于是存在 $\varepsilon_0>0$ 使得当 $0<\varepsilon<\varepsilon_0$ 且 $\mathbf{q}\ne 0$ 满足 $\|A\mathbf{q}\|_\infty\le \varepsilon$ 时,
+	\eqref{eq:SST-product} 适用.
+	
+	现在取满足 $\|A\mathbf{q}\|_\infty\le\varepsilon$ 的 $\mathbf{q}\ne 0$.
+	则对每个 $i$ 都有 $|L_i(\mathbf{q})|\le \varepsilon$,从而
+	\[
+	\prod_{i=1}^n |L_i(\mathbf{q})|\ \le\ \varepsilon^n.
+	\]
+	与 \eqref{eq:SST-product} 合并得
+	\[
+	c\,\|\mathbf{q}\|_\infty^{-(m+\eta)}\ \le\ \varepsilon^n,
+	\qquad\text{即}\qquad
+	\|\mathbf{q}\|_\infty\ \ge\ c^{\frac{1}{m+\eta}}\ \varepsilon^{-\frac{n}{m+\eta}}.
+	\]
+	故
+	\[
+	q_1(\varepsilon;A)\ \ge\ c^{\frac{1}{m+\eta}}\ \varepsilon^{-\frac{n}{m+\eta}}
+	\qquad(0<\varepsilon<\varepsilon_0).
+	\]
+	最后把指数整理成 $\frac{n}{m}-\delta$ 的形式：给定 $\delta>0$,取 $\eta>0$ 足够小使得
+	\[
+	\frac{n}{m+\eta}\ \ge\ \frac{n}{m}-\delta.
+	\]
+	当 $0<\varepsilon<1$ 时,因幂函数单调性有
+	\[
+	\varepsilon^{-\frac{n}{m+\eta}}\ \ge\ \varepsilon^{-(\frac{n}{m}-\delta)}.
+	\]
+	令 $C:=c^{\frac{1}{m+\eta}}$,即得
+	\[
+	q_1(\varepsilon;A)\ \ge\ C\left(\frac{1}{\varepsilon}\right)^{\frac{n}{m}-\delta}
+	\qquad(0<\varepsilon<\min\{\varepsilon_0,1\}).
+	\]
+\end{proof}
+
+\begin{remark}
+	Schmidt 子空间定理是 Diophantine 逼近中的深刻结果,它推广了 Roth 定理到多个线性型的情形.本定理表明,当矩阵 $A$ 的行向量在 $\mathbb{Q}$ 上线性无关时,逼近速度不可能太快,即 $q_1(\varepsilon)$ 必须至少以 $(1/\varepsilon)^{n/m-\delta}$ 的速度增长.这与 Dirichlet 型上界 $q_2(\varepsilon) \leq \varepsilon^{-n/m}$ 形成了对比.
+\end{remark}
+```
+
+\subsection{常数问题（与闵可夫斯基法合并）}
+
+固定 $m,n\ge 1$,令 $A\in M_{n\times m}(\R)$.记
+\[
+\norminf{A\boldsymbol{q}}
+:=\inf_{\boldsymbol{p}\in\Z^n}\norminf{A\boldsymbol{q}-\boldsymbol{p}}
+\qquad(\boldsymbol{q}\in\Z^m),
+\]
+即 $A\boldsymbol{q}$ 到整数格 $\Z^n$ 的距离.
+
+\begin{theorem}[Minkowski 给出的常数 $\gamma_{m,n}$]\label{thm:gamma-mn}
+	令
+	\[
+	\gamma_{m,n}:=\frac{(m+n)!}{m!\,n!}\cdot \frac{m^m n^n}{(m+n)^{m+n}}.
+	\]
+	则对任意 $A\in M_{n\times m}(\R)$,存在 $(\boldsymbol{q},\boldsymbol{p})\in\Z^m\times\Z^n$,
+	$\boldsymbol{q}\neq \boldsymbol{0}$,使得
+	\[
+	\norminf{A\boldsymbol{q}-\boldsymbol{p}}^{\,n}\,\norminf{\boldsymbol{q}}^{\,m}\le \gamma_{m,n}.
+	\]
+	等价地,存在 $\boldsymbol{q}\neq \boldsymbol{0}$ 使得
+	\[
+	\norminf{A\boldsymbol{q}}^{\,n}\,\norminf{\boldsymbol{q}}^{\,m}\le \gamma_{m,n},
+	\qquad\text{亦即}\qquad
+	\norminf{A\boldsymbol{q}}\le \gamma_{m,n}^{1/n}\,\norminf{\boldsymbol{q}}^{-m/n}.
+	\]
+	进一步,若 $A\Z^m\cap \Z^n=\{\boldsymbol{0}\}$,则上述不等式有无穷多组解 $(\boldsymbol{q},\boldsymbol{p})$.
+\end{theorem}
+
+\begin{proof}
+	\textbf{(1) 构造凸体并用 AM--GM 放缩.}
+	对 $t>0$ 与 $R>0$ 定义
+	\[
+	K(t,R):=\Bigl\{(\vecx,\vecy)\in\R^m\times\R^n:\ t^{n}\norminf{\vecx}+t^{-m}\norminf{A\vecx-\vecy}\le R\Bigr\}.
+	\]
+	由于 $\norminf{\cdot}$ 为凸函数且 $(\vecx,\vecy)\mapsto \vecx$、$(\vecx,\vecy)\mapsto A\vecx-\vecy$ 为线性映射,
+	$K(t,R)$ 为凸集,并且关于原点对称.
+	
+	对任意 $u,v\ge 0$,加权 AM--GM 给出
+	\[
+	u^m v^n\le m^m n^n\left(\frac{u+v}{m+n}\right)^{m+n}.
+	\]
+	令 $u=t^{n}\norminf{\vecx}$,$v=t^{-m}\norminf{A\vecx-\vecy}$.若 $(\vecx,\vecy)\in K(t,R)$,则 $u+v\le R$,从而
+	\[
+	\norminf{\vecx}^{\,m}\norminf{A\vecx-\vecy}^{\,n}
+	=u^m v^n
+	\le m^m n^n\left(\frac{R}{m+n}\right)^{m+n}.
+	\]
+	因此,只要 $K(t,R)$ 中存在整点 $(\boldsymbol{q},\boldsymbol{p})\in\Z^m\times\Z^n$ 且 $\boldsymbol{q}\ne\boldsymbol{0}$,
+	就得到
+	\[
+	\norminf{\boldsymbol{q}}^{\,m}\norminf{A\boldsymbol{q}-\boldsymbol{p}}^{\,n}
+	\le m^m n^n\left(\frac{R}{m+n}\right)^{m+n}.
+	\]
+	
+	\textbf{(2) 体积计算.}
+	记
+	\[
+	V(R):=\left|K(t,R)\right|=\int\!\!\int_{K(t,R)}\dvol.
+	\]
+	作线性变量替换
+	\[
+	\boldsymbol{u}=t^{n}\vecx,\qquad \boldsymbol{v}=t^{-m}(A\vecx-\vecy).
+	\]
+	则 $K(t,R)$ 被送到集合 $\{(\boldsymbol{u},\boldsymbol{v}):\ \norminf{\boldsymbol{u}}+\norminf{\boldsymbol{v}}\le R\}$.
+	该变换的雅可比行列式绝对值为 $1$,亦即
+	\[
+	\abs{\Jac_{(\vecx,\vecy)}(\boldsymbol{u},\boldsymbol{v})}=1.
+	\]
+	故 $V(R)$ 与 $t$ 无关,且
+	\[
+	V(R)=R^{m+n}V(1).
+	\]
+	直接计算得
+	\[
+	V(1)=2^{m+n}\frac{m!\,n!}{(m+n)!},
+	\qquad\text{从而}\qquad
+	V(R)=(2R)^{m+n}\frac{m!\,n!}{(m+n)!}.
+	\]
+	
+	\textbf{(3) 套 Minkowski 并得到 $\gamma_{m,n}$.}
+	令
+	\[
+	R_0:=\left(\frac{(m+n)!}{m!\,n!}\right)^{\frac{1}{m+n}},
+	\]
+	则 $V(R_0)=2^{m+n}$,从而对任意 $R>R_0$ 有 $V(R)>2^{m+n}$.
+	取 $t>0$ 使得 $t^{-m}>R$,则对任意 $\boldsymbol{p}\in\Z^n\setminus\{\boldsymbol{0}\}$,
+	有 $(\boldsymbol{0},\boldsymbol{p})\notin K(t,R)$；因此 $K(t,R)$ 中的任一非零整点必满足 $\boldsymbol{q}\ne\boldsymbol{0}$.
+	由闵可夫斯基凸体定理,$K(t,R)$ 含有非零整点 $(\boldsymbol{q},\boldsymbol{p})$ 且 $\boldsymbol{q}\ne\boldsymbol{0}$.
+	
+	令 $R\downarrow R_0$ 并用整点离散性取极限,可得 $K(t,R_0)$ 亦含有某个整点 $(\boldsymbol{q},\boldsymbol{p})$ 且 $\boldsymbol{q}\ne\boldsymbol{0}$.
+	将 $R=R_0$ 代入 (1) 的放缩,得到
+	\[
+	\norminf{A\boldsymbol{q}-\boldsymbol{p}}^{\,n}\,\norminf{\boldsymbol{q}}^{\,m}
+	\le m^m n^n\left(\frac{R_0}{m+n}\right)^{m+n}
+	=\frac{(m+n)!}{m!\,n!}\cdot \frac{m^m n^n}{(m+n)^{m+n}}
+	=\gamma_{m,n}.
+	\]
+	
+	\textbf{(4) 无穷多解.}
+	对每个 $Q>1$,令
+	\[
+	R(Q):=R_0\,Q^{\frac{m}{m+n}},\qquad t(Q):=\frac{1}{2}\,R(Q)^{-1/m}.
+	\]
+	则 $t(Q)^{-m}=2^mR(Q)>R(Q)$,从而 $K(t(Q),R(Q))$ 中的非零整点自动满足 $\boldsymbol{q}\ne\boldsymbol{0}$.
+	又
+	\[
+	V(R(Q))=(2R(Q))^{m+n}\frac{m!\,n!}{(m+n)!}=2^{m+n}Q^m>2^{m+n},
+	\]
+	故由闵可夫斯基定理,存在整点 $(\boldsymbol{q}_Q,\boldsymbol{p}_Q)\in K(t(Q),R(Q))$ 且 $\boldsymbol{q}_Q\ne\boldsymbol{0}$.
+	于是
+	\[
+	\norminf{A\boldsymbol{q}_Q-\boldsymbol{p}_Q}\le t(Q)^m R(Q)=2^{-m},
+	\]
+	并且当 $Q\to\infty$ 时,由 $t(Q)^mR(Q)=2^{-m}$ 与 $t(Q)^n\to 0$ 可推出
+	（结合 $K(t(Q),R(Q))$ 的定义）存在一列解使得 $\norminf{A\boldsymbol{q}_Q-\boldsymbol{p}_Q}\to 0$.
+	
+	若解只有有限多组,则存在某个固定的 $\boldsymbol{q}_*\ne\boldsymbol{0}$ 使得 $\boldsymbol{q}_Q=\boldsymbol{q}_*$ 在无穷多个 $Q$ 上成立,
+	从而存在 $\boldsymbol{p}_Q\in\Z^n$ 使 $\norminf{A\boldsymbol{q}_*-\boldsymbol{p}_Q}\to 0$,
+	这迫使 $A\boldsymbol{q}_*\in\Z^n$,即 $A\Z^m\cap\Z^n$ 含有非零元,矛盾.
+	故在 $A\Z^m\cap \Z^n=\{\boldsymbol{0}\}$ 时,解必为无穷多组.
+\end{proof}
+
+\section{齐次情形}
+\subsection{例子}
+考虑 $\Q$ 上的一个 $n$ 次域扩张 $F$（即扩张次数 $[F:\Q]=n$）,取 $F$ 作为 $\Q$ 上线性空间的一组基 $\vecalpha_1,\dots,\vecalpha_n$.我们寻找域嵌入 $\sigma:F\to\C$ 使得 $\sigma(F)\subset\R$,则像 $\sigma(\vecalpha_1),\dots,\sigma(\vecalpha_n)$ 满足对称多项式或嵌入相关的性质.
+\subsection{实数逼近（$\R$-Approximation）}
+
+设 $\vecalpha = (\vecalpha_1, \dots, \vecalpha_n)^\top \in \R^n$.对任意 $\varepsilon > 0$,记闭球
+\[
+B(\mathbf{0}, \varepsilon) = \left\{ \mathbf{x} \in \R^n : \norm{\mathbf{x}} \le \varepsilon \right\},
+\]
+其中 $\norm{\cdot}$ 表示上确界范数.定义首次返回时间
+\[
+t(\varepsilon) = \inf \left\{ t > 0 : \norm{t \vecalpha} \in \overline{B(\mathbf{0}, \varepsilon)} \right\},
+\]
+这里 $\norm{t \vecalpha} = \max_{1 \le i \le n} \min_{p_i \in \Z} |t \vecalpha_i - p_i|$,即 $t \vecalpha$ 到最近整数向量的距离.
+
+\subsubsection{$t(\varepsilon)$ 的上界}
+\begin{proposition}
+	设 $\vecalpha \in \R^n$.则对任意 $\varepsilon > 0$,存在 $t > 0$ 使得
+	\[
+	\norm{t \vecalpha} \le \varepsilon \quad \text{且} \quad t \le \frac{1}{\varepsilon^n}.
+	\]
+	特别地,$t(\varepsilon) \le \varepsilon^{-n}$.
+\end{proposition}
+
+\begin{proof}
+	考虑 Dirichlet 逼近定理.取正整数
+	\[
+	N = \left\lfloor \frac{1}{\varepsilon^n} \right\rfloor.
+	\]
+	由 Dirichlet 定理（参见定理 \ref{thm:dirichlet}）,存在整数 $q$ 满足 $1 \le q \le N$ 以及整数向量 $\mathbf{p} = (p_1, \dots, p_n)^\top \in \Z^n$,使得
+	\[
+	\norm{q \vecalpha - \mathbf{p}} \le \frac{1}{N^{1/n}}.
+	\]
+	由于 $N^{1/n} \ge \left( \frac{1}{\varepsilon^n} \right)^{1/n} = \frac{1}{\varepsilon}$,我们有
+	\[
+	\frac{1}{N^{1/n}} \le \varepsilon.
+	\]
+	因此,
+	\[
+	\norm{q \vecalpha} = \norm{q \vecalpha - \mathbf{p}} \le \varepsilon.
+	\]
+	取 $t = q$,则 $t$ 满足 $\norm{t \vecalpha} \le \varepsilon$ 且 $t \le N \le \frac{1}{\varepsilon^n}$.由 $t(\varepsilon)$ 的定义,即得 $t(\varepsilon) \le t \le \varepsilon^{-n}$.
+\end{proof}
+
+\begin{remark}
+	上述证明直接利用了整数逼近的 Dirichlet 定理.注意这里得到的上界是指数 $n$,这与向量 $\vecalpha$ 的维数相关.对于某些特殊的 $\vecalpha$（例如分量在 $\Q$ 上线性相关）,首次返回时间可能更小,但所述上界对任意 $\vecalpha$ 均成立.
+\end{remark}
+
+为了完整性,我们陈述所用的 Dirichlet 定理：
+\begin{theorem}[Dirichlet 逼近定理]\label{thm:dirichlet}
+	设 $\vecalpha = (\vecalpha_1, \dots, \vecalpha_n)^\top \in \R^n$,$N$ 为正整数.则存在整数 $q$ 满足 $1 \le q \le N$ 以及整数向量 $\mathbf{p} \in \Z^n$,使得
+	\[
+	\norm{q \vecalpha - \mathbf{p}} \le \frac{1}{N^{1/n}}.
+	\]
+\end{theorem}
+
+\subsubsection{$t(\varepsilon)$ 的下界}
+\begin{proposition}
+	对于任意给定的 $\varepsilon > 0$ 和任意 $\delta > 0$,存在向量 $\vecalpha \in \R^n$,使得对应的首次返回时间满足
+	\[
+	t(\varepsilon) \leq \delta.
+	\]
+	特别地,存在向量 $\vecalpha$ 使得 $t(\varepsilon)$ 可以任意小.
+\end{proposition}
+
+\begin{proof}
+	我们通过构造一个具体的例子来证明.给定 $\varepsilon > 0$ 和 $\delta > 0$,取正整数
+	\[
+	M = \left\lceil \frac{1}{\delta} \right\rceil,
+	\]
+	并定义向量
+	\[
+	\vecalpha = (M, 0, \dots, 0)^\top \in \R^n.
+	\]
+	考虑时间 $t = \frac{1}{M}$.由于 $M \geq 1/\delta$,我们有 $t \leq \delta$.计算
+	\[
+	t\vecalpha = \left(1, 0, \dots, 0\right)^\top.
+	\]
+	显然,$t\vecalpha$ 是整数向量,因此
+	\[
+	\norm{t\vecalpha} = 0 \leq \varepsilon.
+	\]
+	由首次返回时间的定义,$t(\varepsilon)$ 是使得 $\norm{t\vecalpha} \leq \varepsilon$ 的最小正实数,故必有
+	\[
+	t(\varepsilon) \leq t \leq \delta.
+	\]
+	由于 $\delta > 0$ 可以任意小,我们证明了存在向量 $\vecalpha$ 使得 $t(\varepsilon)$ 任意小.
+\end{proof}
+
+\begin{remark}
+	上述构造表明,当向量 $\vecalpha$ 的一个分量是正整数 $M$,其余分量为零时,只需取 $t = 1/M$ 即可使 $t\vecalpha$ 成为整数向量,从而 $\norm{t\vecalpha}=0$.因此,$t(\varepsilon)$ 的上界可以随 $M$ 的增大而任意小.注意这里 $t(\varepsilon)$ 的下界实际上为零（通过选取不同的 $\vecalpha$）,但对于固定的 $\vecalpha$,$t(\varepsilon)$ 通常有正的下界.
+\end{remark}
+
+\subsubsection{等价问题}
+\textbf{$t_1(\varepsilon)$ 方向}：
+当 $\vecepsilon \to 0$ 时,$t(\vecepsilon) \ge C\left(\frac{1}{\vecepsilon}\right)^\delta$
+$\iff$ 当 $t \to \infty$ 时,$\norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}t} \ge \frac{C^\delta}{t^{1/\delta}}$
+
+\begin{proof}[证明 ``$\implies$'']
+	假设存在序列 $t_k \to \infty$,使得 $\norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}t_k} < C^\delta - \vecepsilon$.
+	对充分大的 $t_k$,有 $t_k \ge t\left(\frac{C^\delta - \vecepsilon}{t_k^{1/\delta}}\right)$,于是
+	\[
+	\left(\frac{C^\delta - \vecepsilon}{t_k^{1/\delta}}\right)^\delta t_k \ge (C^\delta - \vecepsilon)^\delta
+	\]
+	因此 $(C^\delta - \vecepsilon)^\delta \ge C$,矛盾.
+\end{proof}
+
+\begin{proof}[证明 ``$\impliedby$'']
+	假设存在序列 $\vecepsilon_k \to 0$,使得 $t(\vecepsilon_k) < C - \vecepsilon$.
+	由 $\vecepsilon_k \ge \norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}t(\vecepsilon_k)}$,可得
+	\[
+	t(\vecepsilon_k)^{1/\delta} \vecepsilon_k \ge t(\vecepsilon_k)^{1/\delta} \norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}t(\vecepsilon_k)}
+	\]
+	而 $C - \vecepsilon > t(\vecepsilon_k)^{1/\delta} \ge t(\vecepsilon_k) \norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}t(\vecepsilon_k)} > C$,矛盾.
+\end{proof}
+
+当 $\delta = n-1$ 时,我们称该性质为\textbf{快速填充（Rapidly fills）},这等价于向量 $\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}$ 是\textbf{强无关（strongly independent）}的.
+
+\section{非齐次情形}
+我们只研究 $\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}q-\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}$ 这一类非齐次情形.
+
+一般来说,Meyer 提出了三类非齐次问题,具体如下：
+\begin{enumerate}
+	\item \textbf{第一类问题}：给定固定的 $\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}$,寻找满足$\norm{\begin{pmatrix}\vec{\alpha}_1\\\vdots\\\vec{\alpha}_n\end{pmatrix}q - \begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}} \le \varepsilon$ 的第一个 $q(\varepsilon)$.该问题本质上是对首次出现时刻 $q(\vecepsilon)$ 的估计.
+	但核心难点在于：即使 $\norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}q - \begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}} \le \vecepsilon$ 这样的不等式成立,其可能性也无法保证.
+	
+	\item \textbf{第二类问题}：寻找第一个 $T(\vecepsilon)$,使得对任意 $\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix} \in \T^n$（$\T^n$ 为 $n$ 维环面）,都存在 $0 < q \le T(\vecepsilon)$ 满足
+	\[
+	\norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}q - \begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}} \le \vecepsilon
+	\]
+	仍然需要注意：在 $0 < q \le T(\vecepsilon)$ 范围内的可解性无法保证.
+	
+	\item \textbf{第三类问题}：寻找最小的 $T(\vecepsilon)$,使得对任意 $\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix} \in \T^n$ 和任意区间 $[q',q'+T]$,都存在 $q \in [q',q'+T]$ 满足
+	\[
+	\norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}q - \begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}} \le \vecepsilon
+	\]
+\end{enumerate}
+
+\subsection{逼近能力}
+对于系统 $\norm{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}q - \begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}}$,我们仅关注属于 $\overline{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}\Z}^T$ 或 $\overline{\begin{pmatrix}\vecalpha_1\\\vdots\\\vecalpha_n\end{pmatrix}\R}^T$ 的 $\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}$.
+
+\subsubsection{整数集与实数集的等价性}
+\begin{theorem}[5.1]
+	\[
+	\overline{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} \Z} 
+	= \overline{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} \R}.
+	\]
+\end{theorem}
+
+\begin{proof}
+	若
+	\[
+	\norm{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} q_k - \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}} \to 0 \quad (k \to \infty),
+	\]
+	则
+	\[
+	\norm{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} q_k - \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}} 
+	= \max_i \{ \abs{\vecalpha_i q_k - x_i} \} \to 0, \quad q_k \in \Z.
+	\]
+	反之,若
+	\[
+	\norm{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} q - \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}} \to 0 \quad (q \in \R),
+	\]
+	则存在 \( q_k \in \Z \) 使得 \( \abs{q - q_k} \to 0 \),进而
+	\[
+	\norm{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} q_k - \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}}
+	\leq \norm{\begin{pmatrix} \vecalpha_1 \\ \vdots \\ \vecalpha_n \end{pmatrix} q - \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}}
+	+ \max_i \abs{\vecalpha_i} \, \abs{q - q_k} \to 0.
+	\]
+\end{proof}
+
+\subsubsection{$\R$上的逼近能力}
+
+记一维环面 $\T=\R/\Z$,$n$ 维环面 $\T^n=(\R/\Z)^n$.对 $y\in\R$ 定义
+\[
+\|y\|_{\T}:=\inf_{m\in\Z}|y-m|,
+\]
+对 $y=(y_1,\dots,y_n)\in\R^n$ 定义
+\[
+\|y\|_{\T^n}:=\max_{1\le i\le n}\|y_i\|_{\T}.
+\]
+给定 $\alpha=(\alpha_1,\dots,\alpha_n)\in\R^n$,记
+\[
+\alpha\,\R:=\{(t\alpha_1,\dots,t\alpha_n)\in\T^n:\ t\in\R\},\qquad
+\alpha\,\Z:=\{(m\alpha_1,\dots,m\alpha_n)\in\T^n:\ m\in\Z\}.
+\]
+
+\begin{proposition}[闭包判别：连续轨道]
+	设 $x=(x_1,\dots,x_n)\in\T^n$.则
+	\[
+	x\in\overline{\alpha\,\R}^{\,\T^n}
+	\quad\Longleftrightarrow\quad
+	\forall (p_1,\dots,p_n)\in\Z^n,\ 
+	\Bigl(\sum_{i=1}^n p_i\alpha_i=0\Bigr)\Rightarrow
+	\Bigl(\sum_{i=1}^n p_ix_i=0\ \text{于}\ \T\Bigr).
+	\]
+\end{proposition}
+
+\begin{proof}
+	($\Rightarrow$)
+	取任意 $\varepsilon>0$.由 $x\in\overline{\alpha\,\R}$,存在 $t\in\R$ 使得
+	\[
+	\|t\alpha-x\|_{\T^n}<\varepsilon,
+	\]
+	即存在 $\ell_1,\dots,\ell_n\in\Z$ 使得
+	\[
+	|t\alpha_i-x_i-\ell_i|<\varepsilon,\qquad i=1,\dots,n.
+	\]
+	令 $p=(p_1,\dots,p_n)\in\Z^n$ 且满足 $\sum_{i=1}^n p_i\alpha_i=0$.则
+	\[
+	\sum_{i=1}^n p_i(t\alpha_i-x_i-\ell_i)
+	=
+	t\sum_{i=1}^n p_i\alpha_i-\sum_{i=1}^n p_ix_i-\sum_{i=1}^n p_i\ell_i
+	=
+	-\sum_{i=1}^n p_ix_i-\sum_{i=1}^n p_i\ell_i.
+	\]
+	从而
+	\[
+	\Bigl|\sum_{i=1}^n p_ix_i+\sum_{i=1}^n p_i\ell_i\Bigr|
+	=
+	\Bigl|\sum_{i=1}^n p_i(t\alpha_i-x_i-\ell_i)\Bigr|
+	\le \sum_{i=1}^n |p_i|\,|t\alpha_i-x_i-\ell_i|
+	<\varepsilon\sum_{i=1}^n|p_i|.
+	\]
+	由于 $p$ 固定而 $\varepsilon>0$ 任意,可得 $\sum_{i=1}^n p_ix_i+\sum_{i=1}^n p_i\ell_i=0$,即
+	$\sum_{i=1}^n p_ix_i\in\Z$,等价于 $\sum_{i=1}^n p_ix_i=0$ 于 $\T$.
+	
+	($\Leftarrow$)
+	设 $G:=\overline{\alpha\,\R}^{\,\T^n}$,这是 $\T^n$ 的闭子群,从而是紧阿贝尔群.若 $x\notin G$,则在商群
+	$Q:=\T^n/G$ 中,$q(x)\ne 0$（$q$ 为商映射）.
+	紧阿贝尔群上的特征（连续群同态到 $\T$,或等价地到 $S^1$）能分离点,因此存在某个特征
+	$\chi:Q\to S^1$ 使得 $\chi(q(x))\ne 1$.
+	令 $\psi:=\chi\circ q$,则 $\psi$ 是 $\T^n$ 的特征,且在 $G$ 上恒为 $1$,并满足 $\psi(x)\ne 1$.
+	
+	另一方面,$\T^n$ 的任一特征都形如
+	\[
+	\psi_p(y_1,\dots,y_n)=\exp\Bigl(2\pi i\sum_{i=1}^n p_i \tilde y_i\Bigr),
+	\qquad p=(p_1,\dots,p_n)\in\Z^n,
+	\]
+	其中 $\tilde y_i\in\R$ 为 $y_i\in\T$ 的任一代表元（表达式与代表元选择无关）.
+	因此存在 $p\in\Z^n$ 使得 $\psi=\psi_p$.
+	
+	由 $\psi$ 在 $\alpha\,\R$ 上恒为 $1$,对任意 $t\in\R$ 有
+	\[
+	1=\psi(t\alpha)=\exp\Bigl(2\pi i\,t\sum_{i=1}^n p_i\alpha_i\Bigr).
+	\]
+	该等式对所有 $t\in\R$ 成立当且仅当 $\sum_{i=1}^n p_i\alpha_i=0$.
+	于是 $p$ 满足 $\sum_{i=1}^n p_i\alpha_i=0$,而 $\psi(x)\ne 1$ 等价于
+	$\sum_{i=1}^n p_ix_i\ne 0$ 于 $\T$,与假设矛盾.
+	故必有 $x\in G$.
+\end{proof}
+
+\begin{theorem}[广义 Kronecker 定理（连续版本）]
+	设 $\alpha_1,\dots,\alpha_n\in\R$,$x_1,\dots,x_n\in\T$,记
+	$\alpha=(\alpha_1,\dots,\alpha_n)$,$x=(x_1,\dots,x_n)$.
+	若对任意 $p_1,\dots,p_n\in\Z$ 都有
+	\[
+	\Bigl(\sum_{i=1}^n p_i\alpha_i=0\Bigr)\Rightarrow
+	\Bigl(\sum_{i=1}^n p_ix_i=0\ \text{于}\ \T\Bigr),
+	\]
+	则对任意 $\varepsilon>0$,存在 $t\in\R$ 使得
+	\[
+	\|t\alpha-x\|_{\T^n}<\varepsilon,
+	\quad\text{即}\quad
+	\|t\alpha_i-x_i\|_{\T}<\varepsilon,\ \forall i=1,\dots,n.
+	\]
+\end{theorem}
+
+\begin{proof}
+	由上一个命题可知条件等价于 $x\in\overline{\alpha\,\R}^{\,\T^n}$.
+	按闭包定义,对任意 $\varepsilon>0$ 存在 $t\in\R$ 使得 $\|t\alpha-x\|_{\T^n}<\varepsilon$.
+\end{proof}
+
+\begin{corollary}
+	\[
+	\overline{\alpha\,\R}^{\,\T^n}=\T^n
+	\quad\Longleftrightarrow\quad
+	\alpha_1,\dots,\alpha_n\ \text{在}\ \Q\ \text{上线性无关}.
+	\]
+\end{corollary}
+
+\begin{proof}
+	($\Rightarrow$)
+	若 $\alpha_1,\dots,\alpha_n$ 在 $\Q$ 上线性相关,则存在不全为零的 $p\in\Z^n$ 使得
+	$\sum_{i=1}^n p_i\alpha_i=0$.于是对任意 $t\in\R$ 都有
+	\[
+	\sum_{i=1}^n p_i(t\alpha_i)=0\ \text{于}\ \T,
+	\]
+	从而 $\alpha\,\R$（乃至其闭包）包含于真闭子群
+	\[
+	\ker(\psi_p)=\Bigl\{y\in\T^n:\ \sum_{i=1}^n p_iy_i=0\ \text{于}\ \T\Bigr\}\subsetneq\T^n,
+	\]
+	不可能等于 $\T^n$,矛盾.
+	
+	($\Leftarrow$)
+	若 $\alpha_1,\dots,\alpha_n$ 在 $\Q$ 上线性无关,则
+	$\sum_{i=1}^n p_i\alpha_i=0$ 只能推出 $p_1=\cdots=p_n=0$,
+	从而命题中的约束条件对 $x\in\T^n$ 恒成立.由闭包判别命题知任意 $x\in\T^n$
+	都属于 $\overline{\alpha\,\R}^{\,\T^n}$,故闭包为整个 $\T^n$.
+\end{proof}
+
+\begin{corollary}
+	\[
+	\overline{\alpha\,\Z}^{\,\T^n}=\T^n
+	\quad\Longleftrightarrow\quad
+	1,\alpha_1,\dots,\alpha_n\ \text{在}\ \Q\ \text{上线性无关}.
+	\]
+\end{corollary}
+
+\begin{proof}
+	由上一命题,$\overline{\alpha\,\Z}=\T^n$ 当且仅当不存在非零 $p\in\Z^n$ 使得
+	$\sum_{i=1}^n p_i\alpha_i\in\Z$.而
+	\[
+	\sum_{i=1}^n p_i\alpha_i\in\Z
+	\quad\Longleftrightarrow\quad
+	\exists q\in\Z\ \text{使得}\ q+\sum_{i=1}^n p_i\alpha_i=0,
+	\]
+	这恰好表示 $1,\alpha_1,\dots,\alpha_n$ 存在一个非平凡的有理线性关系.
+	因此结论成立.
+\end{proof}
+从现在起,我们仅研究与\textbf{可逼近点集} $X=\left\{\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}\right\}$ 对应的性质,如\textbf{填充速度} $T(\vecepsilon)$、首次返回时间 $q(\vecepsilon)$ 等.
+
+\textbf{注意}：$X$ 通常指\textbf{双侧可逼近点集},但在许多情形下,仅考虑单侧可逼近点集也足够.
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

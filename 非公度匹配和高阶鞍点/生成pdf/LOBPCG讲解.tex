@@ -1,0 +1,115 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\geometry{left=24mm,right=24mm,top=22mm,bottom=24mm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+
+\title{LOBPCG 算法：按讲义的可读版讲解}
+\author{（根据 \texttt{LOBPCG算法.pdf} 整理）}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{算法要解决的问题（对应讲义 2.1）}
+给定对称矩阵 $A\in\mathbb{R}^{N\times N}$，目标是求前 $k$ 个最小特征对 $(\lambda_i,v_i)$：
+\[
+Av_i=\lambda_i v_i,\quad i=1,2,\dots,k,\qquad v_i^\mathsf{T}v_j=\delta_{ij}.
+\]
+讲义把它写成等价的子空间优化：在一个 $k$ 维子空间里，使 Rayleigh 商之和尽量小。对单个向量，
+\[
+\rho(v)=\frac{v^\mathsf{T}Av}{v^\mathsf{T}v}.
+\]
+直觉上，$\rho(v)$ 越小表示 $v$ 越接近最小特征向量；对 $k$ 个向量，需要保持它们两两正交，避免都收敛到同一个方向。
+
+\section{符号与基本量（与讲义一致）}
+第 $n$ 次迭代中：
+\begin{itemize}
+\item $v_i^{(n)}$：第 $i$ 个近似特征向量（列向量）；$V^{(n)}=[v_1^{(n)},\dots,v_k^{(n)}]$。
+\item $\lambda_i^{(n)}=\rho\!\left(v_i^{(n)}\right)$：Rayleigh 商，作为特征值近似；$\Lambda^{(n)}=\mathrm{diag}(\lambda_i^{(n)})$。
+\item 残差 $r_i^{(n)}=Av_i^{(n)}-\lambda_i^{(n)}v_i^{(n)}$；$R^{(n)}=[r_1^{(n)},\dots,r_k^{(n)}]$。
+\item $T$：对称正定预处理算子；预处理残差 $w_i^{(n)}=T r_i^{(n)}$；$W^{(n)}=[w_1^{(n)},\dots,w_k^{(n)}]$。
+\end{itemize}
+
+\paragraph{为什么残差是自然的收敛指标}
+若 $r_i^{(n)}=0$，则 $Av_i^{(n)}=\lambda_i^{(n)}v_i^{(n)}$，已经满足特征方程；因此通常以 $\|r_i^{(n)}\|<\varepsilon$ 作为停止准则。
+
+\paragraph{为什么要预处理}
+直接用残差方向修正（最速下降）在病态问题上会很慢。若 $T\approx A^{-1}$，则 $w=T r$ 更接近“理想修正量”，可显著加速收敛。讲义第 4 节实验展示了不同 $T$ 对迭代次数的影响。
+
+\section{LOBPCG 的核心：局部最优子空间（对应讲义 2.2 / 3.2）}
+\subsection{构造局部搜索子空间 $U_{\mathrm{CG}}^{(n)}$}
+讲义给出的子空间（block 版本）本质是
+\[
+U_{\mathrm{CG}}^{(n)}=\mathrm{span}\{V^{(n)},\,W^{(n)},\,V^{(n-1)}\}.
+\]
+单向量版本就是 $\mathrm{span}\{v^{(n)},w^{(n)},v^{(n-1)}\}$。
+
+\paragraph{为什么要这三块}
+\begin{itemize}
+\item $V^{(n)}$：当前解信息，必须保留；
+\item $W^{(n)}=TR^{(n)}$：新产生的“改进方向”；
+\item $V^{(n-1)}$（或等价的共轭信息 $P^{(n)}$）：类似 CG 的动量/共轭方向，避免来回震荡，使收敛更快。
+\end{itemize}
+
+\subsection{正交化（讲义中的 $\tilde w,\tilde v$ 与阈值 $\delta$）}
+在数值实现中，需要把 $W^{(n)}$ 中已经落在 $V^{(n)}$ 张成空间里的分量去掉，并让 $W^{(n)}$ 内部也尽量正交。
+典型（单向量）操作是
+\[
+\tilde w=w-\frac{v^\mathsf{T}w}{v^\mathsf{T}v}v,
+\quad
+\tilde v^{-}=v^{-}-\frac{v^\mathsf{T}v^{-}}{v^\mathsf{T}v}v-\frac{\tilde w^\mathsf{T}v^{-}}{\tilde w^\mathsf{T}\tilde w}\tilde w,
+\]
+block 情况是这些投影的矩阵版本。
+
+若正交化后的向量范数很小（讲义用阈值 $\delta$ 表示），说明它几乎与已有空间线性相关，应丢弃该方向，否则后续投影问题会病态。
+
+\subsection{Rayleigh--Ritz：在小空间里做到“局部最优”}
+设 $U$ 为 $U_{\mathrm{CG}}^{(n)}$ 的（数值）正交基矩阵。计算投影矩阵
+\[
+P_{\mathrm{CG}}=U^\mathsf{T}AU,\qquad
+P_{\mathrm{SD}}=U^\mathsf{T}U.
+\]
+由于舍入误差，$P_{\mathrm{SD}}$ 可能略不对称，讲义建议对称化：
+\[
+P_{\mathrm{SD}}\leftarrow \frac{P_{\mathrm{SD}}+P_{\mathrm{SD}}^\mathsf{T}}{2}.
+\]
+然后解小规模广义特征值问题
+\[
+P_{\mathrm{CG}}c=\theta\,P_{\mathrm{SD}}c,
+\]
+取最小的 $k$ 个特征值 $\theta$ 及对应向量 $c$，并更新
+\[
+V^{(n+1)}=U\,C.
+\]
+
+\paragraph{为什么这一步是关键}
+它等价于：在 $\mathrm{span}(U)$ 这个低维空间里，直接选择使 Rayleigh 商最小的 $k$ 维正交组。也就是说，不是沿某个方向“走一步”，而是在包含了三类信息的子空间里“直接做到最优”，因此叫 locally optimal。
+
+\section{可直接照着写的实现流程（block 伪代码）}
+\begin{enumerate}
+\item 初始化：给定 $V^{(0)}$（列向量正交且归一），设 $P^{(0)}=\emptyset$。
+\item 对 $n=0,1,2,\dots$ 重复：
+\begin{enumerate}
+\item 计算 $AV^{(n)}$，并逐列计算 $\lambda_i^{(n)}=\rho(v_i^{(n)})$。
+\item 残差块：$R^{(n)}=AV^{(n)}-V^{(n)}\Lambda^{(n)}$。
+\item 若对所有未收敛列都有 $\|r_i^{(n)}\|<\varepsilon$，停止。
+\item 预处理：$W^{(n)}=T R^{(n)}$。
+\item 正交化：让 $W^{(n)}\perp V^{(n)}$，并在 $W^{(n)}$ 内做正交化；丢弃 $\|\tilde w\|\le\delta$ 的列。若 $P^{(n)}\neq\emptyset$，也需让 $P^{(n)}\perp [V^{(n)},W^{(n)}]$。
+\item 组装：$U=[V^{(n)},W^{(n)},P^{(n)}]$，并计算 $AU=[AV^{(n)},A W^{(n)},A P^{(n)}]$。
+\item 投影并解小问题：$P_{\mathrm{CG}}=U^\mathsf{T}AU$，$P_{\mathrm{SD}}=U^\mathsf{T}U$，对称化 $P_{\mathrm{SD}}$，解 $P_{\mathrm{CG}}C=P_{\mathrm{SD}}C\Theta$，取最小 $k$ 个。
+\item 更新：$V^{(n+1)}=U C$，并用 $W,P$ 对应的系数更新新的共轭块 $P^{(n+1)}$（等价于保留讲义中的 $v^{(n-1)}$ 信息）。
+\end{enumerate}
+\end{enumerate}
+
+\section{数值实现里最常见的“坑”}
+\begin{itemize}
+\item 子空间线性相关：若不丢弃小范数方向，$U^\mathsf{T}U$ 接近奇异，小特征值问题会非常不稳定。
+\item 正交化不稳定：block 情况下强烈建议用 QR 类方法保证列正交，否则 $k$ 个向量会互相污染。
+\item 预处理子选择：$T$ 越能降低 $TA$ 的条件数，收敛越快；但 $T$ 的一次应用也更贵，需要在“每步成本”和“迭代步数”之间权衡。
+\end{itemize}
+
+\end{document}
+

@@ -1,0 +1,166 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{LB模型变分形式的推导}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{问题}
+ Lifshitz-Brazovskii 自由能泛函
+ 
+ \begin{equation}
+ 	E[\phi(\boldsymbol{r})]=\frac{1}{V(\Omega)} \int_{\Omega}\left\{\frac{1}{2}[(\Delta+1) \phi]^{2}+\frac{\tau}{2 !} \phi^{2}-\frac{\gamma}{3 !} \phi^{3}+\frac{1}{4 !} \phi^{4}\right\} d \boldsymbol{r},
+ 	\label{eq1}
+ \end{equation}
+推导 LB 模型的变分形式, 考虑$\phi(\boldsymbol{r})$是周期的.
+
+
+\section{理论分析}
+考虑定义在周期区域 $\Omega$ 上的函数空间
+$$ \mathcal{V} = \left\{ \phi \in H^4(\Omega) \mid \phi \text{ 是 } \Omega\text{-周期的} \right\} $$
+其中 $H^4(\Omega)$ 是 Sobolev 空间, 包含所有在 $\Omega$ 上四阶弱导数均平方可积的函数.该空间满足周期性边界条件和法向导数周期性在边界上取值相同.测试函数 $\varphi \in \mathcal{V}$ 满足相同的周期性条件.\\
+	因为题目给出
+	\begin{equation}
+		E[\phi(r)]=\frac{1}{V(\Omega)} \int_{\Omega}\left\{\frac{1}{2}[(\Delta+1) \phi]^{2}+\frac{\tau}{2 !} \phi^{2}-\frac{\gamma}{3 !} \phi^{3}+\frac{1}{4 !} \phi^{4}\right\} dr
+		\label{eq:E_phi}
+	\end{equation}	
+	所以将 $\phi+\epsilon\varphi$ 代入 $E[\phi(r)]$ 展开得到
+	\begin{align}
+		E[\phi+\epsilon\varphi]&=\frac{1}{V(\Omega)} \int_{\Omega}\frac{1}{2}[(\Delta+1) (\phi+\epsilon\varphi)]^{2}+\frac{\tau}{2 !} (\phi+\epsilon\varphi)^{2}-\frac{\gamma}{3 !} (\phi+\epsilon\varphi)^{3}+\frac{1}{4 !} (\phi+\epsilon\varphi)^{4}dr \nonumber \\
+		&= \frac{1}{V(\Omega)}\int \left[\frac{1}{2}(\Delta+1)^2\phi^2 + \epsilon (\Delta+1)\phi(\Delta+1)\varphi \nonumber  +\frac{\epsilon^2}{2}(\Delta+1)^2\varphi^2 \right. \\
+		&\quad + \frac{\tau}{2!}(\phi^2 + 2\epsilon\phi\varphi + \epsilon^2\varphi^2)  \nonumber \\
+		&\quad - \frac{\gamma}{3!}(\phi^3 + 3\epsilon\phi^2\varphi + 3\epsilon^2\phi\varphi^2 + \epsilon^3\varphi^3) \nonumber \\
+		&\quad \left. + \frac{1}{4!}(\phi^4 + 4\epsilon\phi^3\varphi + 6\epsilon^2\phi^2\varphi^2 + 4\epsilon^3\phi\varphi^3 + \epsilon^4\varphi^4)
+		\right]dr
+		\label{eq:E_phi_epsilon_expansion}
+	\end{align}	
+	将 \eqref{eq:E_phi} 和 \eqref{eq:E_phi_epsilon_expansion} 代入泛函导数定义
+	\begin{equation}
+		\frac{1}{V(\Omega)}\int_{\Omega} \frac{\delta E}{\delta \phi}\varphi \, dr = \lim_{\epsilon \to 0} \frac{E(\phi+\epsilon\varphi) - E(\phi)}{\epsilon}
+		\label{eq:functional_derivative_def}
+	\end{equation}	
+	得
+	\begin{align}
+		\lim_{\epsilon \to 0} \frac{E(\phi+\epsilon\varphi) - E(\phi)}{\epsilon}&=\lim_{\epsilon \to 0}\frac{1}{V(\Omega)} \int_{\Omega}\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi+\frac{\epsilon}{2}\left(\Delta +1\right)^{2}\varphi^{2}\nonumber \\
+		&+\tau\phi\varphi+\frac{\tau}{2}\epsilon\varphi^3-\frac{\gamma}{2}\phi^{2}\varphi-\frac{\gamma}{2}\phi\epsilon^2\varphi^3-\frac{\gamma}{3}\epsilon^2\varphi^3+\nonumber\\
+		&+\frac{1}{6}\phi^{3}\varphi+\frac{1}{4}\varphi^{2}\epsilon\varphi^2+\frac{1}{6}\varphi\epsilon^{2}\varphi^{3}+\frac{1}{4!}\epsilon^{4}\varphi^{4}dr \nonumber \\
+		&=\frac{1}{V(\Omega)} \int_{\Omega}[\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi + \tau\phi\varphi-\frac{\gamma}{2}\phi^2\varphi+\frac{1}{6}\phi^3\varphi]dr \nonumber \\
+		&=\frac{1}{V(\Omega)} \int_{\Omega}[\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi + (\tau\phi-\frac{\gamma}{2}\phi^2+\frac{1}{6}\phi^3)\varphi ]dr
+		\label{eq:epsilon_limit_result}
+	\end{align}	
+	其中 
+	\begin{align}
+		\int_{\Omega}\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi dr&=\int_{\Omega}(\Delta\phi + \phi)(\Delta\varphi + \varphi) \, dr \nonumber \\
+		&= \int_{\Omega} \Delta\phi\Delta\varphi + \phi\Delta\varphi + \Delta\phi\varphi+\phi\varphi dr
+		\label{eq:delta_phi_delta_varphi}
+	\end{align}	
+	对于 $\int_{\Omega}\Delta\phi\Delta\varphi \, dr$ , 根据 $\nabla\cdot(\nabla\phi) = \Delta\phi$ 和散度公式知
+	\begin{equation}
+		\Delta\phi\Delta\varphi = \Delta\phi\nabla\cdot(\nabla\varphi) = \nabla\cdot(\Delta\phi\nabla\varphi) - \nabla(\Delta\phi)\cdot\nabla\varphi
+		\label{eq:delta_phi_delta_varphi_expansion}
+	\end{equation}	
+	\begin{equation}
+		\nabla(\Delta\phi)\cdot\nabla\varphi=\nabla\cdot(\nabla(\Delta\phi)\varphi)-\nabla\cdot(\nabla(\Delta\phi))\varphi
+		\label{eq:nabla_delta_phi_nabla_varphi}
+	\end{equation}	
+	所以将 $\ref{eq:delta_phi_delta_varphi_expansion}$ 和 $\ref{eq:nabla_delta_phi_nabla_varphi}$ 代入上式, 再结合法向量 $\nabla F \cdot n = \frac{\partial F}{\partial n}$, 周期性和散度定理知
+	\begin{align}
+		\int_{\Omega}\Delta\phi\Delta\varphi \, dr &= \int_{\Omega}\nabla\cdot(\Delta\phi\nabla\varphi) - \nabla(\Delta\phi)\cdot\nabla\varphi \, dr \nonumber \\
+		&= \oint_{\partial\Omega}\Delta\phi\nabla\varphi\cdot n \, ds - \int_{\Omega}\nabla\cdot(\nabla(\Delta\phi)\varphi) \, dr + \int_{\Omega}\nabla\cdot(\nabla(\Delta\phi))\varphi \, dr \nonumber \\
+		&= \oint_{\partial\Omega}\Delta\phi\frac{\partial\phi}{\partial n} \, ds - \oint_{\partial\Omega}\nabla(\Delta\phi)\cdot n \, ds + \int_{\Omega}\Delta^2\phi\varphi \, dr \nonumber \\
+		&=\oint_{\partial\Omega}\Delta\phi\frac{\partial\phi}{\partial n} \, ds - \oint_{\partial\Omega}\frac{\partial \Delta\phi}{\partial n} \, ds + \int_{\Omega}\Delta^2\phi\varphi \, dr \nonumber \\
+		&=\int_{\Omega}\Delta^2\phi\varphi \, dr
+		\label{eq:delta_phi_delta_varphi_result}
+	\end{align}
+	其中 $\int_{\Omega}\phi\Delta\varphi \, dr$ 中, 根据 $\nabla\cdot(\nabla\phi) = \Delta\phi$ 和散度公式知
+	\begin{equation}
+		\phi\Delta\varphi=\nabla\cdot(\phi\nabla\varphi)-\nabla\phi\cdot\nabla\varphi
+		\label{eq:phi_delta_varphi_expansion}
+	\end{equation}	
+	所以将 \eqref{eq:phi_delta_varphi_expansion} 代入上式, 再结合法向量 $\nabla F \cdot n = \frac{\partial F}{\partial n}$, 周期性和散度定理知
+	\begin{align}
+		\int_{\Omega}\phi\Delta\varphi \, dr &=\int_{\Omega}\nabla\cdot(\phi\nabla\varphi)-\nabla\phi\cdot\nabla\varphi \, dr \nonumber \\
+		&=\oint_{\partial\Omega}\phi\nabla\varphi\cdot n \, ds-\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr \nonumber \\
+		&=\oint_{\partial\Omega}\phi\frac{\partial\varphi}{\partial n} \, ds-\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr \nonumber \\
+		&=-\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr
+		\label{eq:phi_delta_varphi_result}
+	\end{align}	
+	同理可得 
+	\begin{equation}
+		\int_{\Omega}\Delta\phi\varphi \, dr = -\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr
+		\label{eq:delta_phi_varphi_result}
+	\end{equation}
+	我们可以将上式代入\eqref{eq:delta_phi_delta_varphi}式中得
+	\begin{align}
+		\int_{\Omega}\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi dr  
+		&= \int_{\Omega} \Delta\phi\Delta\varphi + \phi\Delta\varphi + \Delta\phi\varphi+\phi\varphi dr \nonumber \\
+		&=\int_{\Omega}\Delta^2\phi\varphi+2\Delta\phi\varphi+\phi\varphi \, dr \nonumber \\
+		&=\int_{\Omega}(\Delta^2\phi+2\Delta\phi+\phi)\varphi \, dr \nonumber \\
+		&=\int_{\Omega}(\Delta+1)^2\phi\varphi \, dr
+		\label{eq:delta_phi_delta_varphi_final}
+	\end{align}	
+	再将\eqref{eq:delta_phi_delta_varphi_final}代入\eqref{eq:epsilon_limit_result}中
+	\begin{align}
+		&\frac{1}{V(\Omega)}\int_{\Omega}[\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi + (\tau\phi-\frac{\gamma}{2}\phi^2+\frac{1}{6}\phi^3)\varphi ]dr \nonumber \\
+		&=\frac{1}{V(\Omega)}\int_{\Omega}[(\Delta+1)^2\phi+\tau\phi-\frac{\gamma}{2}\phi^2+\frac{1}{6}\phi^3]\varphi \, dr
+		\label{eq:final_integral_expression}
+	\end{align}
+	最后结合泛函导数定义可得
+	\begin{equation}
+		\frac{\delta E}{\delta \phi}=(\Delta+1)^2\phi+\tau\phi-\frac{\gamma}{2}\phi^2+\frac{1}{6}\phi^3
+		\label{eq:final_result}
+	\end{equation}
+
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

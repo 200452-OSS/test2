@@ -1,0 +1,218 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\geometry{left=24mm,right=24mm,top=22mm,bottom=24mm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+
+\title{高阶鞍点算法（HIOSD）：按讲义的可读版讲解}
+\author{（根据 \texttt{高阶鞍点算法.pdf} 整理）}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{讲义要解决的具体问题（第 1 节）}
+讲义用一个二维例子来说明算法：给定
+\[
+f(x,y)=\cos x+\cos y,
+\]
+从一个带微小扰动的初值 $(x_0,y_0)$ 出发，数值求解并画出
+\begin{itemize}
+\item 一阶鞍点（index=1 的驻点：Hessian 有 1 个负特征值）；
+\item 二阶鞍点（index=2 的驻点：Hessian 有 2 个负特征值；在二维里这其实就是局部极大点）。
+\end{itemize}
+
+\section{基础定义与“高阶鞍点”的含义（第 2 节前半）}
+\subsection{能量、力、Hessian}
+讲义先把问题放在更一般的能量泛函 $E(x)$ 上（$x$ 可以是高维向量，甚至是 Hilbert 空间里的元素）：
+\begin{itemize}
+\item $F(x)=-\nabla E(x)$：负梯度（常被称为 ``force''，即沿着能量下降的方向）。
+\item $G(x)=\nabla^2 E(x)$：Hessian。讲义里用 $G(x)$ 表示 Hessian（有的文献会把 ``force'' 的导数写成 $-\nabla^2E$，但这里可以把 $G$ 理解为 Hessian 本身，用于描述曲率）。
+\end{itemize}
+若 $F(x)=0$，则 $x$ 是 $E(x)$ 的驻点。
+
+\subsection{什么叫 $k$ 阶鞍点（index-$k$）}
+设 $x^\ast$ 是驻点，即 $F(x^\ast)=0$。若在 $x^\ast$ 处的 Hessian 有 $k$ 个负特征值
+\[
+\lambda_1<\lambda_2<\cdots<\lambda_k<0,
+\]
+对应单位特征向量为
+\[
+\tilde v_1,\tilde v_2,\dots,\tilde v_k,
+\]
+那么讲义称 $x^\ast$ 为 $k$ 阶鞍点（index=$k$）。
+
+\paragraph{几何直觉（讲义提到 Morse 理论的结论）}
+把空间分解成两部分：
+\begin{itemize}
+\item 负曲率子空间 $\tilde V=\mathrm{span}\{\tilde v_1,\dots,\tilde v_k\}$：沿这些方向，能量曲面是 ``向下弯'' 的；
+\item 正交补 $\tilde V^\perp$：沿这些方向，曲面是 ``向上弯'' 的（至少在二阶近似意义下）。
+\end{itemize}
+因此在 $k$ 阶鞍点附近，能量形态可以理解为：
+\begin{itemize}
+\item 沿 $\tilde V$ 方向是 ``局部极大''；
+\item 沿 $\tilde V^\perp$ 方向是 ``局部极小''。
+\end{itemize}
+
+\subsection{一个等价的 min--max 形式（讲义式 (2.1)）}
+讲义给出一个等价观点：寻找 $k$ 阶鞍点可以看作一个 ``先最大后最小'' 的问题：
+\begin{itemize}
+\item 在负曲率子空间方向上做 ``最大化''（因为那里像山脊）；
+\item 在其余方向上做 ``最小化''（因为那里像山谷）。
+\end{itemize}
+这就是讲义式 (2.1) 的核心含义：把变量按 $\tilde V$ 与 $\tilde V^\perp$ 分解后，做一个 min--max 优化来刻画鞍点。
+
+\section{核心思想：把下降流改造成“鞍点收敛流”（第 2 节后半）}
+\subsection{投影算子（讲义的 $p_v$）}
+对单位向量 $v$，定义把向量 $a$ 投影到 $v$ 方向的算子：
+\[
+p_v(a)=(a^\mathsf{T}v)\,v.
+\]
+相应地，投影到正交补的算子是 $I-p_v$。
+
+\subsection{$x$ 的更新：在某些方向上“反着走”}
+如果我们要找极小点，最自然的动力系统是
+\[
+\dot x = F(x)=-\nabla E(x),
+\]
+即沿负梯度下降。
+
+但要找 $k$ 阶鞍点，讲义的思路是：
+\begin{itemize}
+\item 在负曲率方向（span\,$\{v_1,\dots,v_k\}$）上做 ``上升''；
+\item 在其余方向上仍做 ``下降''。
+\end{itemize}
+
+对于一个方向 $v$，把 ``上升'' 与 ``下降'' 合并起来，就会出现讲义推导的算子 $(I-2p_v)$。对 $k$ 个方向 $v_1,\dots,v_k$，得到
+\[
+\dot x = \alpha\Bigl(I-2\sum_{i=1}^k v_i v_i^\mathsf{T}\Bigr)F(x),
+\]
+其中 $\alpha$ 是步长（讲义用 $\alpha$/尾 表示）。
+
+\paragraph{这一式子为什么合理}
+设 $P=\sum_{i=1}^k v_i v_i^\mathsf{T}$ 是到 $\mathrm{span}\{v_1,\dots,v_k\}$ 的正交投影，则
+\[
+(I-2P)F=(I-P)F - PF.
+\]
+也就是说：
+\begin{itemize}
+\item 在正交补方向仍沿 $+(I-P)F$ 前进（能量下降）；
+\item 在子空间方向变成 $-PF$（等价于沿梯度上升）。
+\end{itemize}
+这正好匹配 ``负曲率方向上最大化、其余方向上最小化'' 的几何直觉。
+
+\section{关键难点：负特征向量 $v_i$ 怎么得到并随 $x$ 更新（讲义式 (2.2) 及其后续推导）}
+\subsection{目标：取 Hessian 的前 $k$ 个最小特征对}
+讲义指出：在每一步，Hessian $G(x)$ 都会随 $x$ 变化，所以我们希望在当前 $x$ 处拿到 $G(x)$ 最小的 $k$ 个特征向量（它们对应负特征值方向）。
+
+这件事可等价写成一个带正交约束的优化问题：
+\[
+\min \ \ v_i^\mathsf{T}G(x)v_i
+\quad \text{s.t.}\quad
+v_i^\mathsf{T}v_j=\delta_{ij},\ \ i=1,\dots,k.
+\]
+
+\subsection{用拉格朗日乘子写出梯度流}
+讲义用拉格朗日函数
+\[
+L(v_i,\mu_1,\dots,\mu_i)
+=
+v_i^\mathsf{T}G(x)v_i
+-
+\mu_i\,(v_i^\mathsf{T}v_i-1)
+-
+\sum_{j=1}^{i-1}\mu_j\,(v_j^\mathsf{T}v_i),
+\]
+对 $v_i$ 求导得到（省略常数因子后）一个 ``在约束流形上的梯度下降''：
+\[
+\dot v_i
+\propto
+-\Bigl(G(x)v_i-\mu_i v_i-\tfrac12\sum_{j=1}^{i-1}\mu_j v_j\Bigr).
+\]
+
+接下来讲义利用约束（$v_i^\mathsf{T}v_i=1$ 且 $v_i^\mathsf{T}v_j=0$）对时间求导，反推出乘子是
+\[
+\mu_i=v_i^\mathsf{T}G(x)v_i,\qquad
+\mu_j=4\,v_i^\mathsf{T}G(x)v_j\ (j<i),
+\]
+从而把更新化成一个纯投影形式（讲义把它写成式 (2.2) 的简化形式）：
+\[
+\dot v_i
+=
+-\beta\Bigl(
+G(x)v_i
+-
+(v_i^\mathsf{T}G(x)v_i)v_i
+-
+2\sum_{j=1}^{i-1}(v_i^\mathsf{T}G(x)v_j)\,v_j
+\Bigr),
+\]
+其中 $\beta$ 是用于更新 $v_i$ 的步长（讲义用 $\beta$/纬 表示）。
+
+\paragraph{这一式子在做什么}
+它等价于
+\[
+\dot v_i=-\beta\,\Pi_i\,G(x)v_i,
+\]
+其中 $\Pi_i$ 是把向量投影到 ``与 $v_1,\dots,v_i$ 正交'' 的子空间上的算子。
+直觉就是：沿 $G(x)v_i$ 的方向下降，但每次都把会破坏正交/归一的分量投影掉，从而始终保持 $v_1,\dots,v_k$ 正交单位。
+
+\subsection{为什么不需要每次把特征向量“解到极致”}
+讲义强调：由于 $G(x)$ 会随 $x$ 更新，$v_i$ 的最优值也在变，所以每一轮只要让 $v_i$ ``跟着走一步''，即可保持方向大致跟随当前的负曲率子空间，不必在每一步都精确求完 $G(x)$ 的完整特征分解。
+
+\section{最终得到的 HIOSD 动力系统（讲义第 2 节末与第 3 页开头）}
+把 $x$ 的更新和 $v_i$ 的更新合在一起，讲义得到求 $k$ 阶鞍点的动力系统（这里用更清晰的排版写出来）：
+\[
+\begin{cases}
+\dot x=\alpha\Bigl(I-2\sum_{i=1}^k v_i v_i^\mathsf{T}\Bigr)F(x),\\[6pt]
+\dot v_i=-\beta\Bigl(I-v_i v_i^\mathsf{T}-2\sum_{j=1}^{i-1}v_j v_j^\mathsf{T}\Bigr)G(x)v_i,\qquad i=1,\dots,k.
+\end{cases}
+\]
+讲义称其为 HIOSD（High-Index Optimization-based Shrinking Dimer）框架。
+
+\section{把它落到例子 $f(x,y)=\cos x+\cos y$ 上（第 3 节）}
+\subsection{梯度与 Hessian（帮助你手算理解）}
+对 $f(x,y)=\cos x+\cos y$，
+\[
+\nabla f(x,y)=(-\sin x,\,-\sin y),
+\qquad
+\nabla^2 f(x,y)=
+\begin{pmatrix}
+-\cos x & 0\\
+0 & -\cos y
+\end{pmatrix}.
+\]
+驻点满足 $\sin x=0,\ \sin y=0$，即
+\[
+x=m\pi,\ y=n\pi,\qquad m,n\in\mathbb{Z}.
+\]
+在这些点上 Hessian 的两个特征值就是 $-\cos x$ 与 $-\cos y$，因此：
+\begin{itemize}
+\item $(0,0)$：$(-\cos 0,-\cos 0)=(-1,-1)$，两个负特征值，index=2（二维里就是极大点）；
+\item $(\pi,\pi)$：$(1,1)$，index=0（极小点）；
+\item $(0,\pi)$ 或 $(\pi,0)$：一正一负，index=1（典型鞍点）。
+\end{itemize}
+
+\subsection{数值实验设置（按讲义给的参数）}
+讲义给了一个简单的显式时间离散（理解成 Euler 步）：
+\begin{itemize}
+\item 取较小的步长参数（讲义中为 0.01 级别）；
+\item 迭代终止条件是 $\|F(x)\|$ 足够小（表示接近驻点）；
+\item 画出从初值出发的搜索轨迹，分别收敛到 index=1 与 index=2 的驻点。
+\end{itemize}
+图 1 展示了 $f(x,y)$ 的一阶鞍点与二阶鞍点的搜索路径。
+
+\section{你应该抓住的“知识点清单”}
+\begin{itemize}
+\item \textbf{高阶鞍点（index-$k$）的定义}：驻点 + Hessian 有 $k$ 个负特征值。
+\item \textbf{几何直觉}：负曲率方向像山脊（局部极大），其余方向像山谷（局部极小）。
+\item \textbf{投影与符号翻转}：用 $I-2P$ 把某些方向的 ``下降'' 变为 ``上升''，让系统趋向鞍点而非极小点。
+\item \textbf{负特征向量的跟随更新}：把 ``求 Hessian 最小特征向量'' 写成带正交约束的优化问题，并用投影梯度流更新 $v_i$。
+\item \textbf{耦合动力系统}：$x$ 的更新依赖 $v_i$，$v_i$ 的更新依赖 $G(x)$，共同收敛到 index-$k$ 的驻点。
+\item \textbf{例子验证}：在 $\cos x+\cos y$ 上能清晰区分 index=0/1/2 的点，并用轨迹展示算法行为。
+\end{itemize}
+
+\end{document}
+

@@ -1,0 +1,221 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{晶体近似法计算LP模型的十二转准晶}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{问题}
+ Lifshitz-Petrich自由能泛函
+\begin{equation}
+	E[\phi(\boldsymbol{r})]=\frac{1}{V(\Omega)} \int_{\Omega}\left\{\frac{1}{2}\left[(\Delta+1)(\Delta+q^{2}) \phi\right]^{2}-\frac{\tau}{2} \phi^{2}-\frac{\gamma}{3} \phi^{3}+\frac{1}{4} \phi^{4}\right\} d \boldsymbol{r}
+	\label{eq1}
+\end{equation}
+
+约束条件
+\begin{equation}
+	\frac{1}{V(\Omega)} \int_{\Omega} \phi(\boldsymbol{r}) d \boldsymbol{r}=0
+	\label{eq:constraint}
+\end{equation}
+
+给定十二转倒空间的初值,有24个点.初值点的值均为$0.03+0.0i$,其它均为0.给定参数$q=2\cos (\pi/12)$,$\tau=-0.01$,$\gamma=1.0$,时间步长$\Delta t=0.1$,当$\left\|\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}\right\|_{\infty}<10^{-6}$,认为方程收敛,停止迭代.
+
+晶体近似法求解以上问题的十二转准晶.
+
+\section{理论分析}
+\subsection{迭代求解}
+晶体近似的核心思想其实是用有理数逼近无理数.十二转晶体涉及 $\frac{\sqrt{3}}{2}$ 这种无理坐标, 离散网格无法精确表示.放大空间相当于把网格分辨率提高L倍, 相应的周期也扩大L倍, 原本的无理坐标 $L(\frac{\sqrt{3}}{2})$ 取整后逼近真实位置, 其中 $L=30$. 
+\begin{equation}
+	\left| L \cdot \left( 1, \frac{\sqrt{3}}{2}, \frac{1}{2} \right) - \left( L, \left[ \frac{\sqrt{3}}{2} L \right], \left[ \frac{1}{2} L \right] \right) \right|_{\infty} \to 0 
+\end{equation}
+	因为本题对 \ref{eq1} 的处理方式和投影法一样, 这里就不在赘述, 最终得到的半隐格式为
+	
+		\begin{equation}
+		\frac{\phi^{n+1}-\phi^n}{\Delta t}=-	(\Delta+1)^2(\Delta+q^{2})^2 \phi+\tau \phi+\gamma \phi^{2}- \phi^{3}.
+		\label{eq:gradient_descent}
+	\end{equation}
+	现在对 $\phi$ 作二维傅里叶展开
+\begin{align}
+	\phi(\boldsymbol{r})&=\sum_{k\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{k})e^{i\boldsymbol{k}^T\boldsymbol{r}}=\sum_{k\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{k}L)^T/L\boldsymbol{r}} \nonumber \\
+	&\approx \sum_{k\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{k})e^{i(\boldsymbol{K}/L)^T\boldsymbol{r}}=\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}
+	\label{eq:main}
+\end{align}
+其中，$ \boldsymbol{r}=(x,y)^{T}\in[0,2\pi L)^{2},\boldsymbol{k}=(k',k'')^T, \boldsymbol{K}=[\boldsymbol{k}L]=(k_{1},k_{2})^{T},k_{1},k_{2}=-\frac{NL}{2},\cdots,\frac{NL}{2}-1$, 另 $(\boldsymbol{PK})^T=(r_{1},r_{2}).$\\
+\[
+\boldsymbol{P} = \begin{bmatrix}
+	\frac{1}{L} & 0 \\
+	0 & \frac{1}{L}
+\end{bmatrix}
+\]
+将计算区域 $\Omega=[0,2\pi L)^2$ 剖分为 $N\times N$ 个小矩形, 网格坐标为 $r'=\left(x_j, y_l\right)=\left(jh_1, lh_2\right)$, $j,l=0,1,\cdots,N-1$, $h_1=h_2=\frac{2\pi L}{N}$. 定义内积
+
+\begin{equation}
+	\langle f, g\rangle=\frac{1}{N^2}\sum_{j=0}^{N-1}\sum_{l=0}^{N-1} f\left(x_j,y_l\right)\bar{g}\left(x_j,y_l\right).
+	\label{eq:inner_product}
+\end{equation}
+其中 $\bar{g}\left(x_j,y_l\right)$是 $g\left(x_j,y_l\right)$ 的共轭函数\\
+令 $v=\phi^2$, $w=\phi^3$, 分别对 $v,w$ 作傅立叶展开
+
+\begin{align}
+	&v(\boldsymbol{r})=\sum_{K\in \mathbb{Z}^{2}}\hat{v}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} , \label{eq:v_expansion} \\
+	&w(\boldsymbol{r})=\sum_{K\in \mathbb{Z}^{2}}\hat{w}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'}. \label{eq:w_expansion}
+\end{align}
+将 \ref{eq:main} 作用Laplace算子项, 然后带入离散点得
+
+\begin{equation}
+	(\Delta+1)^2\phi(\boldsymbol{r})=\sum_{K\in \mathbb{Z}^{2}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'},
+	\label{eq:laplacian_fourier}
+\end{equation}
+时间导数在傅里叶空间的表达式
+
+\begin{equation}
+	\frac{\phi^{n+1}-\phi^{n}}{\Delta t}=\sum_{K\in \mathbb{Z}^{2}}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i(\boldsymbol{PK})^T\boldsymbol{r'}},
+	\label{eq:time_derivative_fourier}
+\end{equation}
+将 \ref{eq:time_derivative_fourier} , \ref{eq:laplacian_fourier} , \ref{eq:main} , \ref{eq:v_expansion} 和 \ref{eq:w_expansion} 代入 \ref{eq:gradient_descent}, 整理可得
+\begin{align}
+	\sum_{K\in \mathbb{Z}^{2}}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} = 
+	&-\sum_{K\in \mathbb{Z}^{2}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}^{n+1}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} \notag\\
+	& +\tau \sum_{K\in \mathbb{Z}^{2}}\hat{\phi}^{n}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} \notag\\
+	& +\gamma \sum_{K\in \mathbb{Z}^{2}}\hat{v}^{n}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'} \notag\\
+	& - \sum_{K\in \mathbb{Z}^{2}}\hat{w}^{n}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}'},
+	\label{eq:projection_equation}
+\end{align}
+将其与 $e^{i(Pl)^{T}r'}$ 作内积,得
+
+\begin{equation}
+	\frac{\hat{\phi}^{n+1}-\hat{\phi}^n}{\Delta t}=-(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}^{n+1}+\tau\hat{\phi}^n+\gamma\hat{v}^n-\hat{w}^n,
+	\label{eq:final_discrete}
+\end{equation}
+整理得
+
+\begin{equation}
+	\hat{\phi}^{n+1}=\frac{1}{1+\Delta t(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2}\left[\Delta t\left(\tau\hat{\phi}^n+\gamma\hat{v}^n-\hat{w}^n\right)+\hat{\phi}^n\right],
+	\label{eq:final_solution}
+\end{equation}
+其中, $l_1,l_2,l_{3},l_{4}=-\frac{N}{2},\cdots,-1,0,1,\cdots,\frac{N}{2}-1$.\\
+对于约束条件 \ref{eq:constraint}, 一样地将 $\phi(\boldsymbol{r})$ 做二维傅立叶展开, 得
+
+\begin{equation}
+	\frac{1}{V(\Omega)}\int_{\Omega}\phi(\boldsymbol{r})dr=\frac{1}{V(\Omega)}\int_{\Omega}\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}\left(\boldsymbol{r}\right)e^{i(\boldsymbol{PK})^T\boldsymbol{r}}dr=0.
+	\label{eq:constraint_fourier}
+\end{equation}
+因为
+
+\begin{equation}
+	\frac{1}{V(\Omega)}\int_{\Omega}e^{i(\boldsymbol{PK})^T\boldsymbol{r}}dr=\begin{cases}
+		0, & (\boldsymbol{PK})^T  \neq 0 \\
+		1, & (\boldsymbol{PK})^T  = 0
+	\end{cases},
+	\label{eq:fourier_integral}
+\end{equation}
+因此可得到 $\hat{\phi}(\boldsymbol{0})=0$, 
+对于十二转准晶取 $L=30$, 则初值坐标变为
+\begin{align*}
+	\hat{\phi}(30,0) &= \hat{\phi}(-30,0) = \hat{\phi}(0,30) = \hat{\phi}(0,-30) = 0.03+0.0i, \\
+	\hat{\phi}(26,15) &= \hat{\phi}(-26,-15) = \hat{\phi}(15,26) = \hat{\phi}(-15,-26) = 0.03+0.0i, \\
+	\hat{\phi}(41,41) &= \hat{\phi}(41,-41) = \hat{\phi}(-41,41) = \hat{\phi}(-41,-41) = 0.03+0.0i, \\
+	\hat{\phi}(56,15) &= \hat{\phi}(-56,-15) = \hat{\phi}(-56,15) = \hat{\phi}(56,-15) = 0.03+0.0i, \\
+	\hat{\phi}(15,56) &= \hat{\phi}(15,-56) = \hat{\phi}(-15,56) = \hat{\phi}(-15,-56) = 0.03+0.0i.
+\end{align*}
+将24个初值点代入迭代方程 $\ref{eq:final_solution}$ 和约束条件 $\ref{eq:constraint_fourier}$ 进行迭代求解即可.\\
+\subsection{能量计算}
+接下来对能量进行计算, 将 \ref{eq:main} 带入 \ref{eq1} 中, 得到
+\begin{align}
+	E[\phi(\mathbf{r})]&=\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{2}\left(\sum_{K\in \mathbb{Z}^{2}}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)^2\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^2dr\nonumber \\ 
+	&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{\tau}{2}\left(\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^2dr\nonumber \\
+	&-\frac{1}{V(\Omega)}\int_{\Omega}\frac{\gamma}{3}\left(\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^3dr\nonumber \\
+	&+\frac{1}{V(\Omega)}\int_{\Omega}\frac{1}{4}\left(\sum_{K\in \mathbb{Z}^{2}}\hat{\phi}(\boldsymbol{K})e^{i(\boldsymbol{PK})^T\boldsymbol{r}}\right)^4dr,
+	\label{3.20}
+\end{align}
+化简得
+\begin{align}
+	E[\phi(\mathbf{r})] &= \frac{1}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0}(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)\hat{\phi}\left(\boldsymbol{K}\right)(1-r_{1}^2-r_{2}^2)^2(q^2-r_{1}^2-r_{2}^2)  \hat{\phi}\left(\boldsymbol{K^{\prime}}\right)\nonumber \\
+	&-\frac{\tau}{2} \sum_{k_{1}+k_{1}^{\prime}=0} \sum_{k_{2}+k_{2}^{\prime}=0} \hat{\phi}\left(\boldsymbol{K}\right) \hat{\phi}\left(\boldsymbol{K'}\right)\nonumber \\
+	&-\frac{\gamma}{3} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}=0}
+	 \hat{\phi}\left(\boldsymbol{K}\right) \hat{\phi}\left(\boldsymbol{K'}\right)\hat{\phi}\left(\boldsymbol{K''}\right)\nonumber \\
+	&+\frac{1}{4} \sum_{k_{1}+k_{1}^{\prime}+k_{1}^{\prime\prime}+k_{1}^{\prime\prime\prime}=0} \sum_{k_{2}+k_{2}^{\prime}+k_{2}^{\prime\prime}+k_{2}^{\prime\prime\prime}=0}
+	 \hat{\phi}\left(\boldsymbol{K}\right) \hat{\phi}\left(\boldsymbol{K'}\right)\hat{\phi}\left(\boldsymbol{K''}\right) \hat{\phi}\left(\boldsymbol{K'''}\right).
+\end{align}
+
+\section{数值结果}
+
+	取$\Delta t = 0.1$, 设置
+$\left\|\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}\right\|_{\infty} < 10^{-6}$
+时停止迭代, 当 $N = 8, 16, 32$ 时晶体近似法的迭代次数, 运行时间和能量结果如表\ref{tab:results}所示.
+
+\begin{table}[htbp]
+	\centering
+	\caption{不同空间步长投影法计算结果}
+	\label{tab:results}
+	\begin{tabular}{c c c c}
+		\hline
+		$N$ & 迭代次数  & 运行时间(s) & 能量 \\
+		\hline
+		8 & 350  & 1.268 & -2.671398e-03 \\
+		16 & 350 & 5.980  & -2.671383e-03 \\
+		32 & 350 & 30.127 & -2.671383e-03 \\
+		\hline
+	\end{tabular}
+\end{table}
+	取 \( N = 16 \)  在区域 $[0,60\pi)^2$ LP模型十二转结构晶体近似法计算结果如图 \ref{fig:jingtijingsi} 所示.
+\newpage
+\begin{figure}
+	\centering
+	\includegraphics[width=0.8\linewidth]{"D:/matlab/12/jingtijinshi.png"}
+	\caption{LP模型十二转结构}
+	\label{fig:jingtijingsi}
+\end{figure}
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

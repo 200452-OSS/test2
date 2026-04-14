@@ -1,0 +1,495 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{amsthm}
+\geometry{a4paper,margin=2.5cm}
+\allowdisplaybreaks
+\renewcommand{\qedsymbol}{$\square$}
+
+% 定义标准定理类环境（保留你原有的）
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{corollary}{推论}[section]
+\newtheorem{definition}{定义}[section]
+% 自定义目标环境（无编号，突出显示）
+\newenvironment{goal}{\par\noindent\textbf{目标：}}{\par}
+% 自定义证明思路环境
+\newenvironment{proofidea}{\par\noindent\textbf{证明思路：}}{\par}
+
+\begin{document}
+	\setcounter{section}{6}
+	\thispagestyle{empty}
+	
+```latex
+\subsection{实数域中Pisot数的判定方法}
+\begin{theorem}[1.6.9]
+	$\theta$ 是一个实数, $\theta>1$, $\lambda\in\mathbb{R}$ 且 $\lambda>0$, 若 $\sum\|\lambda\theta^k\|^{2}\to0\ (k\to\infty)$,
+	则 $\theta$ 为一个 Pisot 数, 且 $\lambda\in\mathbb{Q}(\theta)$.
+\end{theorem}
+
+\vspace{1em} % 替换\bigskip为更规范的间距
+\fbox{% 外层黑框
+	\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}% 自适应宽度的minipage
+		\begin{theorem}[1.6.2]
+			令 $\theta$ 为一个实代数数, 满足 $\theta>1$, 以下两条等价:
+			\begin{enumerate}
+				\item $\theta$ 是一个 Pisot 数
+				\item 存在 $\lambda\neq0$, 使 $\|\lambda\theta^k\|\to0\ (k\to\infty)$
+			\end{enumerate}
+		\end{theorem}
+	\end{minipage}%
+}
+
+\begin{proof}
+	\vspace{1em}
+	\noindent 只要证明 $\theta$ 是一个代数数即可\\
+	$\iff$ 找到 $n\in\mathbb{Z}_{\ge0}$ 与整数 $P_0,P_1,\dots,P_n$, 使得
+	\[
+	P_0 + P_1\theta + \dots + P_n\theta^n = 0.
+	\]
+	
+	\vspace{0.5em}
+	\noindent $\iff$\\
+	\noindent 对 $\lambda\theta^k = a_k + r_k,\ a_k\in\mathbb{Z},\ \|r_k\|\le\frac12$. 令 $\sigma_k = P_0a_k + P_1a_{k+1} + \dots + P_na_{k+n}$, 若 $\exists n\ge1,\ P_i\in\mathbb{Z},\ i=0,1,\dots,n$, 对 $\forall k>k_0$, 有
+	\[
+	\sigma_k = \lambda\theta^k\left(P_0+P_1\theta+\dots+P_n\theta^n\right) - P_0r_k - P_1r_{k+1} - \dots - P_nr_{k+n} = 0.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 则由 $\sum_{i=0}^n|P_i|\|\theta^k\|\to0\ (k\to\infty)\Longrightarrow r_k\to0\ (k\to\infty)\Longrightarrow P_0r_k+\dots+P_nr_{k+n}\to0$.
+	
+	\vspace{0.5em}
+	\noindent 在 $n$ 足够大时, $P_0+P_1\theta+\dots+P_n\theta^n=0$.
+	
+	\vspace{1em}
+	\fbox{
+		\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+			但 $P_0+P_1\theta+\dots+P_n\theta^n\neq0$, 由 $\theta>1$, 随 $k$ 指数增长, $\sigma_k\neq0$, 矛盾.
+		\end{minipage}
+	}
+	
+	\vspace{1em}
+	\begin{goal}
+		找到合适的 $n$ 和整数列 $P_0,P_1,\dots,P_n$ 使 $\sigma_k=0$.
+	\end{goal}
+	
+	\vspace{1em}
+	\noindent
+	\begin{align*}
+		\sigma_{k+1} - \theta \sigma_k
+		&= \lambda\theta^{k+1}\left(P_0+P_1\theta+\dots+P_n\theta^n\right) - P_0r_{k+1} - \dots - P_nr_{k+n+1} \\
+		&\quad - \lambda\theta^{k+1}\left(P_0+P_1\theta+\dots+P_n\theta^n\right) + \left(P_0r_k+\dots+P_nr_{k+n}\right)\theta \\
+		&= \left(P_0r_k+\dots+P_nr_{k+n}\right)\theta - \left(P_0r_{k+1}+\dots+P_nr_{k+n+1}\right) \\
+		&= P_0\left(r_k\theta - r_{k+1}\right) + P_1\left(r_{k+1}\theta - r_{k+2}\right) + \dots + P_n\left(r_{k+n}\theta - r_{k+n+1}\right).
+	\end{align*}
+	
+	\vspace{0.5em}
+	\noindent 记 $\eta_k = \theta r_k - r_{k+1}$, 则
+	\[
+	\sigma_{k+1} - \theta \sigma_k = P_0\eta_k + P_1\eta_{k+1} + \dots + P_n\eta_{k+n}.
+	\]
+	
+	\vspace{1em}
+	\noindent 由于 $\sigma_k\in\mathbb{Z}$, 要使 $|\sigma_k|<1$, 则 $\sigma_k=0$.
+	
+	\vspace{0.5em}
+	\noindent 由 Diophantine 逼近不等式组
+	\[
+	\begin{cases}
+		|\sigma_0| = |P_0 a_0 + P_1 a_1 + \dots + P_n a_n| \le \frac12, \\
+		|\sigma_1-\theta \sigma_0| = |P_0\eta_1 + P_1\eta_2 + \dots + P_n\eta_{n+1}| \le \frac12, \\
+		\vdots \\
+		|\sigma_{k+1}-\sigma_k| = |P_0\eta_{k} + P_1\eta_{k+1} + \dots + P_n\eta_{k+n}| \le \frac12.
+	\end{cases}
+	\]
+	
+	\vspace{1em}
+	% ==================== 第二页 ====================
+	\noindent 由于该不等式是无限维的, 而 Minkowski 定理只能处理有限维的, 因此我们要截断到前 $n+1$ 个不等式
+	\[
+	\begin{cases}
+		|x_0 \alpha_0 + \dots + x_n \alpha_n| \le \dfrac{1}{2}, \\[4pt]
+		|x_0 \eta_0 + \dots + x_n \eta_n| \le \dfrac{1}{2}, \\[4pt]
+		\vdots \\[4pt]
+		|x_0 \eta_{n-1} + \dots + x_n \eta_{2n-1}| \le \dfrac{1}{2}
+	\end{cases}
+	\implies
+	D_{n+1} =
+	\begin{vmatrix}
+		\alpha_0 & \alpha_1 & \dots & \alpha_n \\
+		\eta_0 & \eta_1 & \dots & \eta_n \\
+		\vdots & \vdots & \ddots & \vdots \\
+		\eta_{n-1} & \eta_{n} & \dots & \eta_{2n-1}
+	\end{vmatrix}
+	\]
+	
+	\vspace{1em}
+	\noindent
+	\fbox{%
+		\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+			\begin{corollary}
+				对 $\mathbb{R}^n$ 上 $n+1$ 个线性无关的线性形式, $L_0,\dots,L_n$ 的不等式
+				\[
+				|L_0(X)| \le C_0,\ |L_1(X)| \le C_1,\ \dots,\ |L_n(X)| \le C_n
+				\]
+				则存在不为0的整点 $X$, 使
+				\[
+				|L_i(X)| \le C_i.
+				\]
+			\end{corollary}
+		\end{minipage}%
+	}
+	
+	\vspace{1em}
+	\noindent 在我们的问题中, $C_i=\dfrac12$,
+	\[
+	C_i^{n+1} \ge |D_{n+1}|,\quad 2^{n+1}|D_{n+1}| \le 1.
+	\]
+	就有非零的整数解 $x_0,x_1,\dots,x_n$, $\Rightarrow \sigma_0=0, \sigma_1=0,\dots,\sigma_n=0$.
+	
+	\vspace{1em}
+	\noindent
+	\fbox{% 外层黑框
+		\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}% 自适应宽度,避免溢出
+			\begin{lemma}[Hadamard 不等式]
+				对于任意向量
+				\[
+				X = (x_1, x_2, \dots, x_n) \in \mathbb{R}^n
+				\]
+				定义其模长的平方为
+				\[
+				|X|^2 = |x_1|^2 + |x_2|^2 + \dots + |x_n|^2,
+				\]
+				则$\mathbb{R}^n$ 中$n$ 个向量$X_1, X_2, \dots, X_n$ 构成的行列式满足
+				\[
+				|\det(X_1,X_2,\dots,X_n)| \le |X_1| \cdot |X_2| \cdot \dots \cdot |X_n|.
+				\]
+			\end{lemma}
+		\end{minipage}%
+	}
+	
+	\vspace{1em}
+	\noindent 由向量定义与模长估计,
+	\[
+	X_0=(a_0,\dots,a_n),\ |X_0|=C\theta^n,\quad X_i=(\eta_i,\dots,\eta_{i+n}),\ |X_i|=\rho_i,
+	\]
+	结合 Hadamard 不等式可得行列式估计
+	\[
+	|D_{n+1}|\le C\theta^n\rho_1\cdots\rho_n.
+	\]
+	由收敛性 $\sum_{k=0}^\infty\|\lambda\theta^k\|^2<\infty$ 知 $\rho_k\to0$, 进而当 $n$ 充分大时
+	\[
+	2^{n+1}|D_{n+1}|\le 1 \implies \sigma_0=0, \sigma_1=0,\dots \sigma_n=0.
+	\]
+	
+	\vspace{1em}
+	\noindent
+	\fbox{% 外层黑框
+		\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}% 自适应宽度,避免溢出
+			\begin{lemma}[1.6.1]
+				令 $a_k\in\mathbb{Z}$ 是一组整数数列, 若对任意足够大的 $n$, 方程组
+				\[
+				\begin{cases}
+					a_0x_0 + \dots + a_nx_n = 0, \\
+					a_1x_0 + \dots + a_{n+1}x_n = 0, \\
+					\quad\vdots \\
+					a_nx_0 + \dots + a_{2n}x_n = 0,
+				\end{cases}
+				\]
+				有非平凡整数解, 则对 $\forall k\ge0$,
+				\[
+				a_0y_0 + \dots + a_{n+k}y_n = 0.
+				\]
+			\end{lemma}
+		\end{minipage}%
+	}
+	
+	\vspace{1em}
+	\noindent 将有限线性问题推广至无限维 $\Rightarrow \sigma_k=0$, 且 $\lambda\in\mathbb{Q}(\theta)$ .
+	
+\end{proof}
+
+\vspace{1em}
+% ==================== 第三页 ====================
+\begin{lemma}
+	令 $a_k(k\ge0)$ 为一组整数数列, 若对于足够大的整数 $n$, 方程组
+	\[
+	\begin{cases}
+		a_0x_0 + a_1x_1 + \dots + a_nx_n = 0, \\
+		a_1x_0 + a_2x_1 + \dots + a_{n+1}x_n = 0, \\
+		\quad\vdots \\
+		a_nx_0 + a_{n+1}x_1 + \dots + a_{2n}x_n = 0
+	\end{cases}
+	\]
+	有非平凡整数解, 则存在整数 $n$ 与非平凡整数解 $y_0,y_1,\dots,y_n$, 使对 $\forall k\ge0$, 有
+	\[
+	a_k y_0 + a_{k+1}y_1 + \dots + a_{k+n}y_n = 0.
+	\]
+\end{lemma}
+
+\begin{proof}
+	\vspace{0.5em}
+	\noindent 对 $\forall m\in\mathbb{Z},\ m>n_0$,
+	\[
+	\begin{cases}
+		a_0x_0 + a_1x_1 + \dots + a_mx_m = 0, \\
+		a_1x_0 + a_2x_1 + \dots + a_{m+1}x_m = 0, \\
+		\quad\vdots \\
+		a_mx_0 + a_{m+1}x_1 + \dots + a_{2m}x_m = 0
+	\end{cases}
+	\implies
+	\Delta_m =
+	\begin{vmatrix}
+		a_0 & a_1 & \dots & a_m \\
+		a_1 & a_2 & \dots & a_{m+1} \\
+		\vdots & \vdots & \ddots & \vdots \\
+		a_m & a_{m+1} & \dots & a_{2m}
+	\end{vmatrix}
+	\]
+	
+	\vspace{0.5em}
+	\noindent 由条件知当 $m$ 足够大时, 有非平凡解, 取 $y_0,\dots,y_m$ 即 $\Delta_m=0$.
+	
+	\vspace{0.5em}
+	\noindent 记 $n$ 为满足 $\Delta_m\neq0$ 最大的整数 $m$, 则 $\Delta_{n+1}=0$.
+	
+	\vspace{0.5em}
+	\noindent 取非平凡解为 $y_0,y_1,\dots,y_n$, 令
+	\[
+	\sigma_k = a_k y_0 + a_{k+1}y_1 + \dots + a_{k+n}y_n, \quad k\ge0.
+	\]
+	则
+	\[
+	\sigma_0=0,\ \sigma_1=0,\ \dots,\ \sigma_n=0.
+	\]
+	对 $k\ge n+1$, 也有 $\sigma_k=0$.
+	\[
+	\Delta_{n+1} =
+	\begin{vmatrix}
+		a_0 & a_1 & \dots & a_n & a_{n+1} \\
+		a_1 & a_2 & \dots & a_{n+1} & a_{n+2} \\
+		\vdots & \vdots & \ddots & \vdots & \vdots \\
+		a_n & a_{n+1} & \dots & a_{2n} & a_{2n+1} \\
+		a_{n+1} & a_{n+2} & \dots & a_{2n+1} & a_{2n+2}
+	\end{vmatrix}
+	=
+	\begin{vmatrix}
+		a_0 & a_1 & \dots & a_n & \sigma_0 \\
+		a_1 & a_2 & \dots & a_{n+1} & \sigma_1 \\
+		\vdots & \vdots & \ddots & \vdots & \vdots \\
+		a_n & a_{n+1} & \dots & a_{2n} & \sigma_n \\
+		a_{n+1} & a_{n+2} & \dots & a_{2n+1} & \sigma_{n+1}
+	\end{vmatrix}
+	\]
+	
+	\vspace{0.5em}
+	\noindent 按最后一列展开:
+	\[
+	\Delta_{n+1} = (-1)^{(n+1)+(n+1)} \sigma_{n+1} \cdot \Delta_n = \sigma_{n+1}\cdot \Delta_n.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 由于 $\Delta_n \neq 0,\ \Delta_{n+1}=0 \implies \sigma_{n+1}=0$.
+	
+	\vspace{0.5em}
+	\noindent 同理得到递推 $\Delta_{n+j} = |\Delta_n|\, \sigma_{n+j}=0,\ j\ge1 \implies \sigma_{n+j}=0,\ j\ge1$.
+	
+	\vspace{0.5em}
+	\noindent 故对 $\forall k\ge0$,
+	\[
+	a_k y_0 + a_{k+1}y_1 + \dots + a_{k+n}y_n = 0.
+	\]
+\end{proof}
+
+\vspace{1em}
+% ==================== 第四页 ====================
+\begin{theorem}
+	对于任意 Pisot 数 $\theta$, 存在 $\lambda\in\mathbb{R}$ 满足 $1\leqslant\lambda\leqslant\theta$, 以及整数列 $\{c_k\}_{k\ge0}\subset\mathbb{Z}$, 使得
+	\[
+	\sum_{k=0}^\infty \|\lambda\theta^k\|^2 \le 9.
+	\]
+\end{theorem}
+
+\begin{proof}
+	\vspace{0.5em}
+	\noindent 证明过程会用到下面三个结论
+	
+	\vspace{0.5em}
+	\noindent
+	\fbox{% 外层黑框
+		\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}% 自适应宽度,避免溢出
+			\begin{enumerate}
+				\item 令 $\mathbb{D}=\{z\mid |z|\le1\}$, $g$ 为 $\mathbb{D}$ 上的任一全纯函数, 且 $g(z)=\sum\limits_{k=0}^\infty c_k z^k$ 为 $g(z)$ 在 $\mathbb{D}$ 内的幂级数展开, 则由 Parseval 恒等式有
+				\[
+				\sum_{k=0}^\infty |c_k|^2=\frac{1}{2\pi}\int_0^{2\pi}|g(e^{i\phi})|^2d\phi.
+				\]
+				\item 令 $P(z)$ 为 $\theta$ 的极小多项式, 若 $|z|=1$, 则 $|P(z)|=|P(\overline{z})|$.
+				\item 令 $\theta$ 为一个 Pisot 数, 则 $\theta$ 必为代数整数.
+			\end{enumerate}
+		\end{minipage}%
+	}
+	
+	\vspace{1em}
+	\noindent 证明分为二次 Pisot 数, 非二次 Pisot 数.
+	
+	\vspace{0.5em}
+	\noindent \textbf{非二次 Pisot 数:}
+	
+	\vspace{0.5em}
+	\noindent 设 $\theta$ 为非二次 Pisot 数, $P(z)$ 是极小多项式 $(\deg\ge3)$,
+	\[P(z)=z^n+a_{n-1}z^{n-1}+\dots+a_0.\]
+	定义倒数多项式 $Q(z)=1+a_1z+\dots+a_nz^n$, 令
+	$f(z)=\frac{P(z)}{Q(z)}$
+	则:\\
+	1) $f(z)$ 在复平面上亚纯;\\
+	2) $f(z)$ 的极点为 $\frac{1}{\theta_1},\frac{1}{\theta_2},\dots,\frac{1}{\theta_n}$, 且均为一阶极点($\theta_1,\dots,\theta_n$ 为 $P(z)$ 的所有根);\\
+	3) 在 $|z|<1$ 内的泰勒展开 $f(z)=\sum\limits_{k=0}^\infty c_k z^k,\ c_k\in\mathbb{Z}$.
+	
+	\vspace{0.5em}
+	\noindent Pisot 数的定义根据满足 $|\theta|>1$, 则 $|\theta_i|>1$, 极点落在 $|z|>1$ 内,
+	只有有落在 $|z|<1$ 内 , 在 $|z|\le1$ 内只有一个极点.
+	
+	\vspace{0.5em}
+	\begin{proofidea}
+		让这个极点消去不影响, 构造全纯的函数 $g$, 要找一个具有相同极点和留数的
+		简单项 $\frac{\mu}{1-\theta z}$, 通过找合适 $\mu$ 使两者留数相同, 正好变成可去极点, 由黎曼可去奇点定理知解析.
+	\end{proofidea}
+	
+	\vspace{0.5em}
+	\noindent 令
+	$g(z)=f(z)-\frac{\mu}{1-\theta z}$
+	, $P_1(z)=(z-\theta)P(z),\ Q_1(z)=(1-\theta z)Q(z)$,
+	\[
+	f(z)=\frac{P(z)}{Q(z)}=\frac{z-\theta}{1-\theta z}\cdot\frac{P_1(z)}{Q_1(z)},\quad
+	\mu=\left(\frac{1}{\theta}-\theta\right)\frac{P_1\left(\frac{1}{\theta}\right)}{Q_1\left(\frac{1}{\theta}\right)}
+	\Rightarrow g\left(\frac{1}{\theta}\right)=0.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 此时 $g$ 是全纯函数, 先用最大模原理给 $\mu$ 一个上界, 控制 $|g|$ 在 $|z|\le1$.
+	
+	% ==================== 第五页 ====================
+	\vspace{1em}
+	\noindent 对 $|z|=1$, 有 $\left|\frac{P(z)}{Q(z)}\right|=\left|\frac{P(\overline{z})}{Q_1(\overline{z})}\right|$, 且 $\frac{P(z)}{Q_1(z)}$ 在 $\mathbb{D}$ 内全纯.
+	
+	\vspace{0.5em}
+	\noindent 由最大模原理, 单位圆盘内最大值出现在边界 $\Rightarrow \left|\frac{P(z)}{Q_1(z)}\right|\le\max\limits_{|z|=1}\left|\frac{P(z)}{Q_1(z)}\right|=1$.
+	
+	\vspace{0.5em}
+	\noindent 而 $|z|=1$ 时,
+	\[
+	\left|\frac{P(z)}{Q_1(z)}\right|
+	=\left|\frac{1-\theta\overline{z}}{z-\theta}\frac{P_1(z)}{Q_1(z)}\right|
+	=\left|\frac{P_1(z)}{Q_1(z)}\right|
+	=\frac{|P_1(z)|}{|P_1(\overline{z})|}
+	=\frac{|P_1(z)|}{|P_1(z)|}=1,
+	\quad \overline{Q(z)}=z^n\overline{P\left(\frac1z\right)}.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 则
+	\[
+	|\mu|=\left|\frac{1}{\theta}-\theta\right|\frac{|P_1(\frac{1}{\theta})|}{|P_1(\theta)|}\le\theta-\frac{1}{\theta}\le\theta.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 另外:
+	\[
+	|1-\theta z|^2=(\theta\operatorname{Re}z)^2+(\theta\operatorname{Im}z)^2=\theta^2-2\theta\operatorname{Re}z+1
+	\]
+	由 $|z|=1\Rightarrow -1\le\operatorname{Re}z\le1\Rightarrow |1-\theta z|^2\ge\theta^2-2\theta+1=(\theta-1)^2$.
+	
+	\vspace{0.5em}
+	\noindent 则
+	\[
+	|g(z)|=\left|f(z)-\frac{\mu}{1-\theta z}\right|\le|f(z)|+\left|\frac{\mu}{1-\theta z}\right|\le1+\frac{|\mu|}{\theta-1}.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 又由 $|\mu|\le\theta-\frac{1}{\theta}\le2\theta-2\Rightarrow |g(z)|\le3$.
+	
+	\[
+	\boxed{
+		2\theta-2-\left(\theta-\frac{1}{\theta}\right)
+		=\theta-2+\frac{1}{\theta}
+		=\frac{(\theta-1)^2}{\theta}\ge0
+	}
+	\]
+	
+	\vspace{0.5em}
+	\noindent Parseval 恒等式: $g$ 在 $\mathbb{D}$ 内全纯, Taylor 展开:
+	\[
+	g(z)=\sum_{k=0}^\infty\left(c_k-\mu\theta^k\right)z^k,
+	\]
+	\[
+	f(z)=\sum_{k=0}^\infty c_k z^k,\quad
+	\frac{\mu}{1-\theta z}=\mu\sum_{k=0}^\infty(\theta z)^k=\sum_{k=0}^\infty\left(\mu\theta^k\right)z^k,
+	\quad
+	g(z)=f(z)-\frac{\mu}{1-\theta z}.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 由 Parseval 恒等式:
+	\[
+	\sum_{k=0}^\infty\left|c_k-\mu\theta^k\right|^2
+	=\frac{1}{2\pi}\int_0^{2\pi}\left|g(e^{i\phi})\right|^2d\phi
+	\le\frac{1}{2\pi}\int_0^{2\pi}3^2d\phi=9.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 由于
+	\[
+	\|\mu\theta^k\|=\min\limits_{n\in\mathbb{Z}}|\mu\theta^k-n|\le|\mu\theta^k-c_k|,
+	\]
+	所以
+	\[
+	\sum_{k=0}^\infty\|\mu\theta^k\|^2
+	\le\sum_{k=0}^\infty\left|c_k-\mu\theta^k\right|^2\le9.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 已知 $|\mu|\le\theta,\ \mu\neq0$.
+	
+	\vspace{0.5em}
+	\noindent 当 $|\mu|\ge1$ 时, $\mu\in\mathbb{Z}[\theta]$ 内, 令 $\lambda=\mu$ 即可;
+	
+	\vspace{0.5em}
+	\noindent 当 $0<|\mu|<1$ 时, 将 $\mu\theta^{k_0}\in\mathbb{Z}[\theta]$, 令 $\lambda=\mu\theta^{k_0}$.
+	
+	\vspace{0.5em}
+	\noindent 当 $|\mu|<\theta$ 时, 令 $\mu'=\mu\theta,\ c_k'=-c_k$, 再对 $\mu',c_k'$ 做 $0<\mu'<1$ 和 $\mu' \ge 0$ .
+	
+	% ==================== 第六页 ====================
+	\vspace{1em}
+	\noindent \textbf{二次 Pisot 数:} 
+	
+	\vspace{0.5em}
+	\noindent 二次 Pisot 数 $\theta$ 对应极小多项式 $\theta^2-p\theta+1=0$, $\theta^2-p\theta-1=0$, 其中$\theta^2-p_0\theta-1=0$ 归入非二次 Pisot 数考虑.
+	
+	\vspace{0.5em}
+	\noindent 由 $\theta^2 - p\theta + 1 = 0$, $P(z)=z^2-pz+1$, $\theta=\frac{p+\sqrt{p^2-4}}{2}>1$.
+	又由上述定理 $\theta^k + \theta^{-k}\in\mathbb{Z}$, 则
+	\[
+	\sum_{k=0}^\infty\|\theta^k\|^2 \le \sum_{k=0}^\infty\left(\frac{1}{\theta}\right)^{2k} = \frac{1}{1-\theta^{-2}}<\infty.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 取 $\lambda=1$, $c_k=\theta^k+\theta^{-k}\in\mathbb{Z}$,
+	\[
+	\|\theta^k\|=\left|\theta^k - (\theta^k+\theta^{-k})\right|=\theta^{-k},
+	\]
+	其中 $\|\theta^0\|=0$.
+	\[
+	\sum_{k=0}^\infty\|\theta^k\|^2 = \sum_{k=0}^\infty\theta^{-2k} = \frac{\theta^{-2}}{1-\theta^{-2}} = \frac{1}{\theta^2-1}.
+	\]
+	
+	\vspace{0.5em}
+	\noindent 由 $\theta^2-3\theta+1=0$, 即 $\theta=\frac{3+\sqrt{5}}{2}$,
+	\[
+	\sum_{k=0}^\infty\|\theta^k\|^2 \le \frac{1}{3-1}=\frac{1}{2}<9.
+	\]
+\end{proof}
+```
+\end{document}

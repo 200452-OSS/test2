@@ -1,0 +1,537 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+\usepackage{appendix} 
+\usepackage{listings} 
+\renewcommand{\appendixname}{附录}
+\renewcommand{\appendixtocname}{附录}
+\renewcommand{\appendixpagename}{附录}
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+
+		\title{一维LB模型变分形式的推导}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{题目}
+		用拟谱法求解
+		\begin{equation}
+			\label{eq:1.1}
+			E[\phi(r)]=\frac{1}{V(\Omega)} \int_{\Omega}\left\{\frac{c}{2}[(\Delta+1) \phi]^{2}+\frac{\varepsilon}{2 !} \phi^{2}-\frac{\alpha}{3 !} \phi^{3}+\frac{1}{4 !} \phi^{4}\right\} dr
+		\end{equation}
+		其中$x\in[0,2\pi)$,\ $\phi^{0}=\cos x$,\ 迭代终止条件$\left\| \frac{\phi^{n + 1} - \phi^n}{\Delta t} \right\|_{\infty} <10^{-6}$.
+		\section{求解过程}
+		因为题目给出
+		\begin{equation}
+			E[\phi(r)]=\frac{1}{V(\Omega)} \int_{\Omega}\left\{\frac{c}{2}[(\Delta+1) \phi]^{2}+\frac{\varepsilon}{2 !} \phi^{2}-\frac{\alpha}{3 !} \phi^{3}+\frac{1}{4 !} \phi^{4}\right\} dr
+			\label{eq:E_phi}
+		\end{equation}	
+		所以将 $\phi+\epsilon\varphi$ 代入 $E[\phi(r)]$ 展开得到
+		\begin{align}
+			E[\phi+\epsilon\varphi]&=\frac{1}{V(\Omega)} \int_{\Omega}\frac{c}{2}[(\Delta+1) (\phi+\epsilon\varphi)]^{2}+\frac{\varepsilon}{2 !} (\phi+\epsilon\varphi)^{2}-\frac{\alpha}{3 !} (\phi+\epsilon\varphi)^{3}+\frac{1}{4 !} (\phi+\epsilon\varphi)^{4}dr \nonumber \\
+			&= \frac{1}{V(\Omega)}\int \left[\frac{c}{2}(\Delta+1)^2\phi^2 + \epsilon (\Delta+1)\phi(\Delta+1)\varphi \nonumber  +\frac{\epsilon^2}{2}(\Delta+1)^2\varphi^2 \right. \\
+			&\quad + \frac{\varepsilon}{2!}(\phi^2 + 2\epsilon\phi\varphi + \epsilon^2\varphi^2)  \nonumber \\
+			&\quad - \frac{\alpha}{3!}(\phi^3 + 3\epsilon\phi^2\varphi + 3\epsilon^2\phi\varphi^2 + \epsilon^3\varphi^3) \nonumber \\
+			&\quad \left. + \frac{1}{4!}(\phi^4 + 4\epsilon\phi^3\varphi + 6\epsilon^2\phi^2\varphi^2 + 4\epsilon^3\phi\varphi^3 + \epsilon^4\varphi^4)
+			\right]dr
+			\label{eq:E_phi_epsilon_expansion}
+		\end{align}	
+		将 \eqref{eq:E_phi} 和 \eqref{eq:E_phi_epsilon_expansion} 代入泛函导数定义
+		\begin{equation}
+			\frac{1}{V(\Omega)}\int_{\Omega} \frac{\delta E}{\delta \phi}\varphi \, dr = \lim_{\epsilon \to 0} \frac{E(\phi+\epsilon\varphi) - E(\phi)}{\epsilon}
+			\label{eq:functional_derivative_def}
+		\end{equation}	
+		得
+		\begin{align}
+			\lim_{\epsilon \to 0} \frac{E(\phi+\epsilon\varphi) - E(\phi)}{\epsilon}&=\lim_{\epsilon \to 0}\frac{1}{V(\Omega)} \int_{\Omega}c\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi+\frac{\epsilon}{2}\left(\Delta +1\right)^{2}\varphi^{2}\nonumber \\
+			&+\varepsilon\phi\varphi+\frac{\varepsilon}{2}\epsilon\varphi^3-\frac{\alpha}{2}\phi^{2}\varphi-\frac{\alpha}{2}\phi\epsilon^2\varphi^3-\frac{\alpha}{3}\epsilon^2\varphi^3+\nonumber\\
+			&+\frac{1}{6}\phi^{3}\varphi+\frac{1}{4}\varphi^{2}\epsilon\varphi^2+\frac{1}{6}\varphi\epsilon^{2}\varphi^{3}+\frac{1}{4!}\epsilon^{4}\varphi^{4}dr \nonumber \\
+			&=\frac{1}{V(\Omega)} \int_{\Omega}[c\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi + \varepsilon\phi\varphi-\frac{\alpha}{2}\phi^2\varphi+\frac{1}{6}\phi^3\varphi]dr \nonumber \\
+			&=\frac{1}{V(\Omega)} \int_{\Omega}[c\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi + (\varepsilon\phi-\frac{\alpha}{2}\phi^2+\frac{1}{6}\phi^3)\varphi ]dr
+			\label{eq:epsilon_limit_result}
+		\end{align}	
+		其中 
+		\begin{align}
+			\int_{\Omega}\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi dr&=\int_{\Omega}(\Delta\phi + \phi)(\Delta\varphi + \varphi) \, dr \nonumber \\
+			&= \int_{\Omega} \Delta\phi\Delta\varphi + \phi\Delta\varphi + \Delta\phi\varphi+\phi\varphi dr
+			\label{eq:delta_phi_delta_varphi}
+		\end{align}	
+		对于 $\int_{\Omega}\Delta\phi\Delta\varphi \, dr$ , 根据 $\nabla\cdot(\nabla\phi) = \Delta\phi$ 和散度公式知
+		\begin{equation}
+			\Delta\phi\Delta\varphi = \Delta\phi\nabla\cdot(\nabla\varphi) = \nabla\cdot(\Delta\phi\nabla\varphi) - \nabla(\Delta\phi)\cdot\nabla\varphi
+			\label{eq:delta_phi_delta_varphi_expansion}
+		\end{equation}	
+		\begin{equation}
+			\nabla(\Delta\phi)\cdot\nabla\varphi=\nabla\cdot(\nabla(\Delta\phi)\varphi)-\nabla\cdot(\nabla(\Delta\phi))\varphi
+			\label{eq:nabla_delta_phi_nabla_varphi}
+		\end{equation}	
+		所以将 $\ref{eq:delta_phi_delta_varphi_expansion}$ 和 $\ref{eq:nabla_delta_phi_nabla_varphi}$ 代入上式, 再结合法向量 $\nabla F \cdot n = \frac{\partial F}{\partial n}$, 周期性和散度定理知
+		\begin{align}
+			\int_{\Omega}\Delta\phi\Delta\varphi \, dr &= \int_{\Omega}\nabla\cdot(\Delta\phi\nabla\varphi) - \nabla(\Delta\phi)\cdot\nabla\varphi \, dr \nonumber \\
+			&= \oint_{\partial\Omega}\Delta\phi\nabla\varphi\cdot n \, ds - \int_{\Omega}\nabla\cdot(\nabla(\Delta\phi)\varphi) \, dr + \int_{\Omega}\nabla\cdot(\nabla(\Delta\phi))\varphi \, dr \nonumber \\
+			&= \oint_{\partial\Omega}\Delta\phi\frac{\partial\phi}{\partial n} \, ds - \oint_{\partial\Omega}\nabla(\Delta\phi)\cdot n \, ds + \int_{\Omega}\Delta^2\phi\varphi \, dr \nonumber \\
+			&=\oint_{\partial\Omega}\Delta\phi\frac{\partial\phi}{\partial n} \, ds - \oint_{\partial\Omega}\frac{\partial \Delta\phi}{\partial n} \, ds + \int_{\Omega}\Delta^2\phi\varphi \, dr \nonumber \\
+			&=\int_{\Omega}\Delta^2\phi\varphi \, dr
+			\label{eq:delta_phi_delta_varphi_result}
+		\end{align}
+		其中 $\int_{\Omega}\phi\Delta\varphi \, dr$ 中, 根据 $\nabla\cdot(\nabla\phi) = \Delta\phi$ 和散度公式知
+		\begin{equation}
+			\phi\Delta\varphi=\nabla\cdot(\phi\nabla\varphi)-\nabla\phi\cdot\nabla\varphi
+			\label{eq:phi_delta_varphi_expansion}
+		\end{equation}	
+		所以将 \eqref{eq:phi_delta_varphi_expansion} 代入上式, 再结合法向量 $\nabla F \cdot n = \frac{\partial F}{\partial n}$, 周期性和散度定理知
+		\begin{align}
+			\int_{\Omega}\phi\Delta\varphi \, dr &=\int_{\Omega}\nabla\cdot(\phi\nabla\varphi)-\nabla\phi\cdot\nabla\varphi \, dr \nonumber \\
+			&=\oint_{\partial\Omega}\phi\nabla\varphi\cdot n \, ds-\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr \nonumber \\
+			&=\oint_{\partial\Omega}\phi\frac{\partial\varphi}{\partial n} \, ds-\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr \nonumber \\
+			&=-\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr
+			\label{eq:phi_delta_varphi_result}
+		\end{align}	
+		同理可得 
+		\begin{equation}
+			\int_{\Omega}\Delta\phi\varphi \, dr = -\int_{\Omega}\nabla\phi\cdot\nabla\varphi \, dr
+			\label{eq:delta_phi_varphi_result}
+		\end{equation}
+		我们可以将上式代入\eqref{eq:delta_phi_delta_varphi}式中得
+		\begin{align}
+			\int_{\Omega}\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi dr  
+			&= \int_{\Omega} \Delta\phi\Delta\varphi + \phi\Delta\varphi + \Delta\phi\varphi+\phi\varphi dr \nonumber \\
+			&=\int_{\Omega}\Delta^2\phi\varphi+2\Delta\phi\varphi+\phi\varphi \, dr \nonumber \\
+			&=\int_{\Omega}(\Delta^2\phi+2\Delta\phi+\phi)\varphi \, dr \nonumber \\
+			&=\int_{\Omega}(\Delta+1)^2\phi\varphi \, dr
+			\label{eq:delta_phi_delta_varphi_final}
+		\end{align}	
+		再将\eqref{eq:delta_phi_delta_varphi_final}代入\eqref{eq:epsilon_limit_result}中
+		\begin{align}
+			&\frac{1}{V(\Omega)}\int_{\Omega}[c\left(\Delta +1\right)\phi\left(\Delta +1\right)\varphi + (\varepsilon\phi-\frac{\alpha}{2}\phi^2+\frac{1}{6}\phi^3)\varphi ]dr \nonumber \\
+			&=\frac{1}{V(\Omega)}\int_{\Omega}[c(\Delta+1)^2\phi+\varepsilon\phi-\frac{\alpha}{2}\phi^2+\frac{1}{6}\phi^3]\varphi \, dr
+			\label{eq:final_integral_expression}
+		\end{align}
+		最后结合泛函导数定义可得
+		\begin{equation}
+			\frac{\delta E}{\delta \phi}=c(\Delta+1)^2\phi+\varepsilon\phi-\frac{\alpha}{2}\phi^2+\frac{1}{6}\phi^3
+			\label{eq:final_result}
+		\end{equation}
+		求解 LB 模型用到的是梯度下降法求解的对应式(1.1)的负梯度方向为
+		\begin{equation}
+			-\frac{\delta E}{\delta\phi} = -c(\Delta+1)^2\phi-\varepsilon\phi+\frac{\alpha}{2}\phi^2-\frac{1}{6}\phi^3,
+			\label{3.1}
+		\end{equation}
+		因此能够构造动力学方程
+		\begin{equation}
+			\frac{\partial\phi}{\partial t} = -\frac{\delta E}{\delta\phi} = -c(\Delta+1)^2\phi-\varepsilon\phi+\frac{\alpha}{2}\phi^2-\frac{1}{6}\phi^3,
+			\label{3.2}
+		\end{equation}
+		其中
+		\begin{equation}
+			(\Delta+1)^2\phi=\left(\Delta^2+2\Delta+1\right)\phi=\phi_{xxxx}+2\phi_{xx}+1,
+			\label{eq:laplacian_expansion}
+		\end{equation}
+		因此, 有半隐的梯度下降格式
+		\begin{equation}
+			\frac{\phi^{n+1}-\phi^n}{\Delta t}=-(\Delta+1)^2\phi^{n+1}-\tau\phi^n+\frac{\gamma}{2}\left(\phi^n\right)^2-\frac{1}{6}\left(\phi^n\right)^3.
+			\label{eq:gradient_descent}
+		\end{equation}
+		对 $\phi$ 作一维傅里叶展开
+		\begin{equation}
+			\phi(x)=\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}\left(k\right)e^{ikx}, \label{eq:phi_expansion} 
+		\end{equation}
+		因此, 对于 $\phi_{xx},\phi_{xxxx},$ 有
+		\begin{align}
+			\phi_{xx}&=-k^2\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}\left(k\right)e^{ikx},   \\
+			\phi_{xxxx}&=k^4\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}\left(k\right)e^{ikx}, \\
+		\end{align}
+		将计算区域$\Omega=[0,2\pi)$剖分为$N$份
+		\begin{equation}
+			\label{eq:2.1.1}
+			x_j=jh,\  j=0,1,\cdots,\ N-1.
+		\end{equation}
+		 定义内积
+		\begin{equation}
+			\langle f, g\rangle=\frac{1}{N}\sum_{j=0}^{N-1} f\left(x_j\right)\bar{g}\left(x_j\right).
+			\label{eq:inner_product}
+		\end{equation}
+		其中 $\bar{g}\left(x_j\right)$是 $g\left(x_j\right)$ 的共轭函数\\
+		令 $v=\phi^2$, $w=\phi^3$, 分别对 $v,w$ 作一维傅立叶展开,并代入离散点得
+		\begin{align}
+			&v(r)=\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{v}^n \left(k\right)e^{ikx_{j}} , \label{eq:v_expansion} \\
+			&w(r)=\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{w}^n \left(k\right)e^{ikx_{j}}. \label{eq:w_expansion}
+		\end{align}
+		
+		代入 $\ref{eq:laplacian_expansion}$, 整理可得
+		\begin{equation}
+			(\Delta+1)^2\phi(r)=\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\left(1-k^2\right)^2\hat{\phi}\left(k\right)e^{ikx_{j}},
+			\label{eq:laplacian_fourier}
+		\end{equation}
+		时间导数在傅里叶空间的表达式
+		\begin{equation}
+			\frac{\phi^{n+1}-\phi^{n}}{\Delta t}=\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n}}{\Delta t}e^{ikx_{j}},
+			\label{eq:time_derivative_fourier}
+		\end{equation}
+		将 $\ref{eq:time_derivative_fourier}$ , $\ref{eq:laplacian_fourier}$ , $\ref{eq:phi_expansion}$ , $\ref{eq:v_expansion}$ 和 $\ref{eq:w_expansion}$ 代入 $\ref{eq:gradient_descent}$, 整理可得
+		\begin{align}
+			\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\frac{\hat{\phi}^{n+1}-\hat{\phi}^{n+1}}{\Delta t}e^{ikx_{j}} = 
+			&-\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\left(1-k^2\right)^2\hat{\phi}^n \left(k\right)e^{ikx_{j}} \notag\\
+			& -\epsilon \sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}^n \left(k\right)e^{ikx_{j}} \notag\\
+			& +\frac{\alpha}{2} \sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{v}^n \left(k\right)e^{ikx_{j}} \notag\\
+			& -\frac{1}{6} \sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{w}^n \left(k\right)e^{ikx_{j}},
+			\label{eq:projection_equation}
+		\end{align}
+		将其与 $e^{i\left(lx_{j}\right)}$ 作内积,得
+		\begin{equation}
+			\frac{\hat{\phi}^{n+1}-\hat{\phi}^n}{\Delta t}=-c\left(l^2-1\right)^2\hat{\phi}^{n+1}-\epsilon\hat{\phi}^n+\frac{\alpha}{2}\hat{v}^n-\frac{1}{6}\hat{w}^n,
+			\label{eq:final_discrete}
+		\end{equation}
+		整理得
+		\begin{equation}
+			\hat{\phi}^{n+1}=\frac{1}{1+\Delta t c\left(l^2-1\right)^2}\left[\Delta t\left(-\epsilon\hat{\phi}^n+\frac{\alpha}{2}\hat{v}^n-\frac{1}{6}\hat{w}^n\right)+\hat{\phi}^n\right],
+			\label{eq:final_solution}
+		\end{equation}
+		其中, $l=-\frac{N}{2},\cdots,-1,0,1,\cdots,\frac{N}{2}-1$.\\
+		对于约束条件, 一样地将 $\phi(r)$ 做一维傅立叶展开, 得
+		\begin{equation}
+			\frac{1}{V(\Omega)}\int_{\Omega}\phi(x)dx=\frac{1}{V(\Omega)}\int_{\Omega}\sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\hat{\phi}\left(k\right)e^{ikx}dx=0.
+			\label{eq:constraint_fourier}
+		\end{equation}
+		因为
+		\begin{equation}
+			\frac{1}{V(\Omega)}\int_{\Omega}e^{ikx}dx=\begin{cases}
+				0, & k \neq 0 \\
+				1, & k=0
+			\end{cases},
+			\label{eq:fourier_integral}
+		\end{equation}
+		因此可得到 $\hat{\phi}(0)=0$.\\
+		\subsection{能量计算}
+	\begin{equation}
+		E[\phi(x)]=\frac{1}{V(\Omega)}\int_{\Omega}\left\{\frac{c}{2}[(\Delta+1)\phi]^2+\frac{\epsilon}{2!}\phi^2-\frac{\alpha}{3!}\phi^3+\frac{1}{4!}\phi^4\right\}dx,
+		\label{dft14}
+	\end{equation}
+	如何直接计算式 \eqref{dft14} 能够发现需要计算积分并且还需要计算精确解, 我们利用计算机计算出来的只是一个离散的解, 因此, 本文给出另外一种计算方法. 对 $\phi(x)$ 进行傅里叶展开并代入式 \eqref{dft14} 并利用卷积公式就能够得到
+	\begin{equation}
+		\begin{aligned}
+			E[\phi(x)]=&\frac{1}{N}\frac{1}{V(\Omega)}[\frac{c}{2}\sum\limits_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\sum\limits_{k_1+k_2=k}((1-k_1^2)\hat{\phi}_{k_1})((1-k_2^2)\hat{\phi}_{k_2})\int_{\Omega}e^{ikx}dx\\
+			+&\frac{\epsilon}{2}\sum\limits_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\sum\limits_{k_1+k_2=k}\hat{\phi}_{k_1}\hat{\phi}_{k_2}\int_{\Omega}e^{ikx}dx\\
+			-&\frac{\alpha}{2}\sum\limits_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\sum\limits_{k_1+k_2+k_3=k}\hat{\phi}_{k_1}\hat{\phi}_{k_2}\hat{\phi}_{k_3}\int_{\Omega}e^{ikx}dx\\
+			+&\frac{1}{24}\sum\limits_{k=-\frac{N}{2}}^{\frac{N}{2}-1}\sum\limits_{k_1+k_2+k_3+k_4=k}\hat{\phi}_{k_1}\hat{\phi}_{k_2}\hat{\phi}_{k_3}\hat{\phi}_{k_4}\int_{\Omega}e^{ikx}dx]
+		\end{aligned}.
+		\label{dft15}
+	\end{equation}
+	化简能够得到
+	\begin{equation}
+		\begin{aligned}
+			E[\phi(x)]=&\frac{1}{N}[\frac{c}{2}\sum\limits_{k_1+k_2=0}((1-k_1^2)\hat{\phi}_{k_1})((1-k_2^2)\hat{\phi}_{k_2})\\
+			+&\frac{\epsilon}{2}\sum\limits_{k_1+k_2=0}\hat{\phi}_{k_1}\hat{\phi}_{k_2}\\
+			-&\frac{\alpha}{2}\sum\limits_{k_1+k_2+k_3=0}\hat{\phi}_{k_1}\hat{\phi}_{k_2}\hat{\phi}_{k_3}\\
+			+&\frac{1}{24}\sum\limits_{k_1+k_2+k_3+k_4=0}\hat{\phi}_{k_1}\hat{\phi}_{k_2}\hat{\phi}_{k_3}\hat{\phi}_{k_4}].
+		\end{aligned}.
+		\label{dft16}
+	\end{equation}
+	如果将 $[(\Delta+1)\phi(x)]^2$ , $\phi^2(x)$ , $\phi^3(x)$ , $\phi^4(x)$ 进行空间离散以后再利用离散傅里叶变换后的结果分别设为 $\hat{\Phi}_{k}$ , $\hat{\varphi}_{k}$ , $\hat{\vartheta}_{k}$ , $\hat{\varrho}_{k}$ 代入式 \eqref{dft16} 就能够得到
+	\begin{equation}
+		E[\phi(x)]=\frac{1}{N}[\hat{\Phi}_{0}+\frac{\tau}{2}\hat{\varphi}_{0}-\frac{\gamma}{6}\hat{\vartheta}_{0}+\frac{1}{24}\hat{\varrho}_{0}].
+		\label{dft17}
+	\end{equation}
+	根据式 \eqref{dft17} 就能够计算能量.
+		
+	
+ \section{数值结果}
+由迭代格式得到的数值结果为
+ \begin{table}[ht]
+ 	\centering
+ 	\caption{不同空间步长计算结果}
+ 	\label{eq:biao1}
+ 	\begin{tabular}{cccc}
+ 		\toprule
+ 		步长 & 迭代次数 & 误差 & 能量 \\
+ 		\midrule
+ 		8 & 295  & 9.66480e-07 & -4.00711e-02 \\
+ 		16 & 295  & 9.66567e-07 & -4.00712e-02 \\
+ 		32 & 295  & 9.66567e-07 & -4.00712e-02 \\
+ 		64 & 295  & 9.66567e-07 & -4.00712e-02 \\
+ 		\bottomrule
+ 	\end{tabular}
+ \end{table}
+
+ \begin{appendices}
+ 	\clearpage
+ 	% 添加附录到目录
+ 	\addcontentsline{toc}{section}{附录}
+ 	
+ 	% 附录主标题
+ 	\section*{附录}
+ 	
+ 	% 代码部分
+ 	\subsection*{一维LB模型 MATLAB 代码}
+ 	\begin{lstlisting}[
+ 		language=matlab,
+ 		label=code:matlab_appendix,
+ 		breaklines=true,
+ 		numbers=left,
+ 		firstnumber=1
+ 		]
+ 		tic;
+ 		
+ 		N = 32;       
+ 		dpi = 16;     
+ 		L = 2 * pi;   
+ 		dx = L / dpi;
+ 		MINTOL = 1e-6;
+ 		dt = 0.1;
+ 		tau = -0.2;
+ 		gama = 0.1;
+ 		MAXITER = 2000;
+ 		
+ 		cplxDofs = N;  
+ 		
+ 		phi_R_new = zeros(N, 2);  
+ 		phi_C_new = zeros(N, 2);
+ 		phi_R = zeros(N, 2);
+ 		phi_C = zeros(N, 2);
+ 		u_R = zeros(N, 2);
+ 		u_C = zeros(N, 2);
+ 		v_R = zeros(N, 2);
+ 		v_C = zeros(N, 2);
+ 		w_R = zeros(N, 2);
+ 		w_C = zeros(N, 2);
+ 		
+ 		x_phys = linspace(0, L, N+1); x_phys = x_phys(1:end-1); 
+ 		phi_R(:,1) = cos(x_phys)';  
+ 		phi_R(:,2) = 0;             
+ 		
+ 		phi_C_complex = fft(phi_R(:,1) + 1i * phi_R(:,2)) / N;
+ 		phi_C(:,1) = real(phi_C_complex);
+ 		phi_C(:,2) = imag(phi_C_complex);
+ 		
+ 		kx=[0:N/2,(-N/2+1):-1];
+ 		
+ 		errors = 1.0;
+ 		iter = 0;
+ 		
+ 		while errors > MINTOL && iter < MAXITER
+ 		phi_R_complex = ifft(complex(phi_C(:,1), phi_C(:,2))) * N;
+ 		phi_R(:,1) = real(phi_R_complex);
+ 		phi_R(:,2) = imag(phi_R_complex);
+ 		
+ 		for i = 1:N
+ 		u_R(i,1) = phi_R(i,1)^2 - phi_R(i,2)^2;
+ 		u_R(i,2) = 2.0 * phi_R(i,1) * phi_R(i,2);
+ 		
+ 		v_R(i,1) = u_R(i,1) * phi_R(i,1) - u_R(i,2) * phi_R(i,2);
+ 		v_R(i,2) = u_R(i,1) * phi_R(i,2) + u_R(i,2) * phi_R(i,1);
+ 		end
+ 		
+ 		u_C_complex = fft(complex(u_R(:,1), u_R(:,2))) / N;
+ 		u_C(:,1) = real(u_C_complex);
+ 		u_C(:,2) = imag(u_C_complex);
+ 		
+ 		v_C_complex = fft(complex(v_R(:,1), v_R(:,2))) / N;
+ 		v_C(:,1) = real(v_C_complex);
+ 		v_C(:,2) = imag(v_C_complex);
+ 		
+ 		for i = 1:N
+ 		sum_k = (1 - kx(i)^2)^2;  
+ 		denominator = 1.0 / (1 + dt * sum_k);
+ 		
+ 		phi_C_new(i,1) = denominator * ((1 - tau * dt) * phi_C(i,1) + ...
+ 		(dt * gama / 2.0) * u_C(i,1) - (dt / 6.0) * v_C(i,1));
+ 		
+ 		phi_C_new(i,2) = denominator * ((1 - tau * dt) * phi_C(i,2) + ...
+ 		(dt * gama / 2.0) * u_C(i,2) - (dt / 6.0) * v_C(i,2));
+ 		end
+ 		
+ 		phi_C_new(1,1) = 0.0;
+ 		phi_C_new(1,2) = 0.0;
+ 		
+ 		phi_R_new_complex = ifft(complex(phi_C_new(:,1), phi_C_new(:,2))) * N;
+ 		phi_R_new(:,1) = real(phi_R_new_complex);
+ 		phi_R_new(:,2) = imag(phi_R_new_complex);
+ 		
+ 		errors = 0.0;
+ 		for i = 1:N
+ 		sum_err = abs(phi_R_new(i,1) - phi_R(i,1)) / dt;
+ 		if errors < sum_err
+ 		errors = sum_err;
+ 		end
+ 		
+ 		phi_C(i,:) = phi_C_new(i,:);
+ 		phi_R(i,:) = phi_R_new(i,:);
+ 		end
+ 		
+ 		iter = iter + 1;
+ 		if mod(iter, 100) == 0
+ 		fprintf('Iter %d, error = %e\n', iter, errors);
+ 		end
+ 		end
+ 		
+ 		for i = 1:N
+ 		sum_k = (1 - kx(i)^2);  
+ 		
+ 		u_R(i,1) = phi_R(i,1)^2 - phi_R(i,2)^2;
+ 		u_R(i,2) = 2.0 * phi_R(i,1) * phi_R(i,2);
+ 		
+ 		v_R(i,1) = u_R(i,1) * phi_R(i,1) - u_R(i,2) * phi_R(i,2);
+ 		v_R(i,2) = u_R(i,1) * phi_R(i,2) + u_R(i,2) * phi_R(i,1);
+ 		
+ 		w_R(i,1) = u_R(i,1)^2 - u_R(i,2)^2;
+ 		w_R(i,2) = 2.0 * u_R(i,1) * u_R(i,2);
+ 		
+ 		phi_C(i,1) = phi_C(i,1) * sum_k;
+ 		phi_C(i,2) = phi_C(i,2) * sum_k;
+ 		end
+ 		
+ 		u_C_complex = fft(complex(u_R(:,1), u_R(:,2))) / N;
+ 		u_C(:,1) = real(u_C_complex);
+ 		u_C(:,2) = imag(u_C_complex);
+ 		
+ 		v_C_complex = fft(complex(v_R(:,1), v_R(:,2))) / N;
+ 		v_C(:,1) = real(v_C_complex);
+ 		v_C(:,2) = imag(v_C_complex);
+ 		
+ 		w_C_complex = fft(complex(w_R(:,1), w_R(:,2))) / N;
+ 		w_C(:,1) = real(w_C_complex);
+ 		w_C(:,2) = imag(w_C_complex);
+ 		
+ 		phi_R_complex = ifft(complex(phi_C(:,1), phi_C(:,2))) * N;
+ 		phi_R(:,1) = real(phi_R_complex);
+ 		phi_R(:,2) = imag(phi_R_complex);
+ 		
+ 		for i = 1:N
+ 		temp_real = phi_R(i,1)^2 - phi_R(i,2)^2;
+ 		temp_imag = 2.0 * phi_R(i,1) * phi_R(i,2);
+ 		phi_R(i,1) = temp_real;
+ 		phi_R(i,2) = temp_imag;
+ 		end
+ 		
+ 		phi_C_complex = fft(complex(phi_R(:,1), phi_R(:,2))) / N;
+ 		phi_C(:,1) = real(phi_C_complex);
+ 		phi_C(:,2) = imag(phi_C_complex);
+ 		
+ 		final_sum = 0.5 * phi_C(1,1) + (tau / 2.0) * u_C(1,1) + ...
+ 		(-gama / 6.0) * v_C(1,1) + (1.0 / 24.0) * w_C(1,1);
+ 		
+ 		time = toc;
+ 		
+ 		fprintf('\n=== 1D Spectral Method Results ===\n');
+ 		fprintf('Grid points: %d\n', N);
+ 		fprintf('Iterations: %d\n', iter);
+ 		fprintf('Time step: %3.2f\n', dt);
+ 		fprintf('Final error: %15.12e\n', errors);
+ 		fprintf('Result: %15.12e\n', final_sum);
+ 		fprintf('Compute time: %3.2f seconds\n', time);
+ 		
+ 		restore_physical_space_1d(phi_C_new, kx, dpi, L);
+ 		
+ 		plot_results_1d(phi_C_new, kx, L, N, dpi);
+ 		
+ 		
+ 		
+ 		function restore_physical_space_1d(phi_C, kx, dpi, L)
+ 		x_high = linspace(0, L, dpi+1); 
+ 		x_high = x_high(1:end-1); 
+ 		
+ 		phi_high = zeros(1, dpi);
+ 		N = length(kx);
+ 		
+ 		for ii = 1:dpi
+ 		sum_val = 0.0;
+ 		for i = 1:N
+ 		sum_val = sum_val + phi_C(i,1) * cos(kx(i) * x_high(ii)) - ...
+ 		phi_C(i,2) * sin(kx(i) * x_high(ii));
+ 		end
+ 		phi_high(ii) = sum_val;
+ 		end
+ 		
+ 		end
+ 		
+ 		function plot_results_1d(phi_C, kx, L, N, dpi)
+ 		figure('Position', [100, 100, 1200, 500]);
+ 		
+ 		subplot(1,2,1);
+ 		
+ 		x_high = linspace(0, L, dpi+1); x_high = x_high(1:end-1);
+ 		phi_high = zeros(1, dpi);
+ 		for ii = 1:dpi
+ 		sum_val = 0.0;
+ 		for i = 1:N
+ 		sum_val = sum_val + phi_C(i,1) * cos(kx(i) * x_high(ii)) - ...
+ 		phi_C(i,2) * sin(kx(i) * x_high(ii));
+ 		end
+ 		phi_high(ii) = sum_val;
+ 		end
+ 		phi_high
+ 		plot(x_high, phi_high, 'b-', 'LineWidth', 2);
+ 		xlabel('x');
+ 		ylabel('\phi(x)');
+ 		title('Physical Space Solution');
+ 		grid on;
+ 		
+ 		subplot(1,2,2);
+ 		
+ 		phi_C_mag = sqrt(phi_C(:,1).^2 + phi_C(:,2).^2);
+ 		
+ 		stem(kx, phi_C_mag, 'filled', 'LineWidth', 1.5);
+ 		xlabel('Wave Number k');
+ 		ylabel('|\phi(k)|');
+ 		title('Frequency Spectrum');
+ 		grid on;
+ 		
+ 		sgtitle('1D Spectral Method Solution');
+ 		
+ 		saveas(gcf, '1d_spectral_solution.png');
+ 		fprintf('Figure saved as 1d_spectral_solution.png\n');
+ 		end
+ 			\end{lstlisting}
+ 	\end{appendices}
+ 
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}

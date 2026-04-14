@@ -1,0 +1,90 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{fftw包计划创建时间和执行时间测试}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+	\section{问题}
+	统计 $fftw$ 包中不同参数下创建计划和执行计划的时间.
+	
+	\begin{enumerate}
+		\item[(a)] \texttt{plan\_backward = fftw.plan\_dft(1, N, CpIx\_Phi, Phi, FFTW\_BACKWARD, flag);}
+		\item[(b)] \texttt{fftw.execute\_dft(plan\_backward);}
+	\end{enumerate}
+	
+	通过改变 \texttt{flag}，\texttt{flag} 可选 \texttt{FFTW\_ESTIMATE}, \texttt{FFTW\_MEASURE}, \texttt{FFTW\_PATIENT},分别统计上面两行命令的运行时间.上述两行命令可以以一维 FFT 做测试,输入数据随机赋值.
+	
+	\section{数值结果}
+	在总数为 \( N = 128^3 \) 时,分别计算不同的 \texttt{flag} 下的创建计划和执行计划时间,通过输入随机数赋值,用一维的 FFT 做测试,对应的结果如表 \ref{tab:time} 所示.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{不同的 \texttt{flag} 下的创建计划和执行计划时间(s)}
+		\label{tab:time}
+		\begin{tabular}{cccc}
+			\toprule
+			& \texttt{FFTW\_ESTIMATE} & \texttt{FFTW\_MEASURE} & \texttt{FFTW\_PATIENT} \\
+			\midrule
+			创建计划      & 0.002000                   & 6.195000                 & 1397.578000              \\
+			执行计划      & 0.044000                   & 0.026000                  & 0.021000                  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	从表 \ref{tab:time} 的结果可以看出, \texttt{FFTW\_ESTIMATE} 的创建时间最短,执行计划的时间最长; \texttt{FFTW\_MEASURE} 所需要的创建时间较长,但执行时间比较快;而 \texttt{FFTW\_PATIENT} 所需的创建时间是最长的,执行时间是最短的.
+	
+		%\section*{致谢} 
+		
+		%%% 附录;
+		%\begin{appendix}
+		%\end{appendix}
+		
+		%\cite{Parsons2012}
+		%\bibliography{ref}
+		%\bibliographystyle{unsrt}
+		
+		
+	\end{CJK}
+\end{document}
+

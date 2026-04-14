@@ -1,0 +1,279 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%        Second Version: Oct. 26, 2019             %%%%%%%%%%
+%%%%%%%%%%        Author: Wei Si                            %%%%%%%%%%
+%%%%%%%%%%        Email: 201610111098@smail.xtu.edu.cn      %%%%%%%%%%
+%%%%%%%%%%                                                  %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+\pagestyle{plain}
+\usepackage{booktabs}
+\input{ex_share}
+\usepackage{indentfirst} % 引入控制缩进宏包
+% 其他宏包调用...
+\setlength{\parindent}{2em} % 设置段落首行缩进2em
+
+\begin{document}
+	\begin{CJK}{UTF8}{gkai}
+		\abovedisplayskip=5.8pt plus 1pt minus 3pt
+		\belowdisplayskip=5.8pt plus 1pt minus 3pt
+		\renewcommand{\sectionmark}[1]{\markright{~\thesection~~ #1~}{}}
+		
+		\baselineskip 18pt
+		
+		
+		\title{拟谱法求解非线性Poisson方程边值问题}
+		
+		\author{彭立涛}
+		
+		\date{\today}
+		%\date{2019.10.26}
+		
+		\maketitle
+		\footnotetext{湘潭大学数学与计算科学学院}
+		
+		%\tableofcontents
+		%\newpage
+		
+		%\begin{abstract}
+		%	这里是对文章的简介.
+		%\end{abstract}
+		
+		%% Example about tables and figures;
+		%\input{Example}
+		\renewcommand{\contentsname}{目录} % 修改目录标题
+		\tableofcontents
+		\newpage
+		\section{题目}考虑一维泊松方程的边值问题:  % 手动添加2字符缩进
+		\begin{equation}
+			\begin{cases}
+				-\Delta u + u^{2}=f(x), x\in\Omega = [0,2\pi)\\
+				\left.u\right|_{\partial\Omega}=0
+			\end{cases}
+			\label{eq:problem}
+		\end{equation}
+		其中 \(f(x)=\sin x+\sin^{2}x\), 精确解为: \(u(x) = \sin x\).
+		提示: 将 \(-\Delta u + u^{2}-f(x)\) 看作是某个泛函的梯度, 即 \(\nabla E=-\Delta u + u^{2}-f(x)\), 使用梯度下降法求解 \(\min E(u)\).
+		
+		
+		\section{傅里叶展开}
+		函数 \(u(x)\) 表示为
+		\begin{equation}
+			u(x) = \sum_{k=-\infty}^{\infty} \hat{u}_k e^{ikx},
+		\end{equation}
+		其中 \(\hat{u}_k\) 是傅里叶系数. 对于数值计算,我们截断到有限项 \(k \in [-N/2, N/2-1]\)
+		\begin{equation}
+			u(x) \approx \sum_{k=-N/2}^{N/2-1} \hat{u}_k e^{ikx}.
+		\end{equation}
+		离散化后
+		\begin{equation}
+			\hat{u}_k = \sum_{j=0}^{N-1} u_j e^{-i \frac{2\pi}{N} k j}, \quad k = -\frac{N}{2}, \ldots, \frac{N}{2}-1,
+		\end{equation}
+		得到
+		\begin{equation}
+			u_j = \frac{1}{N} \sum_{k=-\frac{N}{2}}^{\frac{N}{2}-1} \hat{u}_k e^{i \frac{2\pi}{N} k j}, \quad j = 0, 1, \ldots, N-1.
+		\end{equation}
+		
+		\subsection{拉普拉斯算子在频域}
+		拉普拉斯算子 \(\Delta = \frac{d^2}{dx^2}\) 在傅里叶基下的作用为
+		\begin{equation}
+			\Delta (e^{ikx}) = -k^2 e^{ikx},
+		\end{equation}
+		因此, \(-\Delta u\) 在频域中的系数为 \(k^2 \hat{u}_k\).
+			\subsection{非线性项 \( u^2(x) \) 的展开}
+			非线性项 \( u^2(x) \) 的展开式为
+		\begin{equation}
+			u^2(x) = \left( \sum_k \hat{u}_k e^{ikx} \right) \left( \sum_l \hat{u}_l e^{ilx} \right) = \sum_k \sum_l \hat{u}_k \hat{u}_l e^{i(k+l)x}.
+		\end{equation}
+ 基函数的正交性,离散傅里叶基 \( e^{ikx_j} \)正交性  
+		\begin{equation}
+			\frac{1}{N} \sum_{j=0}^{N-1} e^{ikx_j} \overline{e^{ihx_j}} = 
+			\begin{cases} 
+				1, & k = h  \\
+				0, & k \not= h 
+			\end{cases}.
+		\end{equation}
+			 计算 \( u^2 \) 与基函数 \( e^{ihx_j} \) 的内积  
+		\begin{equation}
+			\langle u^2, \, e^{ihx_j} \rangle = \frac{1}{N} \sum_{j=0}^{N-1} u^2(x_j) \, \overline{e^{ihx_j}}.
+		\end{equation}
+				将 \( u^2 \) 的双和式代入内积，交换求和顺序 
+		\begin{equation}
+			\langle u^2, \, e^{ihx_j} \rangle = \sum_k \sum_l \hat{u}_k \hat{u}_l e^{i(k+l)x} \, \overline{e^{ihx_j}}.
+		\end{equation}
+			根据基函数的正交性，可化简为
+		\begin{equation}
+			\frac{1}{N} \sum_{j=0}^{N-1} e^{i(k + l - h)x_j} = 
+			\begin{cases} 
+				1, & k + l = h  \\
+				0, & k + l \not= h
+			\end{cases}.
+		\end{equation}
+				因此  
+		\begin{align*}
+			\left\langle u^2, e^{i h x_j}\right\rangle &= \frac{1}{N}\sum_{j=0}^{N-1} u^2(x_j) e^{-i h x_j} \\
+			&= \frac{1}{N} \sum_{j=0}^{N-1} \left( \frac{1}{N} \sum_{k} \hat{u}_k e^{i k x_j} \right) \left( \frac{1}{N} \sum_{l} \hat{u}_l e^{i l x_j} \right) e^{-i h x_j} \\
+			&= \frac{1}{N^3} \sum_{k} \sum_{l} \hat{u}_k \hat{u}_l \sum_{j=0}^{N-1} e^{i(k+l-h)x_j} \\
+			&= \frac{1}{N^2} \sum_{m} \hat{u}_m \hat{u}_{h-m} \quad \text{(其中 } m=k\text{)}
+		\end{align*}	
+		\subsection{右端项 \(f(x)\)}
+		已知 \(f(x) = \sin x + \sin^2 x\), 其傅里叶展开为
+		\begin{itemize}
+			\item \(\sin x = \frac{1}{2i} (e^{ix} - e^{-ix})\), 对应 \(\hat{f}_1 = \frac{1}{2i}\), \(\hat{f}_{-1} = -\frac{1}{2i}\).
+			\item \(\sin^2 x = \frac{1 - \cos 2x}{2} = \frac{1}{2} - \frac{1}{4} (e^{i2x} + e^{-i2x})\), 对应 \(\hat{f}_0 = \frac{1}{2}\), \(\hat{f}_2 = -\frac{1}{4}\), \(\hat{f}_{-2} = -\frac{1}{4}\).
+		\end{itemize}
+		
+		\section{梯度下降法的基本原理}
+		梯度下降法是一种优化算法, 其核心思想是通过迭代调整变量, 使目标函数(在此为能量泛函 \( E(u) \))的值逐步减少. 每次迭代沿着函数梯度的反方向更新变量, 因为梯度方向是函数值增长最快的方向, 而反方向则是下降的方向.
+		
+		对于一个目标函数 \( E(u) \), 梯度下降的更新规则为
+		\begin{equation}
+			u^{n+1} = u^n - \alpha \nabla E(u^n),
+		\end{equation}
+		其中
+		\begin{itemize}
+			\item \( u^n \) 是第 \( n \) 次迭代的当前解.
+			\item \( \nabla E(u^n) \) 是 \( E(u) \) 在 \( u^n \) 处的梯度.
+			\item \( \alpha > 0 \) 是步长(learning rate), 控制每次迭代的更新幅度.
+		\end{itemize}
+		
+		在连续情况下, \(\nabla E(u)\) 表示函数 \( E(u) \) 对 \( u \) 的偏导数(或变分). 对于偏微分方程问题, 我们需要计算泛函 \( E(u) \) 的变分.
+		
+		\subsection{能量泛函的定义}
+		定义函数空间
+		\( H^1([0, 2\pi)) \): Sobolev 空间, 包含函数 \( u \) 满足 \( u \in L^2([0, 2\pi)) \) 且 \( \nabla u \in L^2([0, 2\pi)) \), 内积为
+		\[
+		\langle u, v \rangle_{H^1} = \int_0^{2\pi} u v \, dx + \int_0^{2\pi} \nabla u \cdot \nabla v \, dx.
+		\]
+		\( H^0 = \{ u \in H^1 \mid u(0) = u(2\pi) = 0 \} \): 满足 Dirichlet 边界条件的子空间, 内积与 \( H^1 \) 一致.
+		假设 \( u \in H^0 \), \( f \in L^2([0, 2\pi)) \), 确保 \( E(u) \) 和变分定义有意义.
+		能量泛函定义为
+		\begin{equation}
+			E(u) = \int_0^{2\pi} \left( \frac{1}{2} |\nabla u|^2 + \frac{1}{3} u^3 - f(x) u \right) dx,
+		\end{equation}
+		其中
+		\begin{itemize}
+			\item \(\frac{1}{2} |\nabla u|^2 = \frac{1}{2} \left( \frac{du}{dx} \right)^2\) 是动能项, 反映拉普拉斯算子 \(-\Delta u\) 的贡献.
+			\item \(\frac{1}{3} u^3\) 是非线性项 \( u^2 \) 的积分形式.
+			\item \(-f(x) u\) 是与右端项 \( f(x) \) 相关的项.
+		\end{itemize}
+		
+		目标是通过最小化 \( E(u) \) 来找到满足方程 \( -\Delta u + u^2 = f(x) \) 的 \( u \).
+		
+		\subsection{变分的计算}
+		要得到梯度下降的更新公式, 我们需要计算 \( E(u) \) 对 \( u \) 的变分 \(\frac{\delta E}{\delta u}\). 变分是泛函在函数 \( u \) 方向上的导数, 类似于微分学中的偏导数.
+		考虑 \( E(u + \epsilon v) \), 其中 \(\epsilon\) 是一个小扰动, \( v \) 是一个测试函数, 边界条件为 \( v|_{\partial \Omega} = 0\)(与 \( u \) 一致). 变分定义为
+		\begin{equation}
+			\frac{\delta E}{\delta u} = \lim_{\epsilon \to 0} \frac{E(u + \epsilon v) - E(u)}{\epsilon}.
+		\end{equation}
+		计算 \( E(u + \epsilon v) \):
+		\begin{equation}
+			E(u + \epsilon v) = \int_0^{2\pi} \left[ \frac{1}{2} \left| \nabla (u + \epsilon v) \right|^2 + \frac{1}{3} (u + \epsilon v)^3 - f(x) (u + \epsilon v) \right] dx.
+		\end{equation}
+		展开各项
+		\begin{itemize}
+			\item \textbf{动能项}
+			\begin{equation}
+				\frac{1}{2} \left| \nabla (u + \epsilon v) \right|^2 = \frac{1}{2} \left( \frac{du}{dx} + \epsilon \frac{dv}{dx} \right)^2 \approx \frac{1}{2} \left( \left( \frac{du}{dx} \right)^2 + 2\epsilon \frac{du}{dx} \frac{dv}{dx} + O(\epsilon^2) \right).
+			\end{equation}
+			积分后, 第一阶项为
+			\begin{equation}
+				\int_0^{2\pi} \epsilon \frac{du}{dx} \frac{dv}{dx} \, dx.
+			\end{equation}
+			
+			\item \textbf{非线性项}
+			\begin{equation}
+				\frac{1}{3} (u + \epsilon v)^3 = \frac{1}{3} \left( u^3 + 3\epsilon u^2 v + 3\epsilon^2 u v^2 + \epsilon^3 v^3 \right).
+			\end{equation}
+			保留第一阶项
+			\begin{equation}
+				\int_0^{2\pi} \epsilon u^2 v \, dx.
+			\end{equation}
+			
+			\item \textbf{右端项}
+			\begin{equation}
+				-f(x) (u + \epsilon v) = -f(x) u - \epsilon f(x) v + O(\epsilon^2).
+			\end{equation}
+			保留第一阶项
+			\begin{equation}
+				-\int_0^{2\pi} \epsilon f(x) v \, dx.
+			\end{equation}
+		\end{itemize}
+		总变分
+		\begin{equation}
+			E(u + \epsilon v) - E(u) \approx \epsilon \int_0^{2\pi} \left[ \frac{du}{dx} \frac{dv}{dx} + u^2 v - f(x) v \right] dx.
+		\end{equation}
+		因此, 变分为
+		\begin{equation}
+		\frac{\delta E}{\delta u} = -\frac{d^2u}{dx^2} + u^2 - f(x).
+		\end{equation}
+		使用分部积分(边界条件 \( v|_{\partial \Omega} = 0 \) 消去边界项), \(\frac{d}{dx} \left( \frac{du}{dx} \right) = \Delta u\)(一维情况下, \(-\Delta u = -\frac{d^2 u}{dx^2}\)), 所以
+		\begin{equation}
+			\frac{\delta E}{\delta u} = -\Delta u + u^2 - f(x).
+		\end{equation}
+		这正是原方程 \(-\Delta u + u^2 = f(x)\) 的形式, 验证了能量泛函的最优解满足该方程.
+		
+		\subsection{梯度下降更新公式的推导}
+		在梯度下降法中, 更新方向基于 \(\frac{\delta E}{\delta u}\) 的反方向. 离散化后, 迭代公式为
+		\begin{equation}
+			u^{n+1} = u^n - \alpha \frac{\delta E}{\delta u} \bigg|_{u = u^n},
+		\end{equation}
+		其中 \(\alpha\) 是步长.
+		
+		将 \(\frac{\delta E}{\delta u} = -\Delta u + u^2 - f(x)\) 代入
+		\begin{equation}
+			u^{n+1} = u^n - \alpha \left( -\Delta u^n + (u^n)^2 - f(x) \right).
+		\end{equation}
+		频域中的形式
+		在拟谱法中, \( u \) 表示为傅里叶级数, \(\Delta u\) 在频域为 \(-k^2 \hat{u}_k\). 因此, \(\frac{\delta E}{\delta u}\) 的傅里叶变换为
+		\begin{equation}
+			DFT\left( \frac{\delta E}{\delta u} \right) = k^2 \hat{u}_k + \widehat{(u^2)_k} - \hat{f}_k,
+		\end{equation}
+		更新公式变为
+		\begin{equation}
+			\hat{u}_k^{n+1} = \hat{u}_k^n - \alpha \left( k^2 \hat{u}_k^n + \widehat{(u^n)^2}_k - \hat{f}_k \right).
+		\end{equation}
+		更新公式为
+		\begin{equation}
+			u^{n+1} = u^n - \alpha \frac{\delta E}{\delta u},
+		\end{equation}
+		其中 \(\alpha\) 是步长, \(\frac{\delta E}{\delta u} = -\Delta u + u^2 - f(x)\). 在频域中, 梯度为
+		\begin{equation}
+			DFT(\frac{\delta E}{\delta u}) = k^2 \hat{u}_k + \widehat{u^2}_k - \hat{f}_k,
+		\end{equation}
+		迭代公式为
+		\begin{equation}
+			\hat{u}_k^{n+1} = \hat{u}_k^n - \alpha (k^2 \hat{u}_k^n + \widehat{u^2}_k^n - \hat{f}_k).
+		\end{equation}
+		由于周期性边界, 傅里叶展开自然满足. 边界条件 $u(0)=0$ 在离散形式下
+		\begin{equation}
+		u(0) = \frac{1}{N}\sum_{k} \hat{u}_k = 0.
+	\end{equation}
+	因此
+		\begin{equation}
+			\hat{u}_0 = -\sum_{\substack{k=-N/2 \\ k\neq 0}}^{N/2-1} \hat{u}_k.
+		\end{equation}
+		\section{数值结果}
+取步长 $\tau = 0.001$,迭代次数 $n = 100000$ 次,当 $N = 4, 8, 16, 32, 64$ 时,无穷范数的值分别为表 \ref{tab:norm} 所示.
+
+\begin{table}[htbp]
+	\centering
+	\caption{不同 $N$ 下的 $\|u - u^*\|_\infty$}
+	\label{tab:norm}
+	\begin{tabular}{cc}
+		\hline
+		$N$ & $\|u - u^*\|_\infty$ \\
+		\hline
+		4   & 1.14915e-02 \\
+		8   & 1.11239e-09 \\
+		16  & 1.09954e-09 \\
+		32  & 1.09954e-09 \\
+		64  & 1.09954e-09 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+
+			\end{CJK}
+		\end{document}

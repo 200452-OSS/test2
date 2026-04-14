@@ -1,0 +1,96 @@
+#include <stdio.h>
+#include <math.h>
+#include <stdlib.h>
+#include <fftw3.h>
+
+#define M_PI 3.14159265358979323846
+#define exf(x, t) sin(x) * exp(-t)
+
+void numerical_solution(int N);
+
+int main()
+{
+    int N, n;
+    N = 5;
+
+    for (int i = 0; i < N; i++)
+    {
+        n = pow(2, i + 2);
+        numerical_solution(n);
+    }
+
+    return 0;
+}
+
+void numerical_solution(int N)
+{
+    double tau = 0.001;
+    double det = 0.0;
+    const double t = 2;
+    const double L = 2.0 * M_PI;
+    double dx = L / N;
+    int i, j;
+    double error = 0.0;
+
+    fftw_complex *u_fft = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));  // 傅里叶空间的解
+    fftw_complex *u_phys = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex)); // 物理空间的解
+    fftw_complex *u_fft_new = (fftw_complex *)fftw_malloc(N * sizeof(fftw_complex));
+    double *k = (double *)malloc(N * sizeof(double));
+
+    for (int i = 0; i < N; i++)
+    {
+        k[i] = (i < N / 2) ? i : i - N;
+    }
+
+    for (int i = 0; i < N; i++)
+    {
+        u_fft[i][0] = 0.0;
+        u_fft[i][1] = 0.0;
+        u_phys[i][0] = sin(i*dx);
+        u_phys[i][1] = 0.0;
+        u_fft_new[i][0] = 0.0;
+        u_fft_new[i][1] = 0.0;
+    }
+
+    fftw_plan plan_forward_u = fftw_plan_dft_1d(N, u_phys, u_fft, FFTW_FORWARD, FFTW_ESTIMATE);
+    fftw_plan plan_backward = fftw_plan_dft_1d(N, u_fft_new, u_phys, FFTW_BACKWARD, FFTW_ESTIMATE);
+
+     while (det < t ) 
+     {  
+
+        fftw_execute(plan_forward_u);
+        
+        for ( j = 0; j < N; j++) {
+            u_fft[j][0] /= N;
+            u_fft[j][1] /= N;
+        }
+
+        for ( i = 0; i < N; i++) {
+            double k2 = k[i] * k[i];
+            u_fft_new[i][0] = (1.0 - tau * k2) * u_fft[i][0];
+            u_fft_new[i][1] = (1.0 - tau * k2) * u_fft[i][1];
+        }
+
+        fftw_execute(plan_backward);
+        
+        det += tau;
+        
+        if (fabs(det - t) < 1e-8) {
+            for (int i = 0; i < N; i++) {
+                double exact = exf(i * dx, t);
+                double current_error = fabs(exact - u_phys[i][0]);
+                if (current_error > error) {
+                    error = current_error;
+                }
+            }
+        }
+    }
+     printf("%.6f\t%.4e\n", tau, error);
+
+    fftw_destroy_plan(plan_forward_u);
+    fftw_destroy_plan(plan_backward);
+    fftw_free(u_phys);
+    fftw_free(u_fft);
+    fftw_free(u_fft_new);
+    free(k);
+}
